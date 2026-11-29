@@ -87,6 +87,11 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - **Search and tabs:** search moves into a round button next to the bar, the menu and avatar float as small circles over the feed, and the For You / Following / Popular tabs move up into a capsule in the same row (Tabs height and Tabs width sliders). The selected tab and bar item get a soft pill highlight. On phones the top bar is white or black at the top of Home and see-through once you scroll, with a soft fade that keeps posts clear of the clock.
   - **Buttons:** high-contrast icons and labels (black or white instead of grey), and a + button in each community's top bar to start a post there.
   - **Behaviour:** keep the bar visible while scrolling.
+- **Navigation bar editor**
+  - Drag the bar's buttons into any order, remove them, add them back, or reset to Reddit's order. The tablet side rail follows the same order. Home can't be removed.
+  - Tabs Reddit has but hides (Answers, Communities, Games: it normally shows only one) are listed under "Removed", so you can add them side by side.
+  - **Profile button in top bar:** moves You out of the bar into a round button with your avatar in the Home top bar. Removing You in the editor turns it on, and the other way round.
+  - Works on its own or with Customize navigation bar; changes apply after a restart.
 - **Posts and comments**
   - A collapse/expand-all button next to the comment count: fold all comments, only replies, or only deep replies.
   - The full-screen reply editor with the parent comment visible and a Quote button (quote the whole comment, or select part of it).
@@ -111,7 +116,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 
 ### Settings
 
-All Reddit patches are controlled from Reddit Settings → **bin0culars mods** (this row replaces the "Reddit rules" link). Settings are grouped into pages: Feed, Posts and comments, Media viewer, Navigation bar (with Look, Size and position, Search and tabs, Buttons and Behaviour headings), Appearance (Wallpaper colors, See-through status bar), Links and sharing, Privacy, and Other. Tap the search icon to find any setting by name and change it straight from the results; press and hold a result to jump to it on its page. Some changes need a restart; Reddit offers one when you leave the screen.
+All Reddit patches are controlled from Reddit Settings → **bin0culars mods** (this row replaces the "Reddit rules" link). Settings are grouped into pages: Feed, Posts and comments, Media viewer, Navigation bar (with Look, Size and position, Search and tabs, Buttons (incl. Edit navigation bar and Profile button in top bar) and Behaviour headings), Appearance (Wallpaper colors, See-through status bar), Links and sharing, Privacy, and Other. Tap the search icon to find any setting by name and change it straight from the results; press and hold a result to jump to it on its page. Some changes need a restart; Reddit offers one when you leave the screen.
 
 Tested on Reddit 2026.45.0, 2026.46.0, 2026.47.0 and 2026.48.0.
 
