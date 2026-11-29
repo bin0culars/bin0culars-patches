@@ -36,6 +36,24 @@ val glassNavigationPatch =
         execute {
             addBinocularsModsSetting(
                 BinocularsModsSetting(
+                    key = "glass_navigation_template",
+                    section = NAVIGATION,
+                    title = "Bar template",
+                    summary = "Sets the navigation bar settings below to a ready-made look. " +
+                        "Change any of them afterwards and this switches to Custom.",
+                    choices = listOf(
+                        BinocularsModsChoice("custom", "Custom"),
+                        BinocularsModsChoice("reddit", "Reddit default"),
+                        BinocularsModsChoice("ios", "iOS Liquid Glass"),
+                        BinocularsModsChoice("material", "Material 3"),
+                        BinocularsModsChoice("oneui", "One UI"),
+                        BinocularsModsChoice("coloros", "ColorOS"),
+                    ),
+                    defaultChoice = "custom",
+                ),
+            )
+            addBinocularsModsSetting(
+                BinocularsModsSetting(
                     key = "glass_navigation",
                     section = NAVIGATION,
                     title = "Glass navigation bar",
