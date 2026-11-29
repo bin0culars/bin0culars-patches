@@ -1,3 +1,9 @@
+## [1.17.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.10...v1.17.0-dev.11) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** Reddit logo follows Wallpaper colors ([#105](https://github.com/bin0culars/bin0culars-patches/issues/105)) ([abb9ba0](https://github.com/bin0culars/bin0culars-patches/commit/abb9ba058b8b2f490f6445d1f529c9259b82dd94))
+
 ## [1.17.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.9...v1.17.0-dev.10) (2026-11-29)
 
 ### ✨ New Features
