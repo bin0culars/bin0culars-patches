@@ -1,3 +1,9 @@
+## [1.17.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.8...v1.17.0-dev.9) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** height and width sliders for the glass top tabs ([#101](https://github.com/bin0culars/bin0culars-patches/issues/101)) ([5e4a6bf](https://github.com/bin0culars/bin0culars-patches/commit/5e4a6bfe4182259de742b0106323567f04570eaf))
+
 ## [1.17.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.7...v1.17.0-dev.8) (2026-11-29)
 
 ### ✨ New Features
