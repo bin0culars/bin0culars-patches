@@ -1,3 +1,9 @@
+## [1.17.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.3...v1.17.0-dev.4) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** double-tap a post to upvote ([#97](https://github.com/bin0culars/bin0culars-patches/issues/97)) ([3845338](https://github.com/bin0culars/bin0culars-patches/commit/384533802d89aba77908df6f0b58c09896bac4f9))
+
 ## [1.17.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.2...v1.17.0-dev.3) (2026-11-29)
 
 ### ✨ New Features

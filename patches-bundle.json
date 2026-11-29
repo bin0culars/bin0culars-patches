@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-11-29T15:07:47",
-  "description": "## [1.17.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.2...v1.17.0-dev.3) (2026-11-29)\n\n### ✨ New Features\n\n* **reddit:** Quote button in the full-screen reply editor ([#96](https://github.com/bin0culars/bin0culars-patches/issues/96)) ([37b7a29](https://github.com/bin0culars/bin0culars-patches/commit/37b7a293a069b16397ec4197565e44ee664a86c9))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.17.0-dev.3/patches-1.17.0-dev.3.mpp",
+  "created_at": "2026-11-29T15:15:13",
+  "description": "## [1.17.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.3...v1.17.0-dev.4) (2026-11-29)\n\n### ✨ New Features\n\n* **reddit:** double-tap a post to upvote ([#97](https://github.com/bin0culars/bin0culars-patches/issues/97)) ([3845338](https://github.com/bin0culars/bin0culars-patches/commit/384533802d89aba77908df6f0b58c09896bac4f9))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.17.0-dev.4/patches-1.17.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.17.0-dev.3",
+  "version": "1.17.0-dev.4",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }
