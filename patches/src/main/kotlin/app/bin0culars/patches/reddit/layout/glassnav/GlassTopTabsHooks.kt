@@ -1,5 +1,6 @@
 package app.bin0culars.patches.reddit.layout.glassnav
 
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.NAV_SEARCH_TABS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.NAVIGATION
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSlider
@@ -63,9 +64,10 @@ private fun addTopTabsSizeSettings() {
             key = "glass_top_tabs_height",
             section = NAVIGATION,
             parentKey = "glass_navigation_search",
-            title = "Top tabs height",
-            summary = "Phone only. Makes the glass around the Home tabs taller or shorter. Colours follow the bar.",
+            title = "Tabs height",
+            summary = "Phone only. Makes the Home tabs taller or shorter. Colours follow the bar.",
             slider = BinocularsModsSlider(min = 80, max = 140, step = 5, unit = "%", default = 100),
+            group = NAV_SEARCH_TABS,
         ),
     )
     addBinocularsModsSetting(
@@ -73,9 +75,10 @@ private fun addTopTabsSizeSettings() {
             key = "glass_top_tabs_width",
             section = NAVIGATION,
             parentKey = "glass_navigation_search",
-            title = "Top tabs width",
-            summary = "Phone only. Narrows the Home tabs and their glass towards the middle.",
+            title = "Tabs width",
+            summary = "Phone only. Narrows the Home tabs towards the middle.",
             slider = BinocularsModsSlider(min = 60, max = 100, step = 5, unit = "%", default = 100),
+            group = NAV_SEARCH_TABS,
         ),
     )
 }

@@ -1,5 +1,6 @@
 package app.bin0culars.patches.reddit.layout.bottombar
 
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.NAV_BUTTONS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.NAVIGATION
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
@@ -29,9 +30,10 @@ val highContrastNavigationButtonsPatch =
                 BinocularsModsSetting(
                     key = "high_contrast_navigation_buttons",
                     section = NAVIGATION,
-                    title = "High-contrast navigation buttons",
+                    title = "High-contrast buttons",
                     summary = "Shows unselected navigation bar buttons in black in light mode and white in dark mode, instead of grey. Restart the app to apply.",
                     default = false,
+                    group = NAV_BUTTONS,
                 ),
             )
 

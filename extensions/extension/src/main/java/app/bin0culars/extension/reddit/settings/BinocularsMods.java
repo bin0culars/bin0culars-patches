@@ -61,6 +61,7 @@ public final class BinocularsMods {
         final String key;
         final String sectionId;
         final String parentKey;
+        final String groupId;
         final boolean isSwitch;
         final boolean defaultBoolean;
         final String defaultChoice;
@@ -76,6 +77,7 @@ public final class BinocularsMods {
                 String key,
                 String sectionId,
                 String parentKey,
+                String groupId,
                 boolean isSwitch,
                 boolean defaultBoolean,
                 String defaultChoice,
@@ -89,6 +91,7 @@ public final class BinocularsMods {
             this.key = key;
             this.sectionId = sectionId;
             this.parentKey = parentKey != null && !parentKey.isEmpty() ? parentKey : null;
+            this.groupId = groupId != null && !groupId.isEmpty() ? groupId : null;
             this.isSwitch = isSwitch;
             this.defaultBoolean = defaultBoolean;
             this.defaultChoice = defaultChoice;
@@ -150,6 +153,7 @@ public final class BinocularsMods {
             String key = parts[0];
             String sectionId = parts[1];
             String parentKey = parts[2].isEmpty() ? null : parts[2];
+            String groupId = parts.length > 6 && !parts[6].isEmpty() ? parts[6] : null;
             String type = parts[3];
             boolean isSlider = "N".equalsIgnoreCase(type);
             boolean isSwitch = "S".equalsIgnoreCase(type);
@@ -194,6 +198,7 @@ public final class BinocularsMods {
                             key,
                             sectionId,
                             parentKey,
+                            groupId,
                             isSwitch,
                             defaultBoolean,
                             defaultChoice,
@@ -968,6 +973,7 @@ public final class BinocularsMods {
         state.contentLayout.removeAllViews();
 
         View targetRow = null;
+        String lastGroupId = null;
         for (SettingEntry entry : getEntries()) {
             if (!sectionId.equals(entry.sectionId)) {
                 continue;
@@ -975,6 +981,14 @@ public final class BinocularsMods {
             if (getString(state.context, "bin0culars_" + entry.key + "_title").isEmpty()) {
                 continue;
             }
+            if (entry.groupId != null && !entry.groupId.equals(lastGroupId)) {
+                String groupTitle = getString(state.context, "bin0culars_group_" + entry.groupId);
+                if (!groupTitle.isEmpty()) {
+                    boolean isFirst = state.contentLayout.getChildCount() == 0;
+                    state.contentLayout.addView(buildGroupHeading(state, groupTitle, isFirst));
+                }
+            }
+            lastGroupId = entry.groupId;
             View row = buildSettingRow(state, entry, false);
             state.contentLayout.addView(row);
             if (scrollToKey != null && scrollToKey.equals(entry.key)) {
@@ -992,6 +1006,24 @@ public final class BinocularsMods {
         } else {
             state.scrollView.scrollTo(0, 0);
         }
+    }
+
+    private static View buildGroupHeading(DialogState state, String title, boolean isFirst) {
+        Context context = state.context;
+        TextView heading = new TextView(context);
+        heading.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+        heading.setText(title);
+        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        if (state.colorAccent != 0) {
+            heading.setTextColor(state.colorAccent);
+        }
+        int startEndPad = dp(context, 16);
+        heading.setPaddingRelative(startEndPad, dp(context, isFirst ? 8 : 20), startEndPad, dp(context, 4));
+        return heading;
     }
 
     private static void openSearch(DialogState state) {
@@ -1145,7 +1177,14 @@ public final class BinocularsMods {
             bcParams.bottomMargin = dp(context, 2);
             breadcrumb.setLayoutParams(bcParams);
             String sectionTitle = getString(context, "bin0culars_section_" + entry.sectionId);
-            breadcrumb.setText(!sectionTitle.isEmpty() ? sectionTitle : entry.sectionId);
+            String breadcrumbText = !sectionTitle.isEmpty() ? sectionTitle : entry.sectionId;
+            if (entry.groupId != null) {
+                String groupTitle = getString(context, "bin0culars_group_" + entry.groupId);
+                if (!groupTitle.isEmpty()) {
+                    breadcrumbText = breadcrumbText + " \u203A " + groupTitle;
+                }
+            }
+            breadcrumb.setText(breadcrumbText);
             breadcrumb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             if (state.colorAccent != 0) {
                 breadcrumb.setTextColor(state.colorAccent);
