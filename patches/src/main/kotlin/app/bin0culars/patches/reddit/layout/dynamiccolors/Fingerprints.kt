@@ -2,6 +2,7 @@ package app.bin0culars.patches.reddit.layout.dynamiccolors
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.literal
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.string
@@ -49,5 +50,15 @@ object BrandFullColorLogoFingerprint : Fingerprint(
 object SnooLogoFingerprint : Fingerprint(
     filters = listOf(
         resourceLiteral(ResourceType.DRAWABLE, "icon_snoo_logo"),
+    ),
+)
+
+object ThemeDelegateOnCreateFingerprint : Fingerprint(
+    name = "onCreate",
+    returnType = "V",
+    parameters = listOf("Landroid/os/Bundle;"),
+    filters = listOf(
+        string("RedditThemeDelegate.onPreCreate"),
+        methodCall(definingClass = "Landroid/content/Context;", name = "setTheme"),
     ),
 )
