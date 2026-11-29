@@ -1,3 +1,9 @@
+## [1.17.0-dev.12](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.11...v1.17.0-dev.12) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** older screens follow Wallpaper colors ([#106](https://github.com/bin0culars/bin0culars-patches/issues/106)) ([f1b1434](https://github.com/bin0culars/bin0culars-patches/commit/f1b14348b92aed52f9ac387adbbd8cc533ac8efb))
+
 ## [1.17.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.10...v1.17.0-dev.11) (2026-11-29)
 
 ### ✨ New Features
