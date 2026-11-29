@@ -2,14 +2,15 @@ package app.bin0culars.patches.reddit.misc.settings
 
 import app.morphe.patcher.patch.PatchException
 
-enum class BinocularsModsSection(val id: String, val title: String) {
-    FEED("feed", "Feed"),
-    POSTS("posts", "Posts and comments"),
-    MEDIA("media", "Media viewer"),
-    NAVIGATION("navigation", "Navigation"),
-    LINKS("links", "Links and sharing"),
-    PRIVACY("privacy", "Privacy"),
-    MISC("misc", "Other"),
+enum class BinocularsModsSection(val id: String, val title: String, val summary: String) {
+    FEED("feed", "Feed", "Filters, grid and feed layout"),
+    POSTS("posts", "Posts and comments", "Post screen, side panel and comments"),
+    MEDIA("media", "Media viewer", "Full-screen images, galleries and videos"),
+    NAVIGATION("navigation", "Navigation", "Bottom bar and moving around the app"),
+    APPEARANCE("appearance", "Appearance", "Colours and the look of the app"),
+    LINKS("links", "Links and sharing", "Opening links and sharing posts"),
+    PRIVACY("privacy", "Privacy", "Private browsing and tracking"),
+    MISC("misc", "Other", "Everything else"),
 }
 
 data class BinocularsModsChoice(val value: String, val label: String)

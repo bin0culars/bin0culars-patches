@@ -1,7 +1,7 @@
 package app.bin0culars.patches.reddit.layout.dynamiccolors
 
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsChoice
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.MISC
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.binocularsModsSettingsPatch
@@ -34,7 +34,7 @@ val dynamicColorsPatch =
             addBinocularsModsSetting(
                 BinocularsModsSetting(
                     key = "dynamic_colors",
-                    section = MISC,
+                    section = APPEARANCE,
                     title = "Wallpaper colors",
                     summary = "Accents, backgrounds, notification badges and the navigation bar follow your wallpaper colors (Android 12 and newer). Vote colors stay. Restart Reddit after changing this or your wallpaper.",
                     default = false,
@@ -43,7 +43,7 @@ val dynamicColorsPatch =
             addBinocularsModsSetting(
                 BinocularsModsSetting(
                     key = "dynamic_colors_strength",
-                    section = MISC,
+                    section = APPEARANCE,
                     parentKey = "dynamic_colors",
                     title = "Tint strength",
                     summary = "Subtle matches Android's own neutral greys. Vivid tints backgrounds more strongly and colors buttons with your wallpaper's accent.",

@@ -77,7 +77,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 
 ### Settings
 
-All Reddit patches are controlled from Reddit Settings → **bin0culars mods** (this row replaces the "Reddit rules" link). Settings are grouped into Feed, Posts and comments, Media viewer, Navigation, Links and sharing, Privacy, and Other (Wallpaper colors). Some changes need a restart; Reddit offers one when you leave the screen.
+All Reddit patches are controlled from Reddit Settings → **bin0culars mods** (this row replaces the "Reddit rules" link). Settings are grouped into pages: Feed, Posts and comments, Media viewer, Navigation, Appearance (Wallpaper colors), Links and sharing, Privacy, and Other. Tap the search icon to find any setting by name and change it straight from the results; press and hold a result to jump to it on its page. Some changes need a restart; Reddit offers one when you leave the screen.
 
 Tested on Reddit 2026.45.0, 2026.46.0, 2026.47.0 and 2026.48.0.
 
