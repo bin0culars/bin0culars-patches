@@ -3,7 +3,9 @@ package app.bin0culars.extension.reddit;
 import android.R;
 import android.content.Context;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.os.Build;
+import android.util.TypedValue;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
 import java.util.HashMap;
 import java.util.Map;
@@ -163,6 +165,47 @@ public final class DynamicColorsPatch {
             } catch (Throwable ignored) {
                 return original;
             }
+        }
+    }
+
+    public static void applyLegacyTheme(Context ctx, int themeId) {
+        if (Build.VERSION.SDK_INT < 34 || ctx == null) {
+            return;
+        }
+        try {
+            if (!initialized) {
+                ensureInitialized();
+            }
+            if (!enabled) {
+                return;
+            }
+            Resources res = ctx.getResources();
+            String pkg = res.getResourcePackageName(themeId);
+            int attr = res.getIdentifier("rdt_ds_color_canvas", "attr", pkg);
+            if (attr == 0) {
+                return;
+            }
+            Resources.Theme theme = ctx.getTheme();
+            TypedValue tv = new TypedValue();
+            if (!theme.resolveAttribute(attr, tv, true)) {
+                return;
+            }
+            int canvasColor;
+            if (tv.type >= TypedValue.TYPE_FIRST_COLOR_INT
+                    && tv.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+                canvasColor = tv.data;
+            } else if (tv.resourceId != 0) {
+                canvasColor = res.getColor(tv.resourceId, theme);
+            } else {
+                return;
+            }
+            boolean dark = Color.luminance(canvasColor) < 0.5f;
+            String styleName = dark ? "Bin0WallpaperLegacyDark" : "Bin0WallpaperLegacyLight";
+            int style = res.getIdentifier(styleName, "style", pkg);
+            if (style != 0) {
+                theme.applyStyle(style, true);
+            }
+        } catch (Throwable ignored) {
         }
     }
 
