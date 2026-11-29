@@ -1,3 +1,9 @@
+## [1.17.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.4...v1.17.0-dev.5) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** emoji replies on comment long-press ([#95](https://github.com/bin0culars/bin0culars-patches/issues/95)) ([64cf2b8](https://github.com/bin0culars/bin0culars-patches/commit/64cf2b8fcde749c8a681e3f2d139447b809820c4))
+
 ## [1.17.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.3...v1.17.0-dev.4) (2026-11-29)
 
 ### ✨ New Features
