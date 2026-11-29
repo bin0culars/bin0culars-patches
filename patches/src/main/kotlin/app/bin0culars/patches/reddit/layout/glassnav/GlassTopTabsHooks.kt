@@ -1,5 +1,9 @@
 package app.bin0culars.patches.reddit.layout.glassnav
 
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.NAVIGATION
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSlider
+import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 
 private const val TABS_EXTENSION_CLASS = "Lapp/bin0culars/extension/reddit/GlassTopTabs;"
@@ -8,6 +12,7 @@ internal fun hookTopTabs(
     modifierType: String,
     sites: TopTabsSites,
 ) {
+    addTopTabsSizeSettings()
     fillBridge(
         "newWeight",
         """
@@ -50,4 +55,27 @@ internal fun hookTopTabs(
     sites.indicatorSites?.let { hookTabIndicator(modifierType, it) }
     hookTopTabsLabel(modifierType, sites)
     hookTopTabsRowPadding(sites.tabBarMethod)
+}
+
+private fun addTopTabsSizeSettings() {
+    addBinocularsModsSetting(
+        BinocularsModsSetting(
+            key = "glass_top_tabs_height",
+            section = NAVIGATION,
+            parentKey = "glass_navigation_search",
+            title = "Top tabs height",
+            summary = "Phone only. Makes the glass around the Home tabs taller or shorter. Colours follow the bar.",
+            slider = BinocularsModsSlider(min = 80, max = 140, step = 5, unit = "%", default = 100),
+        ),
+    )
+    addBinocularsModsSetting(
+        BinocularsModsSetting(
+            key = "glass_top_tabs_width",
+            section = NAVIGATION,
+            parentKey = "glass_navigation_search",
+            title = "Top tabs width",
+            summary = "Phone only. Narrows the Home tabs and their glass towards the middle.",
+            slider = BinocularsModsSlider(min = 60, max = 100, step = 5, unit = "%", default = 100),
+        ),
+    )
 }
