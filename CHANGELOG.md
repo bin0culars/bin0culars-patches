@@ -1,3 +1,9 @@
+## [1.17.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.6...v1.17.0-dev.7) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** add navigation bar templates ([#100](https://github.com/bin0culars/bin0culars-patches/issues/100)) ([b21ce43](https://github.com/bin0culars/bin0culars-patches/commit/b21ce438c05cae2a77816391725e5692dc4f0135))
+
 ## [1.17.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.5...v1.17.0-dev.6) (2026-11-29)
 
 ### 🐛 Bug Fixes
