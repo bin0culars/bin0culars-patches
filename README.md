@@ -4,7 +4,7 @@ Patches for apps patched with [Morphe](https://morphe.software), made by bin0cul
 
 ## ❓ About
 
-bin0culars patches adds quality-of-life and layout changes to Android apps. It currently targets Reddit: tablet layouts, feed and comment tweaks, media and sharing improvements. Everything is built to work alongside Morphe's own Reddit patches.
+bin0culars patches adds quality-of-life and layout changes to Android apps. It currently targets Reddit: tablet layouts, a customizable glass navigation bar, Material You wallpaper colors, feed and comment tweaks, media and sharing improvements, and tracker removal. Everything is built to work alongside Morphe's own Reddit patches.
 
 ### How to use these patches
 
@@ -69,14 +69,45 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 
 ### Highlights
 
-- **Tablets:** a 2–3 column grid feed on wide screens, and posts that open in a side panel in landscape while the feed stays visible.
-- **Feed:** swipeable For You / Following / Popular tabs, a content-type filter, hide the banner Reddit shows while your account is suspended or permanently banned (cosmetic only: the suspension still applies), hands-free auto-scroll, Hide always available in the post menu, double-tap a post (title, text, image, gallery or video) to upvote it with a small arrow animation (a single tap opens the post a moment later; not on the post page yet), and no surprise reloads: Home keeps its place when you come back to the app or press back to exit.
-- **Navigation bar** (Customize navigation bar): a Template choice (iOS Liquid Glass, Material 3, One UI, ColorOS or Reddit default) that sets everything to a ready-made look in one tap, then switches to Custom as you fine-tune it. Custom bar style turns the bottom bar (side rail on tablets) into a floating bar with the feed scrolling underneath. Settings are grouped: **Look** (Colour: Auto, Light or Dark; Effect: Tinted or Frosted, a real blur with a light edge on Android 14 and newer; Blur; Contrast: Clear, Balanced or Solid; Opacity; Round ends; Show labels), **Size and position** (Height, Width, Distance from bottom), **Search and tabs** (search moves into a round button next to the bar, the menu and avatar float as small circles over the feed, and the For You / Following / Popular tabs move up into a capsule in the same row, with Tabs height and Tabs width; the selected tab and bar item get a soft pill highlight that stays centred at any height; the top bar is white or black at the top of Home and see-through once you scroll, with a soft fade that keeps posts clear of the clock, phone), **Buttons** (High-contrast buttons: unselected icons and labels in black or white instead of grey; a + button in each community's top bar next to Search to start a post there) and **Behaviour** (Keep bar visible while scrolling).
-- **Posts and comments:** a collapse/expand-all button next to the comment count (fold all comments, only replies, or only deep replies), the full-screen reply editor with the parent comment visible and a Quote button under it (quotes the whole comment, or select part of it and quote that), AutoModerator, other bot (App) and pinned moderator comments shown, collapsed or hidden, coloured comment lines (one colour per reply level; Rainbow, Pastel or Muted), and emoji replies: press and hold a comment to open a small emoji bar with your six most-used emojis (+ opens more), and the emoji you pick is posted right away as a reply to that comment.
-- **Media:** playback speed for videos (0.5× to 2× from the player's ⋮ menu, plus hold to speed up), swipe up for comments in the video player, and full-screen media that stays in the subreddit you opened (the list ends when the subreddit has no more media, so it no longer gets stuck on a loading screen; videos hosted elsewhere, such as RedGIFs, aren't included).
-- **Sharing:** turn the Repost button under posts into a one-tap Download button for the post's image, video or gallery (Repost stays in the Share menu), share the post's image, video or text instead of its link, and download every item of a gallery at once.
-- **Look:** Material You wallpaper colors (Android 12 and newer). Reddit's backgrounds, greys, blue accents, notification badges, the navigation bar and the Reddit logo next to Search (can be turned off separately) take your wallpaper's colors in light and dark mode, and on Android 14 and newer so do Reddit's older screens, such as Reddit's own Settings and community sidebars. Choose Subtle (Android's own neutral tones) or Vivid (stronger tinted backgrounds behind lighter cards, plus accent-colored buttons such as Join). Upvote and downvote colors stay. Restart Reddit after changing your wallpaper. A see-through status bar lets the home feed scroll up under the clock and fade into it (phone layout).
-- **Privacy:** choose whether the account switcher offers Anonymous Browsing or Incognito (Reddit 2026.47.0 and older; 2026.48.0 removed Anonymous Browsing, so it always uses Incognito), and tracker removal: AppsFlyer is never started and Firebase Crashlytics, Analytics and Sessions stop collecting data (this one has no setting: it's on whenever the Disable trackers patch is included).
+- **Tablets**
+  - A 2–3 column grid feed on wide screens.
+  - In landscape, posts open in a side panel while the feed stays visible.
+- **Feed**
+  - Swipeable For You / Following / Popular tabs and a content-type filter.
+  - Hands-free auto-scroll.
+  - Double-tap a post (title, text, image, gallery or video) to upvote it with a small arrow animation. A single tap opens the post a moment later; not on the post page yet.
+  - Hide always available in the post menu.
+  - Hide the banner Reddit shows while your account is suspended or permanently banned (cosmetic only: the suspension still applies).
+  - No surprise reloads: Home keeps its place when you come back to the app or press back to exit.
+- **Navigation bar** (Customize navigation bar)
+  - **Templates:** iOS Liquid Glass, Material 3, One UI, ColorOS or Reddit default set a ready-made look in one tap, then switch to Custom as you fine-tune.
+  - **Custom style:** the bottom bar (side rail on tablets) floats over the feed, which scrolls underneath.
+  - **Look:** Colour (Auto, Light or Dark), Effect (Tinted, or Frosted: a real blur with a light edge on Android 14 and newer), Blur, Contrast (Clear, Balanced or Solid), Opacity, Round ends, Show labels.
+  - **Size and position:** Height, Width, Distance from bottom.
+  - **Search and tabs:** search moves into a round button next to the bar, the menu and avatar float as small circles over the feed, and the For You / Following / Popular tabs move up into a capsule in the same row (Tabs height and Tabs width sliders). The selected tab and bar item get a soft pill highlight. On phones the top bar is white or black at the top of Home and see-through once you scroll, with a soft fade that keeps posts clear of the clock.
+  - **Buttons:** high-contrast icons and labels (black or white instead of grey), and a + button in each community's top bar to start a post there.
+  - **Behaviour:** keep the bar visible while scrolling.
+- **Posts and comments**
+  - A collapse/expand-all button next to the comment count: fold all comments, only replies, or only deep replies.
+  - The full-screen reply editor with the parent comment visible and a Quote button (quote the whole comment, or select part of it).
+  - Emoji replies: press and hold a comment for an emoji bar with your six most-used emojis (+ opens more); the one you pick is posted right away as a reply.
+  - AutoModerator, other bot (App) and pinned moderator comments shown, collapsed or hidden.
+  - Coloured comment lines, one colour per reply level (Rainbow, Pastel or Muted).
+- **Media**
+  - Playback speed for videos: 0.5× to 2× from the player's ⋮ menu, plus hold to speed up.
+  - Swipe up for comments in the video player.
+  - Full-screen media that stays in the subreddit you opened. The list ends when the subreddit runs out of media; videos hosted elsewhere, such as RedGIFs, aren't included.
+- **Sharing**
+  - Turn the Repost button under posts into a one-tap Download button for the image, video or gallery (Repost stays in the Share menu).
+  - Share the post's image, video or text instead of its link.
+  - Download every item of a gallery at once.
+- **Look**
+  - Material You wallpaper colors (Android 12 and newer): backgrounds, greys, blue accents, notification badges, the navigation bar and the Reddit logo (can be turned off separately) follow your wallpaper in light and dark mode. On Android 14 and newer, so do older screens such as Reddit's own Settings and community sidebars.
+  - Choose Subtle (Android's neutral tones) or Vivid (stronger tinted backgrounds behind lighter cards, plus accent-colored buttons such as Join). Upvote and downvote colors stay. Restart Reddit after changing your wallpaper.
+  - A see-through status bar lets the home feed scroll up under the clock and fade into it (phone layout).
+- **Privacy**
+  - Choose whether the account switcher offers Anonymous Browsing or Incognito (Reddit 2026.47.0 and older; 2026.48.0 removed Anonymous Browsing, so it always uses Incognito).
+  - Tracker removal: AppsFlyer is never started and Firebase Crashlytics, Analytics and Sessions stop collecting data. No setting: it's on whenever the Disable trackers patch is included.
 
 ### Settings
 
