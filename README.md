@@ -17,9 +17,9 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.17.0-dev.9](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.17.0-dev.9)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;26 patches total
+> **[v1.17.0-dev.10](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.17.0-dev.10)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;28 patches total
 <details open>
-<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;26 patches</summary>
+<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;28 patches</summary>
 <br>
 
 **Package name:** `com.reddit.frontpage`
@@ -42,11 +42,13 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Disable bottom bar auto-hide](#disable-bottom-bar-auto-hide) | Keeps the bottom navigation bar visible while scrolling. Turn it on in Settings → bin0culars mods. |  |
 | [Disable home feed auto-refresh](#disable-home-feed-auto-refresh) | Stops the home feed from reloading and jumping to the top when you come back to the app. Turn it on in Settings → bin0culars mods. |  |
 | [Disable refresh on back to exit](#disable-refresh-on-back-to-exit) | Pressing back on the home feed exits without scrolling to the top and reloading. Turn it on in Settings → bin0culars mods. |  |
+| [Disable trackers](#disable-trackers) | Stops the AppsFlyer attribution SDK and turns off Firebase Crashlytics, Analytics and Sessions data collection. |  |
 | [Double-tap to upvote](#double-tap-to-upvote) | Double-tap a post in the feed to upvote it and show an upvote animation. |  |
 | [Download all from gallery](#download-all-from-gallery) | Tapping Download on a gallery post asks whether to save just the current item or every item in the gallery. |  |
 | [Feed auto-scroll](#feed-auto-scroll) | Adds a play button to the navigation bar that slowly scrolls the feed on screen. Speed is set in bin0culars mods. |  |
 | [Full-screen reply](#full-screen-reply) | Opens replies in the older full-screen editor that shows the comment you're replying to, with a button to quote it. Turn it on in Settings → bin0culars mods. |  |
 | [Glass navigation bar](#glass-navigation-bar) | Turns the bottom navigation bar (the side rail on tablets) into a floating see-through capsule. Turn it on in Settings → bin0culars mods. |  |
+| [Hide suspension banner](#hide-suspension-banner) | Adds an option to hide the banner Reddit shows while your account is suspended or permanently banned. Turn it on in Settings → bin0culars mods. |  |
 | [High-contrast navigation buttons](#high-contrast-navigation-buttons) | Shows the unselected buttons of the navigation bar in black or white instead of grey. Turn it on in Settings → bin0culars mods. |  |
 | [Home feed tabs](#home-feed-tabs) | Adds swipeable For You, Following and Popular tabs to the home feed. Turn it on in Settings → bin0culars mods. |  |
 | [Post side panel](#post-side-panel) | On tablets in landscape, opens posts in a panel on the right while the feed stays visible. Can be turned off in Settings → bin0culars mods. |  |

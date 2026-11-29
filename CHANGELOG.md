@@ -1,3 +1,11 @@
+## [1.17.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.9...v1.17.0-dev.10) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** Disable trackers ([#103](https://github.com/bin0culars/bin0culars-patches/issues/103)) ([bae6e32](https://github.com/bin0culars/bin0culars-patches/commit/bae6e3269da66e83203f2cd2146800a65becb55b))
+* **reddit:** Hide suspension banner ([#104](https://github.com/bin0culars/bin0culars-patches/issues/104)) ([863a767](https://github.com/bin0culars/bin0culars-patches/commit/863a7677f16c598c1d55b7df39052f02278db25b))
+* **reddit:** settings in category pages with search ([#102](https://github.com/bin0culars/bin0culars-patches/issues/102)) ([5464c83](https://github.com/bin0culars/bin0culars-patches/commit/5464c83f63cf9670c1c95ca553728a406df8a3c6))
+
 ## [1.17.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.8...v1.17.0-dev.9) (2026-11-29)
 
 ### ✨ New Features
