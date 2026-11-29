@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-11-29T15:55:59",
+  "created_at": "2026-11-29T16:09:03",
   "description": "## [1.17.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.5...v1.17.0-dev.6) (2026-11-29)\n\n### 🐛 Bug Fixes\n\n* **reddit:** keep the glass bar pill centred and the tap highlight inside the glass ([#98](https://github.com/bin0culars/bin0culars-patches/issues/98)) ([2cb9305](https://github.com/bin0culars/bin0culars-patches/commit/2cb93053e9589b886829e2727deca47e02519dca))",
   "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.17.0-dev.6/patches-1.17.0-dev.6.mpp",
   "signature_download_url": "",
