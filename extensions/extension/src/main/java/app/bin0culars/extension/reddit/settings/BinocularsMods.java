@@ -26,9 +26,11 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
+import app.bin0culars.extension.reddit.GlassTemplates;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public final class BinocularsMods {
 
@@ -390,6 +392,98 @@ public final class BinocularsMods {
         }
     }
 
+    private static void applyGlassTemplate(
+            Context context,
+            SharedPreferences prefs,
+            String template,
+            List<RowViewHolder> holders) {
+        boolean reset = GlassTemplates.isReset(template);
+        Map<String, Object> values = reset ? null : GlassTemplates.values(template);
+        if (!reset && (values == null || values.isEmpty())) {
+            return;
+        }
+        if (prefs != null) {
+            SharedPreferences.Editor editor = prefs.edit();
+            for (String key : GlassTemplates.CONTROLLED_KEYS) {
+                if (findEntry(key) == null) {
+                    continue;
+                }
+                if (reset) {
+                    editor.remove(key);
+                } else {
+                    Object val = values.get(key);
+                    if (val instanceof Boolean) {
+                        editor.putBoolean(key, (Boolean) val);
+                    } else if (val instanceof String) {
+                        editor.putString(key, (String) val);
+                    } else if (val instanceof Integer) {
+                        editor.putInt(key, (Integer) val);
+                    }
+                }
+            }
+            editor.apply();
+        }
+        for (RowViewHolder h : holders) {
+            SettingEntry e = h.entry;
+            if (!GlassTemplates.isControlled(e.key)) {
+                continue;
+            }
+            if (e.isSwitch && h.switchView != null) {
+                boolean checked = prefs != null
+                        ? prefs.getBoolean(e.key, e.defaultBoolean)
+                        : e.defaultBoolean;
+                h.switchView.setChecked(checked);
+            } else if (e.isSlider && h.seekBar != null) {
+                int val = getInt(e.key);
+                int progress = e.sliderStep > 0
+                        ? (val - e.sliderMin) / e.sliderStep
+                        : 0;
+                h.seekBar.setProgress(progress);
+            } else if (h.choiceLabelView != null) {
+                String def = e.defaultChoice != null ? e.defaultChoice : "";
+                String val = prefs != null ? prefs.getString(e.key, def) : def;
+                if (val == null) {
+                    val = def;
+                }
+                String label = getString(context, "bin0culars_" + e.key + "_choice_" + val);
+                h.choiceLabelView.setText(!label.isEmpty() ? label : val);
+            }
+        }
+        updateSubSwitches(holders);
+    }
+
+    private static void switchTemplateToCustom(
+            Context context,
+            SharedPreferences prefs,
+            List<RowViewHolder> holders) {
+        RowViewHolder templateHolder = null;
+        for (RowViewHolder h : holders) {
+            if (GlassTemplates.KEY.equals(h.entry.key)) {
+                templateHolder = h;
+                break;
+            }
+        }
+        if (templateHolder == null) {
+            return;
+        }
+        String def = templateHolder.entry.defaultChoice != null
+                ? templateHolder.entry.defaultChoice
+                : GlassTemplates.CUSTOM;
+        String current = prefs != null ? prefs.getString(GlassTemplates.KEY, def) : def;
+        if (GlassTemplates.CUSTOM.equals(current)) {
+            return;
+        }
+        if (prefs != null) {
+            prefs.edit().putString(GlassTemplates.KEY, GlassTemplates.CUSTOM).apply();
+        }
+        if (templateHolder.choiceLabelView != null) {
+            String label = getString(
+                    context,
+                    "bin0culars_" + GlassTemplates.KEY + "_choice_" + GlassTemplates.CUSTOM);
+            templateHolder.choiceLabelView.setText(!label.isEmpty() ? label : GlassTemplates.CUSTOM);
+        }
+    }
+
     private static void showSettings(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             return;
@@ -707,6 +801,9 @@ public final class BinocularsMods {
                             prefs.edit().putBoolean(entry.key, newState).apply();
                         }
                         updateSubSwitches(viewHolders);
+                        if (GlassTemplates.isControlled(entry.key)) {
+                            switchTemplateToCustom(dialogContext, prefs, viewHolders);
+                        }
                         changed[0] = true;
                         restartBanner.setVisibility(View.VISIBLE);
                     });
@@ -762,6 +859,9 @@ public final class BinocularsMods {
                             int val = entry.sliderMin + sb.getProgress() * entry.sliderStep;
                             if (prefs != null) {
                                 prefs.edit().putInt(entry.key, val).apply();
+                            }
+                            if (GlassTemplates.isControlled(entry.key)) {
+                                switchTemplateToCustom(dialogContext, prefs, viewHolders);
                             }
                             changed[0] = true;
                             restartBanner.setVisibility(View.VISIBLE);
@@ -821,6 +921,13 @@ public final class BinocularsMods {
                                             prefs.edit().putString(entry.key, selectedVal).apply();
                                         }
                                         choiceLabelView.setText(items[which]);
+                                        if (GlassTemplates.KEY.equals(entry.key)) {
+                                            if (!GlassTemplates.CUSTOM.equals(selectedVal)) {
+                                                applyGlassTemplate(dialogContext, prefs, selectedVal, viewHolders);
+                                            }
+                                        } else if (GlassTemplates.isControlled(entry.key)) {
+                                            switchTemplateToCustom(dialogContext, prefs, viewHolders);
+                                        }
                                         changed[0] = true;
                                         restartBanner.setVisibility(View.VISIBLE);
                                     }
