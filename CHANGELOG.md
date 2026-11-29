@@ -1,3 +1,9 @@
+## [1.17.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.5...v1.17.0-dev.6) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **reddit:** keep the glass bar pill centred and the tap highlight inside the glass ([#98](https://github.com/bin0culars/bin0culars-patches/issues/98)) ([2cb9305](https://github.com/bin0culars/bin0culars-patches/commit/2cb93053e9589b886829e2727deca47e02519dca))
+
 ## [1.17.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.4...v1.17.0-dev.5) (2026-11-29)
 
 ### ✨ New Features
