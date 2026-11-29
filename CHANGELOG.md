@@ -1,3 +1,9 @@
+## [1.17.0-dev.14](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.13...v1.17.0-dev.14) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** Repost button downloads ([#108](https://github.com/bin0culars/bin0culars-patches/issues/108)) ([b07a22a](https://github.com/bin0culars/bin0culars-patches/commit/b07a22a7f845ecb715727a42e43f2dddc01b43ce))
+
 ## [1.17.0-dev.13](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.12...v1.17.0-dev.13) (2026-11-29)
 
 ### ✨ New Features
