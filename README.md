@@ -73,7 +73,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 - **Media:** playback speed for videos (0.5× to 2× from the player's ⋮ menu, plus hold to speed up), swipe up for comments in the video player, and full-screen media that stays in the subreddit you opened (the list ends when the subreddit has no more media, so it no longer gets stuck on a loading screen; videos hosted elsewhere, such as RedGIFs, aren't included).
 - **Sharing:** share the post's image, video or text instead of its link, and download every item of a gallery at once.
 - **Look:** Material You wallpaper colors (Android 12 and newer). Reddit's backgrounds, greys, blue accents, notification badges and the navigation bar take your wallpaper's colors in light and dark mode. Choose Subtle (Android's own neutral tones) or Vivid (stronger tinted backgrounds behind lighter cards, plus accent-colored buttons such as Join). Upvote and downvote colors stay. Restart Reddit after changing your wallpaper.
-- **Privacy:** choose whether the account switcher offers Anonymous Browsing or Incognito (Reddit 2026.47.0 and older; 2026.48.0 removed Anonymous Browsing, so it always uses Incognito).
+- **Privacy:** choose whether the account switcher offers Anonymous Browsing or Incognito (Reddit 2026.47.0 and older; 2026.48.0 removed Anonymous Browsing, so it always uses Incognito), and tracker removal: AppsFlyer is never started and Firebase Crashlytics, Analytics and Sessions stop collecting data (this one has no setting: it's on whenever the Disable trackers patch is included).
 
 ### Settings
 
