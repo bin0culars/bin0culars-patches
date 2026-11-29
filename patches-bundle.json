@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-11-29T16:33:19",
-  "description": "## [1.17.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.6...v1.17.0-dev.7) (2026-11-29)\n\n### ✨ New Features\n\n* **reddit:** add navigation bar templates ([#100](https://github.com/bin0culars/bin0culars-patches/issues/100)) ([b21ce43](https://github.com/bin0culars/bin0culars-patches/commit/b21ce438c05cae2a77816391725e5692dc4f0135))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.17.0-dev.7/patches-1.17.0-dev.7.mpp",
+  "created_at": "2026-11-29T16:36:18",
+  "description": "## [1.17.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.7...v1.17.0-dev.8) (2026-11-29)\n\n### ✨ New Features\n\n* **reddit:** Wallpaper colors (Material You) ([#99](https://github.com/bin0culars/bin0culars-patches/issues/99)) ([e80b211](https://github.com/bin0culars/bin0culars-patches/commit/e80b211ca8f0883134c3b194e8fc09d2c455d097))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.17.0-dev.8/patches-1.17.0-dev.8.mpp",
   "signature_download_url": "",
-  "version": "1.17.0-dev.7",
+  "version": "1.17.0-dev.8",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }

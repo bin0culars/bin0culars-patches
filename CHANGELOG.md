@@ -1,3 +1,9 @@
+## [1.17.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.7...v1.17.0-dev.8) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** Wallpaper colors (Material You) ([#99](https://github.com/bin0culars/bin0culars-patches/issues/99)) ([e80b211](https://github.com/bin0culars/bin0culars-patches/commit/e80b211ca8f0883134c3b194e8fc09d2c455d097))
+
 ## [1.17.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.6...v1.17.0-dev.7) (2026-11-29)
 
 ### ✨ New Features
