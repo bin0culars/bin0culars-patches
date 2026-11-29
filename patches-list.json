@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.17.0-dev.2",
+  "version": "1.17.0-dev.3",
   "patches": [
     {
       "name": "Account switcher private mode",
@@ -573,7 +573,7 @@
     },
     {
       "name": "Full-screen reply",
-      "description": "Opens replies in the older full-screen editor that shows the comment you're replying to, so you can select and quote its text. Turn it on in Settings → bin0culars mods.",
+      "description": "Opens replies in the older full-screen editor that shows the comment you're replying to, with a button to quote it. Turn it on in Settings → bin0culars mods.",
       "default": true,
       "category": null,
       "compatiblePackages": [

@@ -1,3 +1,9 @@
+## [1.17.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.2...v1.17.0-dev.3) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** Quote button in the full-screen reply editor ([#96](https://github.com/bin0culars/bin0culars-patches/issues/96)) ([37b7a29](https://github.com/bin0culars/bin0culars-patches/commit/37b7a293a069b16397ec4197565e44ee664a86c9))
+
 ## [1.17.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.1...v1.17.0-dev.2) (2026-11-27)
 
 ### 🐛 Bug Fixes
