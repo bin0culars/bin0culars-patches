@@ -71,11 +71,12 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 - **Posts and comments:** a collapse/expand-all button next to the comment count (fold all comments, only replies, or only deep replies), the full-screen reply editor with the parent comment visible and a Quote button under it (quotes the whole comment, or select part of it and quote that), AutoModerator, other bot (App) and pinned moderator comments shown, collapsed or hidden, coloured comment lines (one colour per reply level; Rainbow, Pastel or Muted), and emoji replies: press and hold a comment to open a small emoji bar with your six most-used emojis (+ opens more), and the emoji you pick is posted right away as a reply to that comment.
 - **Media:** playback speed for videos (0.5× to 2× from the player's ⋮ menu, plus hold to speed up), swipe up for comments in the video player, and full-screen media that stays in the subreddit you opened (the list ends when the subreddit has no more media, so it no longer gets stuck on a loading screen; videos hosted elsewhere, such as RedGIFs, aren't included).
 - **Sharing:** share the post's image, video or text instead of its link, and download every item of a gallery at once.
+- **Look:** Material You wallpaper colors (Android 12 and newer). Reddit's backgrounds, greys, blue accents, notification badges and the navigation bar take your wallpaper's colors in light and dark mode. Choose Subtle (Android's own neutral tones) or Vivid (stronger tinted backgrounds behind lighter cards, plus accent-colored buttons such as Join). Upvote and downvote colors stay. Restart Reddit after changing your wallpaper.
 - **Privacy:** choose whether the account switcher offers Anonymous Browsing or Incognito (Reddit 2026.47.0 and older; 2026.48.0 removed Anonymous Browsing, so it always uses Incognito).
 
 ### Settings
 
-All Reddit patches are controlled from Reddit Settings → **bin0culars mods** (this row replaces the "Reddit rules" link). Settings are grouped into Feed, Posts and comments, Media viewer, Navigation, Links and sharing, and Privacy. Some changes need a restart; Reddit offers one when you leave the screen.
+All Reddit patches are controlled from Reddit Settings → **bin0culars mods** (this row replaces the "Reddit rules" link). Settings are grouped into Feed, Posts and comments, Media viewer, Navigation, Links and sharing, Privacy, and Other (Wallpaper colors). Some changes need a restart; Reddit offers one when you leave the screen.
 
 Tested on Reddit 2026.45.0, 2026.46.0, 2026.47.0 and 2026.48.0.
 
