@@ -1,3 +1,9 @@
+## [1.17.0-dev.13](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.12...v1.17.0-dev.13) (2026-11-29)
+
+### ✨ New Features
+
+* **reddit:** rename and regroup the navigation bar settings ([#107](https://github.com/bin0culars/bin0culars-patches/issues/107)) ([c228cc4](https://github.com/bin0culars/bin0culars-patches/commit/c228cc4c0d6405a767fda21cc459bfe86e4e9a7a))
+
 ## [1.17.0-dev.12](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0-dev.11...v1.17.0-dev.12) (2026-11-29)
 
 ### ✨ New Features
