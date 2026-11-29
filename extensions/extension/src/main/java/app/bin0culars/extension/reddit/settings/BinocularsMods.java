@@ -21,6 +21,7 @@ import android.os.Looper;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -42,12 +43,20 @@ import android.widget.TextView;
 import app.bin0culars.extension.reddit.GlassTemplates;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 public final class BinocularsMods {
 
+    public interface CustomRow {
+        String getSummary(Context context);
+
+        void open(Context context, Runnable onChanged);
+    }
+
+    private static final String TAG = "bin0culars";
     private static final String PREFS_NAME = "bin0culars_mods";
     private static final String[] SECTION_ORDER = {
         "feed", "posts", "media", "navigation", "appearance", "links", "privacy", "misc"
@@ -56,6 +65,7 @@ public final class BinocularsMods {
     private static Context appContext;
     private static SharedPreferences cachedPrefs;
     private static List<SettingEntry> registryEntries;
+    private static final Map<String, CustomRow> customRowInstances = new HashMap<>();
 
     private static final class SettingEntry {
         final String key;
@@ -72,6 +82,7 @@ public final class BinocularsMods {
         final int sliderStep;
         final String sliderUnit;
         final int defaultInt;
+        final String customRowClass;
 
         SettingEntry(
                 String key,
@@ -87,7 +98,8 @@ public final class BinocularsMods {
                 int sliderMax,
                 int sliderStep,
                 String sliderUnit,
-                int defaultInt) {
+                int defaultInt,
+                String customRowClass) {
             this.key = key;
             this.sectionId = sectionId;
             this.parentKey = parentKey != null && !parentKey.isEmpty() ? parentKey : null;
@@ -102,12 +114,14 @@ public final class BinocularsMods {
             this.sliderStep = sliderStep;
             this.sliderUnit = sliderUnit;
             this.defaultInt = defaultInt;
+            this.customRowClass = customRowClass;
         }
     }
 
     private static final class RowViewHolder {
         final SettingEntry entry;
         final View rowView;
+        final TextView summaryView;
         final Switch switchView;
         final TextView choiceLabelView;
         final SeekBar seekBar;
@@ -115,11 +129,13 @@ public final class BinocularsMods {
         RowViewHolder(
                 SettingEntry entry,
                 View rowView,
+                TextView summaryView,
                 Switch switchView,
                 TextView choiceLabelView,
                 SeekBar seekBar) {
             this.entry = entry;
             this.rowView = rowView;
+            this.summaryView = summaryView;
             this.switchView = switchView;
             this.choiceLabelView = choiceLabelView;
             this.seekBar = seekBar;
@@ -157,6 +173,7 @@ public final class BinocularsMods {
             String type = parts[3];
             boolean isSlider = "N".equalsIgnoreCase(type);
             boolean isSwitch = "S".equalsIgnoreCase(type);
+            boolean isCustomRow = "A".equalsIgnoreCase(type);
             boolean defaultBoolean = false;
             String defaultChoice = null;
             int defaultInt = 0;
@@ -164,6 +181,7 @@ public final class BinocularsMods {
             int sliderMax = 0;
             int sliderStep = 0;
             String sliderUnit = "";
+            String customRowClass = null;
             List<String> choiceValues = new ArrayList<>();
 
             if (isSlider) {
@@ -182,6 +200,11 @@ public final class BinocularsMods {
                 }
             } else if (isSwitch) {
                 defaultBoolean = "1".equals(parts[4]);
+            } else if (isCustomRow) {
+                if (parts[5].isEmpty()) {
+                    continue;
+                }
+                customRowClass = parts[5];
             } else {
                 defaultChoice = parts[4];
                 if (!parts[5].isEmpty()) {
@@ -208,7 +231,8 @@ public final class BinocularsMods {
                             sliderMax,
                             sliderStep,
                             sliderUnit,
-                            defaultInt));
+                            defaultInt,
+                            customRowClass));
         }
         registryEntries = Collections.unmodifiableList(entries);
         return registryEntries;
@@ -293,7 +317,7 @@ public final class BinocularsMods {
     public static String getChoice(String key) {
         try {
             SettingEntry entry = findEntry(key);
-            if (entry == null || entry.isSwitch || entry.isSlider) {
+            if (entry == null || entry.isSwitch || entry.isSlider || entry.customRowClass != null) {
                 return "";
             }
             String def = entry.defaultChoice != null ? entry.defaultChoice : "";
@@ -325,6 +349,43 @@ public final class BinocularsMods {
             SharedPreferences prefs = getPrefs();
             if (prefs != null) {
                 prefs.edit().putFloat(key, value).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static String getStoredString(String key, String def) {
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs == null) {
+                return def;
+            }
+            String val = prefs.getString(key, def);
+            return val != null ? val : def;
+        } catch (Throwable ignored) {
+            return def;
+        }
+    }
+
+    public static void putStoredString(String key, String value) {
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs != null) {
+                if (value == null) {
+                    prefs.edit().remove(key).apply();
+                } else {
+                    prefs.edit().putString(key, value).apply();
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void setEnabled(String key, boolean value) {
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs != null) {
+                prefs.edit().putBoolean(key, value).apply();
             }
         } catch (Throwable ignored) {
         }
@@ -1128,6 +1189,12 @@ public final class BinocularsMods {
         if (!summary.isEmpty() && summary.toLowerCase(Locale.ROOT).contains(lowerQuery)) {
             return true;
         }
+        if (entry.customRowClass != null) {
+            String customSummary = getCustomRowSummary(context, entry);
+            if (!customSummary.isEmpty() && customSummary.toLowerCase(Locale.ROOT).contains(lowerQuery)) {
+                return true;
+            }
+        }
         for (String choiceVal : entry.choiceValues) {
             String label = getString(context, "bin0culars_" + entry.key + "_choice_" + choiceVal);
             String effective = !label.isEmpty() ? label : choiceVal;
@@ -1204,9 +1271,12 @@ public final class BinocularsMods {
         }
         textContainer.addView(rowTitle);
 
-        String summary = getString(context, "bin0culars_" + entry.key + "_summary");
-        if (!summary.isEmpty()) {
-            TextView rowSummary = new TextView(context);
+        String summary = entry.customRowClass != null
+                ? getCustomRowSummary(context, entry)
+                : getString(context, "bin0culars_" + entry.key + "_summary");
+        TextView rowSummary = null;
+        if (!summary.isEmpty() || entry.customRowClass != null) {
+            rowSummary = new TextView(context);
             LinearLayout.LayoutParams summaryParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1218,6 +1288,9 @@ public final class BinocularsMods {
             if (state.textColorSecondary != 0) {
                 rowSummary.setTextColor(state.textColorSecondary);
             }
+            if (summary.isEmpty()) {
+                rowSummary.setVisibility(View.GONE);
+            }
             textContainer.addView(rowSummary);
         }
         row.addView(textContainer);
@@ -1226,6 +1299,8 @@ public final class BinocularsMods {
             attachSwitchControl(state, entry, row);
         } else if (entry.isSlider) {
             attachSliderControl(state, entry, row, textContainer);
+        } else if (entry.customRowClass != null) {
+            attachCustomRowControl(state, entry, row, rowSummary);
         } else {
             attachChoiceControl(state, entry, row, title);
         }
@@ -1240,6 +1315,69 @@ public final class BinocularsMods {
             textContainer.setOnLongClickListener(longClick);
         }
         return row;
+    }
+
+    private static CustomRow getCustomRow(SettingEntry entry) {
+        if (entry.customRowClass == null) {
+            return null;
+        }
+        synchronized (customRowInstances) {
+            CustomRow cached = customRowInstances.get(entry.key);
+            if (cached != null) {
+                return cached;
+            }
+            try {
+                Object instance = Class.forName(entry.customRowClass)
+                        .getDeclaredConstructor()
+                        .newInstance();
+                if (instance instanceof CustomRow) {
+                    CustomRow row = (CustomRow) instance;
+                    customRowInstances.put(entry.key, row);
+                    return row;
+                }
+            } catch (Throwable t) {
+                Log.e(TAG, "Failed to instantiate custom row " + entry.customRowClass, t);
+            }
+            return null;
+        }
+    }
+
+    private static String getCustomRowSummary(Context context, SettingEntry entry) {
+        CustomRow customRow = getCustomRow(entry);
+        if (customRow != null) {
+            try {
+                String summary = customRow.getSummary(context);
+                if (summary != null && !summary.isEmpty()) {
+                    return summary;
+                }
+            } catch (Throwable t) {
+                Log.e(TAG, "CustomRow.getSummary failure for " + entry.key, t);
+            }
+        }
+        return getString(context, "bin0culars_" + entry.key + "_summary");
+    }
+
+    private static void attachCustomRowControl(
+            DialogState state,
+            SettingEntry entry,
+            LinearLayout row,
+            TextView summaryView) {
+        row.addView(buildChevronView(state));
+        state.viewHolders.add(new RowViewHolder(entry, row, summaryView, null, null, null));
+
+        row.setOnClickListener(v -> {
+            if (!row.isEnabled()) {
+                return;
+            }
+            CustomRow customRow = getCustomRow(entry);
+            if (customRow != null) {
+                try {
+                    customRow.open(state.context, () -> markChanged(state));
+                } catch (Throwable t) {
+                    Log.e(TAG, "CustomRow.open failure for " + entry.key, t);
+                }
+            }
+        });
     }
 
     private static void attachSwitchControl(DialogState state, SettingEntry entry, LinearLayout row) {
@@ -1257,7 +1395,7 @@ public final class BinocularsMods {
         switchView.setChecked(currentChecked);
         row.addView(switchView);
 
-        state.viewHolders.add(new RowViewHolder(entry, row, switchView, null, null));
+        state.viewHolders.add(new RowViewHolder(entry, row, null, switchView, null, null));
 
         row.setOnClickListener(v -> {
             if (!row.isEnabled()) {
@@ -1341,7 +1479,7 @@ public final class BinocularsMods {
             }
         });
 
-        state.viewHolders.add(new RowViewHolder(entry, row, null, null, seekBar));
+        state.viewHolders.add(new RowViewHolder(entry, row, null, null, null, seekBar));
     }
 
     private static void attachChoiceControl(
@@ -1371,7 +1509,7 @@ public final class BinocularsMods {
         choiceLabelView.setText(!initialLabel.isEmpty() ? initialLabel : initialVal);
         row.addView(choiceLabelView);
 
-        state.viewHolders.add(new RowViewHolder(entry, row, null, choiceLabelView, null));
+        state.viewHolders.add(new RowViewHolder(entry, row, null, null, choiceLabelView, null));
 
         row.setOnClickListener(v -> {
             if (!row.isEnabled()) {
@@ -1439,6 +1577,26 @@ public final class BinocularsMods {
     private static void markChanged(DialogState state) {
         state.changed = true;
         state.restartBanner.setVisibility(View.VISIBLE);
+        refreshVisibleRows(state);
+    }
+
+    private static void refreshVisibleRows(DialogState state) {
+        for (RowViewHolder h : state.viewHolders) {
+            SettingEntry e = h.entry;
+            if (e.isSwitch && h.switchView != null) {
+                boolean checked = state.prefs != null
+                        ? state.prefs.getBoolean(e.key, e.defaultBoolean)
+                        : e.defaultBoolean;
+                if (h.switchView.isChecked() != checked) {
+                    h.switchView.setChecked(checked);
+                }
+            } else if (e.customRowClass != null && h.summaryView != null) {
+                String summary = getCustomRowSummary(state.context, e);
+                h.summaryView.setText(summary);
+                h.summaryView.setVisibility(summary.isEmpty() ? View.GONE : View.VISIBLE);
+            }
+        }
+        updateSubSwitches(state.viewHolders);
     }
 
     private static void highlightRow(DialogState state, View row) {
