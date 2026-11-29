@@ -1,9 +1,12 @@
 package app.bin0culars.extension.reddit;
 
 import android.R;
+import android.content.Context;
 import android.content.res.Resources;
 import android.os.Build;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
+import java.util.HashMap;
+import java.util.Map;
 
 public final class DynamicColorsPatch {
 
@@ -75,6 +78,7 @@ public final class DynamicColorsPatch {
     private static double[][] accentLab;
     private static double[][] neutralLab;
     private static int tintedWhite;
+    private static final Map<Integer, Integer> LOGO_RES_CACHE = new HashMap<>();
 
     private DynamicColorsPatch() {
     }
@@ -133,6 +137,35 @@ public final class DynamicColorsPatch {
         return remap(dark ? 0xFF181C1F : 0xFFEEF1F3);
     }
 
+    public static int logoRes(int original) {
+        if (!initialized) {
+            ensureInitialized();
+        }
+        if (!enabled || !BinocularsMods.isEnabled("dynamic_colors_logo")) {
+            return original;
+        }
+        synchronized (LOGO_RES_CACHE) {
+            Integer cached = LOGO_RES_CACHE.get(original);
+            if (cached != null) {
+                return cached;
+            }
+            try {
+                Context context = GlassNavPatch.getApplicationContext();
+                if (context == null) {
+                    return original;
+                }
+                Resources res = context.getResources();
+                String entry = res.getResourceEntryName(original);
+                int mapped = res.getIdentifier("bin0_" + entry, "drawable", res.getResourcePackageName(original));
+                int result = mapped != 0 ? mapped : original;
+                LOGO_RES_CACHE.put(original, result);
+                return result;
+            } catch (Throwable ignored) {
+                return original;
+            }
+        }
+    }
+
     private static int remap(int argb) {
         if (!initialized) {
             ensureInitialized();
@@ -160,12 +193,16 @@ public final class DynamicColorsPatch {
         }
         try {
             if (Build.VERSION.SDK_INT >= 31 && BinocularsMods.isEnabled("dynamic_colors")) {
-                Resources systemResources = Resources.getSystem();
-                accentLab = loadPaletteLab(systemResources, SYSTEM_ACCENT1_IDS);
-                neutralLab = loadPaletteLab(systemResources, SYSTEM_NEUTRAL1_IDS);
-                tintedWhite = systemResources.getColor(R.color.system_neutral1_10, null);
+                Context ctx = GlassNavPatch.getApplicationContext();
+                Resources res = ctx != null ? ctx.getResources() : Resources.getSystem();
+                accentLab = loadPaletteLab(res, SYSTEM_ACCENT1_IDS);
+                neutralLab = loadPaletteLab(res, SYSTEM_NEUTRAL1_IDS);
+                tintedWhite = res.getColor(R.color.system_neutral1_10, null);
                 vivid = "vivid".equals(BinocularsMods.getChoice("dynamic_colors_strength"));
                 enabled = true;
+                if (ctx == null) {
+                    return;
+                }
             }
         } catch (Throwable ignored) {
             enabled = false;
