@@ -209,6 +209,14 @@ val binocularsModsSettingsPatch =
                     }
                 }
 
+                val usedGroups = registeredSettings.mapNotNull { it.group }.distinct()
+                for (group in usedGroups) {
+                    strings.root.appendChild("string") {
+                        setAttribute("name", "bin0culars_group_${group.id}")
+                        text = group.title
+                    }
+                }
+
                 val uiStrings = listOf(
                     "bin0culars_restart_hint" to "Restart Reddit to apply your changes.",
                     "bin0culars_restart" to "Restart",
@@ -229,7 +237,8 @@ val binocularsModsSettingsPatch =
                 }
             }
 
-            val encoded = registeredSettings.joinToString("\n") { setting ->
+            val orderedSettings = registeredSettings.sortedBy { it.group?.ordinal ?: -1 }
+            val encoded = orderedSettings.joinToString("\n") { setting ->
                 val type = when {
                     setting.slider != null -> "N"
                     setting.choices.isNotEmpty() -> "C"
@@ -244,7 +253,7 @@ val binocularsModsSettingsPatch =
                     setting.slider != null -> "${setting.slider.min},${setting.slider.max},${setting.slider.step},${setting.slider.unit}"
                     else -> setting.choices.joinToString(",") { it.value }
                 }
-                "${setting.key}|${setting.section.id}|${setting.parentKey ?: ""}|$type|$defaultValue|$choices"
+                "${setting.key}|${setting.section.id}|${setting.parentKey ?: ""}|$type|$defaultValue|$choices|${setting.group?.id ?: ""}"
             }
 
             val escaped = encoded
