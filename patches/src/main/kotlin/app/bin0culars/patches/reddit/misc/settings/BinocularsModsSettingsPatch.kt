@@ -203,31 +203,42 @@ val binocularsModsSettingsPatch =
                         setAttribute("name", "bin0culars_section_${section.id}")
                         text = section.title
                     }
+                    strings.root.appendChild("string") {
+                        setAttribute("name", "bin0culars_section_${section.id}_summary")
+                        text = section.summary
+                    }
                 }
 
-                strings.root.appendChild("string") {
-                    setAttribute("name", "bin0culars_restart_hint")
-                    text = "Restart Reddit to apply your changes."
+                val usedGroups = registeredSettings.mapNotNull { it.group }.distinct()
+                for (group in usedGroups) {
+                    strings.root.appendChild("string") {
+                        setAttribute("name", "bin0culars_group_${group.id}")
+                        text = group.title
+                    }
                 }
-                strings.root.appendChild("string") {
-                    setAttribute("name", "bin0culars_restart")
-                    text = "Restart"
-                }
-                strings.root.appendChild("string") {
-                    setAttribute("name", "bin0culars_restart_title")
-                    text = "Restart Reddit?"
-                }
-                strings.root.appendChild("string") {
-                    setAttribute("name", "bin0culars_restart_message")
-                    text = "Your changes apply after Reddit restarts."
-                }
-                strings.root.appendChild("string") {
-                    setAttribute("name", "bin0culars_later")
-                    text = "Later"
+
+                val uiStrings = listOf(
+                    "bin0culars_restart_hint" to "Restart Reddit to apply your changes.",
+                    "bin0culars_restart" to "Restart",
+                    "bin0culars_restart_title" to "Restart Reddit?",
+                    "bin0culars_restart_message" to "Your changes apply after Reddit restarts.",
+                    "bin0culars_later" to "Later",
+                    "bin0culars_search_hint" to "Search settings",
+                    "bin0culars_search_empty" to "Type to search all settings",
+                    "bin0culars_search_no_results" to "No matching settings",
+                    "bin0culars_search" to "Search",
+                    "bin0culars_clear" to "Clear",
+                )
+                for ((name, value) in uiStrings) {
+                    strings.root.appendChild("string") {
+                        setAttribute("name", name)
+                        text = value
+                    }
                 }
             }
 
-            val encoded = registeredSettings.joinToString("\n") { setting ->
+            val orderedSettings = registeredSettings.sortedBy { it.group?.ordinal ?: -1 }
+            val encoded = orderedSettings.joinToString("\n") { setting ->
                 val type = when {
                     setting.slider != null -> "N"
                     setting.choices.isNotEmpty() -> "C"
@@ -242,7 +253,7 @@ val binocularsModsSettingsPatch =
                     setting.slider != null -> "${setting.slider.min},${setting.slider.max},${setting.slider.step},${setting.slider.unit}"
                     else -> setting.choices.joinToString(",") { it.value }
                 }
-                "${setting.key}|${setting.section.id}|${setting.parentKey ?: ""}|$type|$defaultValue|$choices"
+                "${setting.key}|${setting.section.id}|${setting.parentKey ?: ""}|$type|$defaultValue|$choices|${setting.group?.id ?: ""}"
             }
 
             val escaped = encoded
