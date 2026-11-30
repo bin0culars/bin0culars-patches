@@ -177,13 +177,18 @@ public final class GlassNavPatch {
         }
     }
 
-    public static boolean showLabel(boolean original) {
+    public static boolean showLabel(boolean selected) {
         try {
-            return original
-                    && !(BinocularsMods.isEnabled("glass_navigation")
-                            && !BinocularsMods.isEnabled("glass_navigation_labels"));
+            if (!BinocularsMods.isEnabled("glass_navigation")) {
+                return true;
+            }
+            String mode = BinocularsMods.getChoice("glass_navigation_label_mode");
+            if ("selected".equals(mode)) {
+                return selected;
+            }
+            return !"never".equals(mode);
         } catch (Throwable ignored) {
-            return original;
+            return true;
         }
     }
 
