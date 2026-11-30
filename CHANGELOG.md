@@ -1,3 +1,9 @@
+## [1.19.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.18.0...v1.19.0-dev.1) (2026-11-30)
+
+### ✨ New Features
+
+* **reddit:** show navigation bar labels on the selected tab only ([#112](https://github.com/bin0culars/bin0culars-patches/issues/112)) ([035f39d](https://github.com/bin0culars/bin0culars-patches/commit/035f39dae6ef5e89ac2ab45f9e7e151829da24c0))
+
 ## [1.18.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0...v1.18.0) (2026-11-30)
 
 ### ✨ New Features
