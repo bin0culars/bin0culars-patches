@@ -86,7 +86,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - **Look:** Colour (Auto, Light or Dark), Effect (Tinted, or Frosted: a real blur with a light edge on Android 14 and newer), Blur, Contrast (Clear, Balanced or Solid), Opacity, Round ends, Labels (Always, Selected only or Never).
   - **Size and position:** Height, Width, Distance from bottom.
   - **Search and tabs:** search moves into a round button next to the bar, the menu and avatar float as small circles over the feed, and the For You / Following / Popular tabs move up into a capsule in the same row (Tabs height and Tabs width sliders). The selected tab and bar item get a soft pill highlight. On phones the top bar is white or black at the top of Home and see-through once you scroll, with a soft fade that keeps posts clear of the clock.
-  - **Buttons:** high-contrast icons and labels (black or white instead of grey), and a + button in each community's top bar to start a post there.
+  - **Buttons:** high-contrast icons, labels and top tabs (black or white instead of grey), and a + button in each community's top bar to start a post there.
   - **Behaviour:** keep the bar visible while scrolling.
 - **Navigation bar editor**
   - Drag the bar's buttons into any order, remove them, add them back, or reset to Reddit's order. The tablet side rail follows the same order. Home can't be removed.
