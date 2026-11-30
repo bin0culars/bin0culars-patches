@@ -1,3 +1,9 @@
+## [1.19.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.4...v1.19.0-dev.5) (2026-11-30)
+
+### ✨ New Features
+
+* **reddit:** Search as a navigation bar tab and Glass tabs switch ([#119](https://github.com/bin0culars/bin0culars-patches/issues/119)) ([17a6629](https://github.com/bin0culars/bin0culars-patches/commit/17a66295191f1e003cc1da7a4f6249f287f4c639))
+
 ## [1.19.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.3...v1.19.0-dev.4) (2026-11-30)
 
 ### ✨ New Features
