@@ -1,3 +1,9 @@
+## [1.19.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.3...v1.19.0-dev.4) (2026-11-30)
+
+### ✨ New Features
+
+* **reddit:** finer text size steps ([#118](https://github.com/bin0culars/bin0culars-patches/issues/118)) ([5cd61ec](https://github.com/bin0culars/bin0culars-patches/commit/5cd61ecc42b0e6fb57ea7c1e05ead9c92d4aa3e8))
+
 ## [1.19.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.2...v1.19.0-dev.3) (2026-11-30)
 
 ### ✨ New Features
