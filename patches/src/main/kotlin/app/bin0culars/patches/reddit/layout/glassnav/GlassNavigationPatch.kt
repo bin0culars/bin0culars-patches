@@ -161,12 +161,17 @@ val glassNavigationPatch =
             )
             addBinocularsModsSetting(
                 BinocularsModsSetting(
-                    key = "glass_navigation_labels",
+                    key = "glass_navigation_label_mode",
                     section = NAVIGATION,
                     parentKey = "glass_navigation",
-                    title = "Show labels",
-                    summary = "Turn off to show icons only. Lower Height for a slimmer bar.",
-                    default = true,
+                    title = "Labels",
+                    summary = "Which tabs show their name. Selected only shows it under the open tab and icons elsewhere. Lower Height for a slimmer bar.",
+                    choices = listOf(
+                        BinocularsModsChoice("always", "Always"),
+                        BinocularsModsChoice("selected", "Selected only"),
+                        BinocularsModsChoice("never", "Never"),
+                    ),
+                    defaultChoice = "always",
                     group = NAV_LOOK,
                 ),
             )
