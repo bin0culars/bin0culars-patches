@@ -39,6 +39,7 @@ val binocularsModsSettingsPatch =
 
         execute {
             registeredSettings.clear()
+            registeredStrings.clear()
 
             resourceXml("res/values/strings.xml").use { strings ->
                 strings.resource("label_content_policy").text = "bin0culars mods"
@@ -235,21 +236,30 @@ val binocularsModsSettingsPatch =
                         text = value
                     }
                 }
+                for ((name, value) in registeredStrings) {
+                    strings.root.appendChild("string") {
+                        setAttribute("name", name)
+                        text = value
+                    }
+                }
             }
 
             val orderedSettings = registeredSettings.sortedBy { it.group?.ordinal ?: -1 }
             val encoded = orderedSettings.joinToString("\n") { setting ->
                 val type = when {
+                    setting.customRow != null -> "A"
                     setting.slider != null -> "N"
                     setting.choices.isNotEmpty() -> "C"
                     else -> "S"
                 }
                 val defaultValue = when {
+                    setting.customRow != null -> ""
                     setting.slider != null -> setting.slider.default.toString()
                     type == "S" -> if (setting.default) "1" else "0"
                     else -> setting.defaultChoice ?: ""
                 }
                 val choices = when {
+                    setting.customRow != null -> setting.customRow
                     setting.slider != null -> "${setting.slider.min},${setting.slider.max},${setting.slider.step},${setting.slider.unit}"
                     else -> setting.choices.joinToString(",") { it.value }
                 }

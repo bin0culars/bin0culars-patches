@@ -42,10 +42,19 @@ data class BinocularsModsSetting(
     val defaultChoice: String? = null,
     val slider: BinocularsModsSlider? = null,
     val group: BinocularsModsGroup? = null,
+    val customRow: String? = null,
 )
 
 private val keyRegex = Regex("^[a-z0-9_]+$")
+private val classNameRegex = Regex("^[A-Za-z0-9_.\$]+$")
 internal val registeredSettings = mutableListOf<BinocularsModsSetting>()
+internal val registeredStrings = linkedMapOf<String, String>()
+
+private fun customRowError(customRow: String, setting: BinocularsModsSetting): String? = when {
+    setting.choices.isNotEmpty() || setting.slider != null -> "Custom row setting cannot have choices or slider"
+    !classNameRegex.matches(customRow) -> "Invalid custom row class name '$customRow'"
+    else -> null
+}
 
 private fun sliderError(setting: BinocularsModsSetting, slider: BinocularsModsSlider): String? = when {
     setting.choices.isNotEmpty() -> "Slider setting cannot have choices"
@@ -65,10 +74,21 @@ private fun settingError(setting: BinocularsModsSetting): String? = when {
     setting.group != null && setting.group.section != setting.section ->
         "Group '${setting.group.id}' belongs to another section: '${setting.key}'"
 
-    else -> setting.slider?.let { sliderError(setting, it) }?.let { "$it: '${setting.key}'" }
+    else -> setting.customRow?.let { customRowError(it, setting) }?.let { "$it: '${setting.key}'" }
+        ?: setting.slider?.let { sliderError(setting, it) }?.let { "$it: '${setting.key}'" }
 }
 
 fun addBinocularsModsSetting(setting: BinocularsModsSetting) {
     settingError(setting)?.let { throw PatchException(it) }
     registeredSettings.add(setting)
+}
+
+fun addBinocularsModsString(name: String, value: String) {
+    if (!name.startsWith("bin0culars_")) {
+        throw PatchException("String name '$name' must start with 'bin0culars_'")
+    }
+    if (name in registeredStrings) {
+        throw PatchException("Duplicate string name: '$name'")
+    }
+    registeredStrings[name] = value
 }
