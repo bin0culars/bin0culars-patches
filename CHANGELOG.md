@@ -1,3 +1,11 @@
+## [1.19.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.1...v1.19.0-dev.2) (2026-11-30)
+
+### ✨ New Features
+
+* **reddit:** change share link domain ([#116](https://github.com/bin0culars/bin0culars-patches/issues/116)) ([51eac5a](https://github.com/bin0culars/bin0culars-patches/commit/51eac5a596c080cfa554738df1d266e7a24f8d1c))
+* **reddit:** high-contrast buttons also recolor top tabs ([#114](https://github.com/bin0culars/bin0culars-patches/issues/114)) ([e0271b6](https://github.com/bin0culars/bin0culars-patches/commit/e0271b6177acfe709fedc8170b0091c31e16e275))
+* **reddit:** Skip mature post dialog ([#115](https://github.com/bin0culars/bin0culars-patches/issues/115)) ([2034187](https://github.com/bin0culars/bin0culars-patches/commit/20341876217cf30db233315b56e1c0a5ff2c598a))
+
 ## [1.19.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.18.0...v1.19.0-dev.1) (2026-11-30)
 
 ### ✨ New Features
