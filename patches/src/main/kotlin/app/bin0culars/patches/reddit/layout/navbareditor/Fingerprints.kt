@@ -7,6 +7,7 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.newInstance
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resourceLiteral
+import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 
@@ -116,6 +117,17 @@ internal object ProfileTabAvatarIconFingerprint : Fingerprint(
             parameters = listOf("I", "L", "L"),
             returnType = "Landroidx/compose/runtime/internal/a;",
             location = MatchAfterWithin(3),
+        ),
+    ),
+)
+
+internal object SearchIconFingerprint : Fingerprint(
+    filters = listOf(
+        string("main_top_app_bar_search"),
+        fieldAccess(
+            opcode = Opcode.SGET_OBJECT,
+            type = "Landroidx/compose/runtime/internal/a;",
+            location = MatchAfterWithin(4),
         ),
     ),
 )

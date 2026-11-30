@@ -1,5 +1,7 @@
 package app.bin0culars.extension.reddit;
 
+import android.content.Context;
+import android.content.res.Resources;
 import android.text.TextUtils;
 import android.util.Log;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
@@ -12,6 +14,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import kotlin.jvm.functions.Function0;
 
 @SuppressWarnings("unused")
 public final class NavigationBarEditorPatch {
@@ -32,6 +35,10 @@ public final class NavigationBarEditorPatch {
         Object[] bin0_getTabModels();
     }
 
+    public interface SearchTabFactoryInterface {
+        Object bin0_newSearchTab(int labelResId, int clickResId);
+    }
+
     private static final String TAG = "bin0culars";
     private static final String KEY_NAV_BAR_TABS = "nav_bar_tabs";
     private static final String KEY_NAV_PROFILE_TOP_BAR = "nav_profile_top_bar";
@@ -44,11 +51,51 @@ public final class NavigationBarEditorPatch {
     private static volatile Object navigationParams;
     private static volatile Object profileTabModel;
     private static volatile Object profileIcon;
+    private static volatile Object searchTabModel;
 
     private NavigationBarEditorPatch() {}
 
     public static boolean isReorderSupported() {
         return reorderSupported;
+    }
+
+    public static boolean isSearchTabSupported() {
+        return false; // Modified during patching.
+    }
+
+    public static boolean isSearchTabInBar() {
+        try {
+            if (!isSearchTabSupported()) {
+                return false;
+            }
+            String raw = getRawTabSetting().trim();
+            if (raw.isEmpty()) {
+                return false;
+            }
+            for (String part : raw.split(",")) {
+                if ("Search".equals(part.trim())) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static boolean onTabClick(Object model) {
+        try {
+            if (model != null && model == searchTabModel) {
+                Function0<?> action = GlassSearch.getSearchAction();
+                if (action != null) {
+                    action.invoke();
+                }
+                return true;
+            }
+            return false;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     public static boolean isUnremovable(String name) {
@@ -292,6 +339,15 @@ public final class NavigationBarEditorPatch {
                 result.add(model);
             }
 
+            if (isSearchTabSupported()
+                    && !result.isEmpty()
+                    && result.get(0) instanceof SearchTabFactoryInterface) {
+                Object searchModel = getOrCreateSearchTabModel(result.get(0));
+                if (searchModel != null && added.add("Search")) {
+                    result.add(searchModel);
+                }
+            }
+
             synchronized (extraTabs) {
                 extraTabs.clear();
                 extraTabs.addAll(added);
@@ -303,7 +359,36 @@ public final class NavigationBarEditorPatch {
         }
     }
 
+    private static Object getOrCreateSearchTabModel(Object homeModel) {
+        Object existing = searchTabModel;
+        if (existing != null) {
+            return existing;
+        }
+        Context context = GlassNavPatch.getApplicationContext();
+        if (context == null || !(homeModel instanceof NavigationTabInterface)) {
+            return null;
+        }
+        int homeLabelResId = ((NavigationTabInterface) homeModel).bin0_getLabelResId();
+        if (homeLabelResId == 0) {
+            return null;
+        }
+        Resources res = context.getResources();
+        String pkg = res.getResourcePackageName(homeLabelResId);
+        int labelResId = res.getIdentifier("action_search", "string", pkg);
+        int clickResId = res.getIdentifier("click_label_search_reddit", "string", pkg);
+        if (labelResId == 0 || clickResId == 0) {
+            return null;
+        }
+        Object created = ((SearchTabFactoryInterface) homeModel).bin0_newSearchTab(labelResId, clickResId);
+        searchTabModel = created;
+        return created;
+    }
+
     private static String getTabName(Object item) {
+        // MyCommunities is unused by Reddit's bar, so it carries the injected Search model.
+        if (item != null && item == searchTabModel) {
+            return "Search";
+        }
         if (item instanceof NavigationTabInterface) {
             Enum<?> tabEnum = ((NavigationTabInterface) item).bin0_getTab();
             if (tabEnum != null) {
@@ -333,9 +418,8 @@ public final class NavigationBarEditorPatch {
             for (Object item : tabs) {
                 if (item instanceof NavigationTabInterface) {
                     NavigationTabInterface tabItem = (NavigationTabInterface) item;
-                    Enum<?> tabEnum = tabItem.bin0_getTab();
-                    if (tabEnum != null) {
-                        String name = tabEnum.name();
+                    String name = getTabName(item);
+                    if (name != null) {
                         // The icon getter is only added with the profile button.
                         if ("Profile".equals(name) && NavigationProfileButtonPatch.isPatchIncluded()) {
                             profileTabModel = item;
