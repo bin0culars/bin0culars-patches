@@ -165,10 +165,11 @@ val glassNavigationPatch =
                     section = NAVIGATION,
                     parentKey = "glass_navigation",
                     title = "Labels",
-                    summary = "Which tabs show their name. Selected only shows it under the open tab and icons elsewhere. Lower Height for a slimmer bar.",
+                    summary = "Which tabs show their name. Selected only shows it under the open tab, Selected, beside icon puts it next to the icon in a wider tab. Lower Height for a slimmer bar.",
                     choices = listOf(
                         BinocularsModsChoice("always", "Always"),
                         BinocularsModsChoice("selected", "Selected only"),
+                        BinocularsModsChoice("selected_inline", "Selected, beside icon"),
                         BinocularsModsChoice("never", "Never"),
                     ),
                     defaultChoice = "always",
@@ -290,6 +291,8 @@ val glassNavigationPatch =
             hookNavLabels()
 
             hookNavPill()
+
+            hookNavInlineLabel()
 
             hookGlassSearch()
         }

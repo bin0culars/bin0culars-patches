@@ -85,7 +85,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 - **Navigation bar** (Customize navigation bar)
   - **Templates:** iOS Liquid Glass, Material 3, One UI, ColorOS or Reddit default set a ready-made look in one tap, then switch to Custom as you fine-tune.
   - **Custom style:** the bottom bar (side rail on tablets) floats over the feed, which scrolls underneath.
-  - **Look:** Colour (Auto, Light or Dark), Effect (Tinted, or Frosted: a real blur with a light edge on Android 14 and newer), Blur, Contrast (Clear, Balanced or Solid), Opacity, Round ends, Labels (Always, Selected only or Never).
+  - **Look:** Colour (Auto, Light or Dark), Effect (Tinted, or Frosted: a real blur with a light edge on Android 14 and newer), Blur, Contrast (Clear, Balanced or Solid), Opacity, Round ends, Labels (Always, Selected only, "Selected, beside icon", which widens the open tab into a pill with its name next to the icon, or Never).
   - **Size and position:** Height, Width, Distance from bottom.
   - **Search and tabs:** search moves into a round button next to the bar, the menu and avatar float as small circles over the feed, and the For You / Following / Popular tabs move up into a capsule in the same row (Tabs height and Tabs width sliders). The selected tab and bar item get a soft pill highlight. On phones the top bar is white or black at the top of Home and see-through once you scroll, with a soft fade that keeps posts clear of the clock.
   - **Buttons:** high-contrast icons, labels and top tabs (black or white instead of grey), and a + button in each community's top bar to start a post there.

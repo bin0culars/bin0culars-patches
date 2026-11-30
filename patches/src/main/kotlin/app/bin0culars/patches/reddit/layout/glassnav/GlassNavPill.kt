@@ -32,7 +32,7 @@ private val EXPECTED_EXACT_PARAMS = mapOf(
 )
 private val EXPECTED_OBJECT_INDICES = listOf(0, 4, 11)
 
-private fun isNavButtonVariant(method: Method): Boolean {
+internal fun isNavButtonVariant(method: Method): Boolean {
     val isStatic = (method.accessFlags and AccessFlags.STATIC.value) != 0
     val params = method.parameterTypes
     return isStatic &&
