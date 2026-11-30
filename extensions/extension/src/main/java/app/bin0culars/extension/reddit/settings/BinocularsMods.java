@@ -66,6 +66,7 @@ public final class BinocularsMods {
     private static Context appContext;
     private static SharedPreferences cachedPrefs;
     private static List<SettingEntry> registryEntries;
+    private static Dialog shownDialog;
     private static final Map<String, CustomRow> customRowInstances = new HashMap<>();
 
     private static final class SettingEntry {
@@ -613,6 +614,14 @@ public final class BinocularsMods {
         }
     }
 
+    public static void dismissSettings() {
+        Dialog dialog = shownDialog;
+        shownDialog = null;
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
+        }
+    }
+
     private static void showSettings(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             return;
@@ -627,6 +636,12 @@ public final class BinocularsMods {
         };
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         state.dialog = dialog;
+        shownDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (shownDialog == d) {
+                shownDialog = null;
+            }
+        });
         state.context = dialog.getContext();
         state.prefs = getPrefs();
         state.textColorPrimary = resolveColor(state.context, android.R.attr.textColorPrimary);
