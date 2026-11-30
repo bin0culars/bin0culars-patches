@@ -1,3 +1,9 @@
+## [1.19.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.5...v1.19.0-dev.6) (2026-11-30)
+
+### 🐛 Bug Fixes
+
+* **reddit:** keep the glass bar's distance from bottom on Inbox and profiles ([#121](https://github.com/bin0culars/bin0culars-patches/issues/121)) ([302fafe](https://github.com/bin0culars/bin0culars-patches/commit/302fafed637ec891d97f2476549a5cde2e67fcf4)), closes [#76](https://github.com/bin0culars/bin0culars-patches/issues/76)
+
 ## [1.19.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.4...v1.19.0-dev.5) (2026-11-30)
 
 ### ✨ New Features
