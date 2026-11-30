@@ -385,7 +385,7 @@ public final class GlassNavPatch {
             float pad = (width == 100 ? 0f : screenWidthDp * (100 - width) / 200f)
                     + capsuleInsetDp(width);
             float endPad = pad;
-            if (GlassSearch.isSearchButtonActive()) {
+            if (GlassSearch.isSearchButtonActive() && !GlassSearch.isSearchInBar()) {
                 endPad += GlassSearch.buttonDiameterDp() + GlassSearch.BUTTON_GAP_DP;
             }
             if (pad <= 0f && endPad <= 0f) {
@@ -510,7 +510,7 @@ public final class GlassNavPatch {
         float density = getDensity();
         float left = capsuleSideGapPx(width);
         float capsuleWidth = width - (2f * left);
-        if (GlassSearch.isSearchButtonActive()) {
+        if (GlassSearch.isSearchButtonActive() && !GlassSearch.isSearchInBar()) {
             capsuleWidth -= (GlassSearch.buttonDiameterDp() + GlassSearch.BUTTON_GAP_DP) * density;
         }
 

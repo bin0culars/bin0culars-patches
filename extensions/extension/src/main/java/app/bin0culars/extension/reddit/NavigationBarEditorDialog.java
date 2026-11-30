@@ -428,6 +428,8 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                 return getString(context, "bin0culars_nav_bar_tab_games");
             case "Profile":
                 return getString(context, "bin0culars_nav_bar_tab_profile");
+            case "Search":
+                return getString(context, "bin0culars_nav_bar_tab_search");
             default:
                 return tabName;
         }
