@@ -19,6 +19,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Looper;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -72,6 +73,7 @@ public final class BinocularsMods {
         final String sectionId;
         final String parentKey;
         final String groupId;
+        final String textChoice;
         final boolean isSwitch;
         final boolean defaultBoolean;
         final String defaultChoice;
@@ -89,6 +91,7 @@ public final class BinocularsMods {
                 String sectionId,
                 String parentKey,
                 String groupId,
+                String textChoice,
                 boolean isSwitch,
                 boolean defaultBoolean,
                 String defaultChoice,
@@ -104,6 +107,7 @@ public final class BinocularsMods {
             this.sectionId = sectionId;
             this.parentKey = parentKey != null && !parentKey.isEmpty() ? parentKey : null;
             this.groupId = groupId != null && !groupId.isEmpty() ? groupId : null;
+            this.textChoice = textChoice != null && !textChoice.isEmpty() ? textChoice : null;
             this.isSwitch = isSwitch;
             this.defaultBoolean = defaultBoolean;
             this.defaultChoice = defaultChoice;
@@ -170,6 +174,7 @@ public final class BinocularsMods {
             String sectionId = parts[1];
             String parentKey = parts[2].isEmpty() ? null : parts[2];
             String groupId = parts.length > 6 && !parts[6].isEmpty() ? parts[6] : null;
+            String textChoice = parts.length > 7 && !parts[7].isEmpty() ? parts[7] : null;
             String type = parts[3];
             boolean isSlider = "N".equalsIgnoreCase(type);
             boolean isSwitch = "S".equalsIgnoreCase(type);
@@ -222,6 +227,7 @@ public final class BinocularsMods {
                             sectionId,
                             parentKey,
                             groupId,
+                            textChoice,
                             isSwitch,
                             defaultBoolean,
                             defaultChoice,
@@ -327,6 +333,23 @@ public final class BinocularsMods {
             }
             String val = prefs.getString(entry.key, def);
             return val != null ? val : def;
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static String getChoiceText(String key) {
+        try {
+            SettingEntry entry = findEntry(key);
+            if (entry == null || entry.isSwitch || entry.isSlider) {
+                return "";
+            }
+            SharedPreferences prefs = getPrefs();
+            if (prefs == null) {
+                return "";
+            }
+            String val = prefs.getString(entry.key + "_text", "");
+            return val != null ? val.trim() : "";
         } catch (Throwable ignored) {
             return "";
         }
@@ -1505,8 +1528,7 @@ public final class BinocularsMods {
 
         String def = entry.defaultChoice != null ? entry.defaultChoice : "";
         String initialVal = state.prefs != null ? state.prefs.getString(entry.key, def) : def;
-        String initialLabel = getString(context, "bin0culars_" + entry.key + "_choice_" + initialVal);
-        choiceLabelView.setText(!initialLabel.isEmpty() ? initialLabel : initialVal);
+        choiceLabelView.setText(choiceRowLabel(context, state.prefs, entry, initialVal));
         row.addView(choiceLabelView);
 
         state.viewHolders.add(new RowViewHolder(entry, row, null, null, choiceLabelView, null));
@@ -1530,6 +1552,11 @@ public final class BinocularsMods {
                     .setSingleChoiceItems(items, checkedItem, (d, which) -> {
                         if (which >= 0 && which < values.size()) {
                             String selectedVal = values.get(which);
+                            if (entry.textChoice != null && entry.textChoice.equals(selectedVal)) {
+                                d.dismiss();
+                                showTextChoiceDialog(state, entry, choiceLabelView, title, selectedVal);
+                                return;
+                            }
                             if (state.prefs != null) {
                                 state.prefs.edit().putString(entry.key, selectedVal).apply();
                             }
@@ -1547,6 +1574,73 @@ public final class BinocularsMods {
                     })
                     .show();
         });
+    }
+
+    private static String choiceRowLabel(
+            Context context,
+            SharedPreferences prefs,
+            SettingEntry entry,
+            String value) {
+        String effectiveValue = value != null ? value : "";
+        if (entry.textChoice != null && entry.textChoice.equals(effectiveValue)) {
+            String raw = prefs != null ? prefs.getString(entry.key + "_text", "") : "";
+            String trimmed = raw != null ? raw.trim() : "";
+            if (!trimmed.isEmpty()) {
+                return trimmed;
+            }
+        }
+        String label = getString(context, "bin0culars_" + entry.key + "_choice_" + effectiveValue);
+        return !label.isEmpty() ? label : effectiveValue;
+    }
+
+    private static void showTextChoiceDialog(
+            DialogState state,
+            SettingEntry entry,
+            TextView choiceLabelView,
+            String title,
+            String selectedVal) {
+        Context context = state.context;
+        EditText input = new EditText(context);
+        input.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        String hint = getString(context, "bin0culars_" + entry.key + "_text_hint");
+        if (!hint.isEmpty()) {
+            input.setHint(hint);
+        }
+        String storedText = getChoiceText(entry.key);
+        if (!storedText.isEmpty()) {
+            input.setText(storedText);
+            input.setSelection(storedText.length());
+        }
+
+        LinearLayout container = new LinearLayout(context);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(context, 20), dp(context, 12), dp(context, 20), dp(context, 4));
+        container.addView(input);
+
+        new AlertDialog.Builder(context)
+                .setTitle(title)
+                .setView(container)
+                .setPositiveButton(android.R.string.ok, (d, which) -> {
+                    String typed = input.getText() != null ? input.getText().toString().trim() : "";
+                    if (state.prefs != null) {
+                        state.prefs.edit()
+                                .putString(entry.key, selectedVal)
+                                .putString(entry.key + "_text", typed)
+                                .apply();
+                    }
+                    choiceLabelView.setText(choiceRowLabel(context, state.prefs, entry, selectedVal));
+                    if (GlassTemplates.isControlled(entry.key)) {
+                        switchTemplateToCustom(context, state.prefs, state.viewHolders);
+                    }
+                    markChanged(state);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private static List<String> getOrderedSections(Context context, List<SettingEntry> entries) {

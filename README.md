@@ -107,6 +107,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - Turn the Repost button under posts into a one-tap Download button for the image, video or gallery (Repost stays in the Share menu).
   - Share the post's image, video or text instead of its link.
   - Download every item of a gallery at once.
+  - Share links on vxreddit.com, redditez.com or your own domain so they show a preview in Discord and other chat apps (Links and sharing → Share link domain). While a domain is on, Reddit's short /s/ links are replaced by the full link; no restart needed.
 - **Look**
   - Material You wallpaper colors (Android 12 and newer): backgrounds, greys, blue accents, notification badges, the navigation bar and the Reddit logo (can be turned off separately) follow your wallpaper in light and dark mode. On Android 14 and newer, so do older screens such as Reddit's own Settings and community sidebars.
   - Choose Subtle (Android's neutral tones) or Vivid (stronger tinted backgrounds behind lighter cards, plus accent-colored buttons such as Join). Upvote and downvote colors stay. Restart Reddit after changing your wallpaper.
