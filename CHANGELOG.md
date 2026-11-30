@@ -1,3 +1,9 @@
+## [1.18.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0...v1.18.0) (2026-11-30)
+
+### ✨ New Features
+
+* **reddit:** navigation bar editor and profile button in top bar ([#110](https://github.com/bin0culars/bin0culars-patches/issues/110)) ([0a2e87d](https://github.com/bin0culars/bin0culars-patches/commit/0a2e87ded8ddda8248df392d985aaa6c911bc4a1))
+
 ## [1.18.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.17.0...v1.18.0-dev.1) (2026-11-29)
 
 ### ✨ New Features
