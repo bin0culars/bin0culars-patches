@@ -1,3 +1,9 @@
+## [1.19.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.2...v1.19.0-dev.3) (2026-11-30)
+
+### ✨ New Features
+
+* **reddit:** selected nav tab as a wide pill with its label beside the icon ([#117](https://github.com/bin0culars/bin0culars-patches/issues/117)) ([b9d546f](https://github.com/bin0culars/bin0culars-patches/commit/b9d546fd75dc62da2b08e64aa8b4f4a8a3a7b0af))
+
 ## [1.19.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.1...v1.19.0-dev.2) (2026-11-30)
 
 ### ✨ New Features
