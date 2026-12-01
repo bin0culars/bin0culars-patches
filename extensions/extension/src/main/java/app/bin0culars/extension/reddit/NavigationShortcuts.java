@@ -24,6 +24,7 @@ import kotlin.jvm.functions.Function2;
 public final class NavigationShortcuts {
 
     static final String FAVOURITE_ID = "ShortcutFavourite";
+    static final String CUSTOM_FEED_ID = "ShortcutCustomFeed";
     private static final String MODS_ID = "ShortcutMods";
     private static final String KEY_FAVOURITE_SUBREDDIT = "nav_bar_favourite_subreddit";
     private static final String TAG = "bin0culars";
@@ -111,6 +112,13 @@ public final class NavigationShortcuts {
                 "discover",
                 "reddit://reddit/explore",
                 8),
+        new ShortcutDef(
+                CUSTOM_FEED_ID,
+                "bin0culars_nav_shortcut_custom_feed",
+                "bin0culars_nav_shortcut_custom_feed_editor",
+                "customfeed",
+                null,
+                9),
     };
 
     private static final class IconContent implements Function2<Object, Object, Object> {
@@ -133,6 +141,7 @@ public final class NavigationShortcuts {
     private static volatile List<Object> cachedModels;
     private static volatile Map<Object, String> modelToId = Collections.emptyMap();
     private static volatile int favouriteLabelResId;
+    private static volatile int customFeedLabelResId;
 
     private NavigationShortcuts() {}
 
@@ -224,6 +233,8 @@ public final class NavigationShortcuts {
                 if (model != null) {
                     if (FAVOURITE_ID.equals(def.id)) {
                         favouriteLabelResId = labelResId;
+                    } else if (CUSTOM_FEED_ID.equals(def.id)) {
+                        customFeedLabelResId = labelResId;
                     }
                     models.add(model);
                     ids.put(model, def.id);
@@ -325,6 +336,8 @@ public final class NavigationShortcuts {
                 return true;
             }
             link = "reddit://reddit/r/" + Uri.encode(subreddit);
+        } else if (CUSTOM_FEED_ID.equals(id)) {
+            link = CustomFeedShortcut.getLink();
         } else {
             link = def.deepLink;
         }
@@ -348,11 +361,17 @@ public final class NavigationShortcuts {
 
     public static String barLabel(String original, int resId) {
         try {
-            int favId = favouriteLabelResId;
-            if (resId != 0 && resId == favId) {
-                String subreddit = getFavouriteSubreddit();
-                if (subreddit != null) {
-                    return subreddit;
+            if (resId != 0) {
+                if (resId == favouriteLabelResId) {
+                    String subreddit = getFavouriteSubreddit();
+                    if (subreddit != null) {
+                        return subreddit;
+                    }
+                } else if (resId == customFeedLabelResId) {
+                    String name = CustomFeedShortcut.getChosenName();
+                    if (name != null) {
+                        return name;
+                    }
                 }
             }
         } catch (Throwable ignored) {
@@ -370,6 +389,11 @@ public final class NavigationShortcuts {
             String saved = getFavouriteSubreddit();
             if (saved != null) {
                 return "r/" + saved;
+            }
+        } else if (CUSTOM_FEED_ID.equals(id)) {
+            String saved = CustomFeedShortcut.getChosenName();
+            if (saved != null) {
+                return saved;
             }
         }
         return getDefaultEditorLabel(context, id);

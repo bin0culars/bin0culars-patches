@@ -163,12 +163,14 @@ public final class NavigationBarEditorPatch {
             BinocularsMods.setEnabled(KEY_NAV_PROFILE_TOP_BAR, false);
         }
         NavigationShortcuts.clearFavouriteSubreddit();
+        CustomFeedShortcut.clearChosen();
     }
 
     public static boolean isDefaultState() {
         return getRawTabSetting().trim().isEmpty()
                 && !isTabRemoved("Profile")
-                && NavigationShortcuts.getFavouriteSubreddit() == null;
+                && NavigationShortcuts.getFavouriteSubreddit() == null
+                && CustomFeedShortcut.getChosenPath() == null;
     }
 
     public static Map<String, Integer> getOfferedTabs() {
