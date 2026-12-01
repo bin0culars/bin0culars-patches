@@ -162,10 +162,13 @@ public final class NavigationBarEditorPatch {
         if (NavigationProfileButtonPatch.isPatchIncluded()) {
             BinocularsMods.setEnabled(KEY_NAV_PROFILE_TOP_BAR, false);
         }
+        NavigationShortcuts.clearFavouriteSubreddit();
     }
 
     public static boolean isDefaultState() {
-        return getRawTabSetting().trim().isEmpty() && !isTabRemoved("Profile");
+        return getRawTabSetting().trim().isEmpty()
+                && !isTabRemoved("Profile")
+                && NavigationShortcuts.getFavouriteSubreddit() == null;
     }
 
     public static Map<String, Integer> getOfferedTabs() {

@@ -12,7 +12,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 
-private const val EXTENSION_SHORTCUTS_CLASS =
+internal const val EXTENSION_SHORTCUTS_CLASS =
     "Lapp/bin0culars/extension/reddit/NavigationShortcuts;"
 
 private const val EXTENSION_SHORTCUT_TAB_FACTORY_INTERFACE =

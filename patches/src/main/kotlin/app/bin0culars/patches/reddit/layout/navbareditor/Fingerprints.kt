@@ -151,3 +151,11 @@ internal object DrawIconFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("L", "Ljava/lang/String;", "L", "J", "Z", "L", "I", "I"),
 )
+
+internal object BarLabelFingerprint : Fingerprint(
+    name = "invoke",
+    returnType = "Ljava/lang/Object;",
+    filters = listOf(
+        string("bottom_nav_button_label"),
+    ),
+)

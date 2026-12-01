@@ -111,10 +111,15 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                     List<String> newRemoved = collectTags(editor.removedContainer);
                     boolean changed = !newVisible.equals(initialVisible)
                             || !newRemoved.equals(initialRemoved);
+                    boolean clearedFavourite = false;
+                    if (newRemoved.contains(NavigationShortcuts.FAVOURITE_ID)) {
+                        clearedFavourite = NavigationShortcuts.getFavouriteSubreddit() != null;
+                        NavigationShortcuts.clearFavouriteSubreddit();
+                    }
                     if (changed) {
                         NavigationBarEditorPatch.saveTabLists(newVisible, newRemoved);
                     }
-                    if ((changed || editor.favouriteChanged) && onChanged != null) {
+                    if ((changed || editor.favouriteChanged || clearedFavourite) && onChanged != null) {
                         onChanged.run();
                     }
                 })
@@ -149,6 +154,7 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
         float dragStartY;
         float pendingRawY;
         boolean favouriteChanged;
+        boolean favouritePendingClear;
 
         Editor(Context context, int textColor, int textColorSecondary) {
             this.context = context;
@@ -290,6 +296,9 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                         textColor,
                         getString(context, "bin0culars_nav_bar_tabs_remove"));
                 minusButton.setOnClickListener(v -> {
+                    if (NavigationShortcuts.FAVOURITE_ID.equals(tabName)) {
+                        favouritePendingClear = true;
+                    }
                     visibleContainer.removeView(row);
                     addRemovedRow(tabName);
                     updateEditorState();
@@ -311,9 +320,12 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
             LinearLayout row = createRowContainer(context, tabName);
 
             Integer resId = offeredTabs.get(tabName);
+            String labelText = NavigationShortcuts.FAVOURITE_ID.equals(tabName) && favouritePendingClear
+                    ? NavigationShortcuts.getDefaultEditorLabel(context, tabName)
+                    : getTabLabel(context, tabName, resId != null ? resId : 0);
             TextView label = createRowLabel(
                     context,
-                    getTabLabel(context, tabName, resId != null ? resId : 0),
+                    labelText,
                     textColor,
                     dp(context, 8));
             label.setAlpha(DISABLED_ALPHA);
@@ -336,6 +348,7 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                                 || visibleContainer.getChildCount() >= currentMaxVisibleTabs()) {
                             return;
                         }
+                        favouriteChanged = true;
                         plusButtons.remove(plusButton);
                         removedContainer.removeView(row);
                         addVisibleRow(tabName);
@@ -364,7 +377,7 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
             if (!hint.isEmpty()) {
                 input.setHint(hint);
             }
-            String saved = NavigationShortcuts.getFavouriteSubreddit();
+            String saved = favouritePendingClear ? null : NavigationShortcuts.getFavouriteSubreddit();
             if (saved != null) {
                 input.setText(saved);
                 input.setSelection(saved.length());
@@ -383,6 +396,7 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                         String normalised = NavigationShortcuts.normaliseSubreddit(raw);
                         if (normalised != null) {
                             NavigationShortcuts.setFavouriteSubreddit(normalised);
+                            favouritePendingClear = false;
                             onSaved.run();
                         }
                     })

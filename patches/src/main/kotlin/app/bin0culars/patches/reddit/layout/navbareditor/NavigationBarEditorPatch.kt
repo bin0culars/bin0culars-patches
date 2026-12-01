@@ -204,8 +204,9 @@ val navigationBarEditorPatch =
             val tabField = listBuilderMatch.instructionMatches.last().fieldReference
             val tabModelType = tabField.definingClass
 
-            mutableClassDefBy(tabModelType).apply {
-                val labelResIdField = instanceFields.first { field -> field.type == "I" }
+            val tabModelClass = mutableClassDefBy(tabModelType)
+            val labelResIdField = tabModelClass.instanceFields.first { field -> field.type == "I" }
+            tabModelClass.apply {
                 addInterfaceGetter(
                     EXTENSION_NAVIGATION_TAB_INTERFACE,
                     "bin0_getTab",
@@ -276,6 +277,9 @@ val navigationBarEditorPatch =
                         clickTargets.tabModelClass,
                         clickTargets.tabModelCtor,
                     )
+                    if (shortcutsApplied) {
+                        hookShortcutBarLabels(labelResIdField)
+                    }
                     if (searchApplied || shortcutsApplied) {
                         hookSearchTabClick(
                             clickTargets.clickInvokeMethod,
