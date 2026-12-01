@@ -110,6 +110,8 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 - **Media**
   - Playback speed for videos: 0.5× to 2× from the player's ⋮ menu, plus hold to speed up.
   - Swipe up for comments in the video player.
+  - Picture-in-picture: leave the app while a full-screen video is playing and it keeps playing in a small window. On by default (bin0culars mods → Media viewer).
+  - Background playback: when no small window opens, a playing full-screen video keeps its sound going after you leave the app, with a notification to pause it. Off by default. "Skip NSFW videos" turns off both the small window and background playback for NSFW videos.
   - Full-screen media that stays in the subreddit you opened. The list ends when the subreddit runs out of media; videos hosted elsewhere, such as RedGIFs, aren't included.
 - **Sharing**
   - Turn the Repost button under posts into a one-tap Download button for the image, video or gallery (Repost stays in the Share menu).
