@@ -98,6 +98,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - The bar holds up to 6 buttons, or 5 while Search is the round button beside the glass bar.
   - **Profile button in top bar:** moves You out of the bar into a round button with your avatar in the Home top bar. Removing You in the editor turns it on, and the other way round.
   - Works on its own or with Customize navigation bar; changes apply after a restart.
+- **Custom Feeds sidebar row:** shows Custom Feeds as its own row above Favorites in the side menu instead of at the end of your communities, so you don't scroll past hundreds of subs to reach it. Off by default; turn it on in bin0culars mods → Navigation bar.
 - **Posts and comments**
   - A collapse/expand-all button next to the comment count: fold all comments, only replies, or only deep replies.
   - The full-screen reply editor with the parent comment visible and a Quote button (quote the whole comment, or select part of it).
