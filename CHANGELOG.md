@@ -1,3 +1,9 @@
+## [1.19.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.6...v1.19.0-dev.7) (2026-12-01)
+
+### ✨ New Features
+
+* **reddit:** navigation bar shortcuts and a button limit ([#125](https://github.com/bin0culars/bin0culars-patches/issues/125)) ([cd77c7d](https://github.com/bin0culars/bin0culars-patches/commit/cd77c7d11aeca1b38889a49d172ba0f232877af7))
+
 ## [1.19.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.5...v1.19.0-dev.6) (2026-11-30)
 
 ### 🐛 Bug Fixes
