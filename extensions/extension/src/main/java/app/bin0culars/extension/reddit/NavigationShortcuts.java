@@ -132,6 +132,7 @@ public final class NavigationShortcuts {
     private static volatile Map<?, ?> iconRegistry;
     private static volatile List<Object> cachedModels;
     private static volatile Map<Object, String> modelToId = Collections.emptyMap();
+    private static volatile int favouriteLabelResId;
 
     private NavigationShortcuts() {}
 
@@ -221,6 +222,9 @@ public final class NavigationShortcuts {
                 }
                 Object model = factory.bin0_newShortcutTab(labelResId, labelResId, iconComposable);
                 if (model != null) {
+                    if (FAVOURITE_ID.equals(def.id)) {
+                        favouriteLabelResId = labelResId;
+                    }
                     models.add(model);
                     ids.put(model, def.id);
                 }
@@ -342,21 +346,33 @@ public final class NavigationShortcuts {
         return true;
     }
 
+    public static String barLabel(String original, int resId) {
+        try {
+            int favId = favouriteLabelResId;
+            if (resId != 0 && resId == favId) {
+                String subreddit = getFavouriteSubreddit();
+                if (subreddit != null) {
+                    return subreddit;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return original;
+    }
+
+    static String getDefaultEditorLabel(Context context, String id) {
+        ShortcutDef def = id != null ? findById(id) : null;
+        return def != null ? NavigationBarEditorDialog.getString(context, def.editorLabelKey) : null;
+    }
+
     static String getEditorLabel(Context context, String id) {
-        if (id == null) {
-            return null;
-        }
-        ShortcutDef def = findById(id);
-        if (def == null) {
-            return null;
-        }
         if (FAVOURITE_ID.equals(id)) {
             String saved = getFavouriteSubreddit();
             if (saved != null) {
                 return "r/" + saved;
             }
         }
-        return NavigationBarEditorDialog.getString(context, def.editorLabelKey);
+        return getDefaultEditorLabel(context, id);
     }
 
     static String getFavouriteSubreddit() {
@@ -368,6 +384,10 @@ public final class NavigationShortcuts {
         if (normalised != null) {
             BinocularsMods.putStoredString(KEY_FAVOURITE_SUBREDDIT, normalised);
         }
+    }
+
+    static void clearFavouriteSubreddit() {
+        BinocularsMods.putStoredString(KEY_FAVOURITE_SUBREDDIT, "");
     }
 
     static String normaliseSubreddit(String raw) {
