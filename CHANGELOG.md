@@ -1,3 +1,9 @@
+## [1.20.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0...v1.20.0-dev.1) (2026-12-01)
+
+### ✨ New Features
+
+* **reddit:** custom feed shortcut for the navigation bar ([#127](https://github.com/bin0culars/bin0culars-patches/issues/127)) ([bc248e6](https://github.com/bin0culars/bin0culars-patches/commit/bc248e677c33952e2462b1975353329029b2e4ec))
+
 ## [1.19.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.18.0...v1.19.0) (2026-12-01)
 
 ### ✨ New Features
