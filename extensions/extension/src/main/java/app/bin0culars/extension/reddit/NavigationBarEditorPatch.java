@@ -39,6 +39,10 @@ public final class NavigationBarEditorPatch {
         Object bin0_newSearchTab(int labelResId, int clickResId);
     }
 
+    public interface ShortcutTabFactoryInterface {
+        Object bin0_newShortcutTab(int labelResId, int clickResId, Object icon);
+    }
+
     private static final String TAG = "bin0culars";
     private static final String KEY_NAV_BAR_TABS = "nav_bar_tabs";
     private static final String KEY_NAV_PROFILE_TOP_BAR = "nav_profile_top_bar";
@@ -83,8 +87,18 @@ public final class NavigationBarEditorPatch {
         }
     }
 
+    public static int getMaxVisibleTabs(boolean searchInBar) {
+        if (GlassSearch.isSettingEnabled() && !GlassSearch.isTablet(null) && !searchInBar) {
+            return 5;
+        }
+        return 6;
+    }
+
     public static boolean onTabClick(Object model) {
         try {
+            if (NavigationShortcuts.onClick(model)) {
+                return true;
+            }
             if (model != null && model == searchTabModel) {
                 Function0<?> action = GlassSearch.getSearchAction();
                 if (action != null) {
@@ -305,6 +319,9 @@ public final class NavigationBarEditorPatch {
             if (factoryTabModels == null && factory instanceof NavigationTabFactoryInterface) {
                 factoryTabModels = ((NavigationTabFactoryInterface) factory).bin0_getTabModels();
             }
+            if (NavigationShortcuts.isSupported()) {
+                NavigationShortcuts.registerLifecycleCallbacksOnce();
+            }
         } catch (Exception ex) {
             Log.e(TAG, "setTabFactory failure", ex);
         }
@@ -348,6 +365,15 @@ public final class NavigationBarEditorPatch {
                 }
             }
 
+            if (NavigationShortcuts.isSupported() && !result.isEmpty()) {
+                for (Object shortcutModel : NavigationShortcuts.createModels(result.get(0))) {
+                    String shortcutId = NavigationShortcuts.getName(shortcutModel);
+                    if (shortcutId != null && !listed.contains(shortcutId) && added.add(shortcutId)) {
+                        result.add(shortcutModel);
+                    }
+                }
+            }
+
             synchronized (extraTabs) {
                 extraTabs.clear();
                 extraTabs.addAll(added);
@@ -388,6 +414,10 @@ public final class NavigationBarEditorPatch {
         // MyCommunities is unused by Reddit's bar, so it carries the injected Search model.
         if (item != null && item == searchTabModel) {
             return "Search";
+        }
+        String shortcutId = NavigationShortcuts.getName(item);
+        if (shortcutId != null) {
+            return shortcutId;
         }
         if (item instanceof NavigationTabInterface) {
             Enum<?> tabEnum = ((NavigationTabInterface) item).bin0_getTab();
@@ -451,6 +481,16 @@ public final class NavigationBarEditorPatch {
             List<String> visibleNames = new ArrayList<>(seenOffered.size());
             List<String> removedNames = new ArrayList<>();
             computeTabLists(seenOffered.keySet(), visibleNames, removedNames);
+
+            int cap = Math.max(1, getMaxVisibleTabs(isSearchTabInBar()) - unmappedItems.size());
+            if (visibleNames.size() > cap) {
+                boolean hasHome = visibleNames.contains("Home");
+                List<String> capped = new ArrayList<>(visibleNames.subList(0, cap));
+                if (hasHome && !capped.contains("Home")) {
+                    capped.set(cap - 1, "Home");
+                }
+                visibleNames = capped;
+            }
 
             List<Object> result = new ArrayList<>(visibleNames.size() + unmappedItems.size());
             for (String name : visibleNames) {
