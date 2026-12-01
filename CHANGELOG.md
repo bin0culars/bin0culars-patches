@@ -1,3 +1,9 @@
+## [1.19.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.7...v1.19.0-dev.8) (2026-12-01)
+
+### ✨ New Features
+
+* **reddit:** label the favourite shortcut with its subreddit ([#126](https://github.com/bin0culars/bin0culars-patches/issues/126)) ([cbd14c8](https://github.com/bin0culars/bin0culars-patches/commit/cbd14c8d0a1d37cb772479e51577b498ad84e2e4))
+
 ## [1.19.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0-dev.6...v1.19.0-dev.7) (2026-12-01)
 
 ### ✨ New Features
