@@ -131,3 +131,23 @@ internal object SearchIconFingerprint : Fingerprint(
         ),
     ),
 )
+
+internal object IconRegistryFingerprint : Fingerprint(
+    name = "<clinit>",
+    returnType = "V",
+    filters = listOf(
+        string("accessibility"),
+        string("settings-fill"),
+        methodCall(
+            opcode = Opcode.INVOKE_STATIC,
+            parameters = listOf("[Lkotlin/Pair;"),
+            returnType = "Ljava/util/Map;",
+        ),
+    ),
+)
+
+internal object DrawIconFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("L", "Ljava/lang/String;", "L", "J", "Z", "L", "I", "I"),
+)

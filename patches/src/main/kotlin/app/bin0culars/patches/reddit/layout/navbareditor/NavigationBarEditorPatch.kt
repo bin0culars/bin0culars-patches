@@ -82,7 +82,7 @@ private fun registerEditorSettingsAndStrings() {
             key = "nav_bar_tabs",
             section = NAVIGATION,
             title = "Edit navigation bar",
-            summary = "Reorder, remove and add back navigation bar buttons. Restart Reddit to apply.",
+            summary = "Reorder, remove and add back navigation bar buttons, or add shortcuts. Restart Reddit to apply.",
             group = NAV_BUTTONS,
             customRow = "app.bin0culars.extension.reddit.NavigationBarEditorDialog",
         ),
@@ -98,6 +98,7 @@ private fun registerEditorSettingsAndStrings() {
         "bin0culars_nav_bar_tabs_save" to "Save",
         "bin0culars_nav_bar_tabs_remove" to "Remove",
         "bin0culars_nav_bar_tabs_add" to "Add",
+        "bin0culars_nav_bar_tabs_full" to "The bar holds up to %d buttons. Remove one to add another.",
         "bin0culars_nav_bar_tab_home" to "Home",
         "bin0culars_nav_bar_tab_communities" to "Communities",
         "bin0culars_nav_bar_tab_answers" to "Answers",
@@ -107,6 +108,21 @@ private fun registerEditorSettingsAndStrings() {
         "bin0culars_nav_bar_tab_games" to "Games",
         "bin0culars_nav_bar_tab_profile" to "You",
         "bin0culars_nav_bar_tab_search" to "Search",
+        "bin0culars_nav_shortcut_favourite" to "Favourite",
+        "bin0culars_nav_shortcut_chat" to "Chat",
+        "bin0culars_nav_shortcut_settings" to "Settings",
+        "bin0culars_nav_shortcut_mods" to "Mods",
+        "bin0culars_nav_shortcut_popular" to "Popular",
+        "bin0culars_nav_shortcut_drafts" to "Drafts",
+        "bin0culars_nav_shortcut_modqueue" to "Mod queue",
+        "bin0culars_nav_shortcut_explore" to "Explore",
+        "bin0culars_nav_shortcut_favourite_editor" to "Favourite subreddit",
+        "bin0culars_nav_shortcut_chat_editor" to "Chat (shortcut)",
+        "bin0culars_nav_shortcut_settings_editor" to "Reddit settings",
+        "bin0culars_nav_shortcut_mods_editor" to "bin0culars mods",
+        "bin0culars_nav_shortcut_popular_editor" to "r/popular",
+        "bin0culars_nav_shortcut_favourite_title" to "Favourite subreddit",
+        "bin0culars_nav_shortcut_favourite_hint" to "Subreddit name, e.g. AndroidApps",
     )
     for ((name, value) in editorStrings) {
         addBinocularsModsString(name, value)
@@ -174,7 +190,7 @@ private fun applyTabFactoryRegion(
 val navigationBarEditorPatch =
     patch(
         name = "Navigation bar editor",
-        description = "Adds an editor to reorder, remove and add back navigation bar buttons, and an option to move You to the Home top bar. Turn it on in Settings → bin0culars mods.",
+        description = "Adds an editor to reorder, remove and add back navigation bar buttons or add shortcuts, and an option to move You to the Home top bar. Turn it on in Settings → bin0culars mods.",
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)
@@ -247,13 +263,38 @@ val navigationBarEditorPatch =
                         accountSlotMatch,
                     )
                 }
-                val searchIconMatch = SearchIconFingerprint.matchOrNull()
-                if (tabClickMatch != null && searchIconMatch != null) {
-                    applySearchTabIfSupported(tabModelType, tabClickMatch, searchIconMatch)
+                val clickTargets = tabClickMatch?.let { resolveTabClickTargets(tabModelType, it) }
+                if (clickTargets != null) {
+                    val searchIconMatch = SearchIconFingerprint.matchOrNull()
+                    val searchApplied = if (searchIconMatch != null) {
+                        applySearchTabIfSupported(clickTargets.tabModelClass, clickTargets.tabModelCtor, searchIconMatch)
+                        true
+                    } else {
+                        false
+                    }
+                    val shortcutsApplied = applyShortcutTabsIfSupported(
+                        clickTargets.tabModelClass,
+                        clickTargets.tabModelCtor,
+                    )
+                    if (searchApplied || shortcutsApplied) {
+                        hookSearchTabClick(
+                            clickTargets.clickInvokeMethod,
+                            clickTargets.tabModelFieldRef,
+                            clickTargets.unitFieldRef,
+                        )
+                    }
                 }
             }
         }
     }
+
+private data class TabClickTargets(
+    val tabModelClass: MutableClass,
+    val tabModelCtor: Method,
+    val clickInvokeMethod: MutableMethod,
+    val tabModelFieldRef: String,
+    val unitFieldRef: String,
+)
 
 private val SEARCH_TAB_CTOR_PARAMS = listOf(
     "Lcom/reddit/launch/bottomnav/BottomNavTab;",
@@ -282,35 +323,36 @@ private fun findFieldOfType(
         ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? FieldReference }
         ?.firstOrNull(predicate)
 
-private fun MutableClass.addNewSearchTabMethod(
-    tabModelType: String,
+internal fun MutableClass.addNewTabMethod(
+    interfaceType: String,
+    methodName: String,
+    extraParamTypes: List<String>,
+    registerCount: Int,
+    iconSetupSmali: String,
     constructor: Method,
-    iconFieldRef: String,
 ) {
-    if (EXTENSION_SEARCH_TAB_FACTORY_INTERFACE !in interfaces) {
-        interfaces.add(EXTENSION_SEARCH_TAB_FACTORY_INTERFACE)
+    if (interfaceType !in interfaces) {
+        interfaces.add(interfaceType)
     }
+    val params = listOf("I", "I") + extraParamTypes
     ImmutableMethod(
         type,
-        "bin0_newSearchTab",
-        listOf(
-            ImmutableMethodParameter("I", null, null),
-            ImmutableMethodParameter("I", null, null),
-        ),
+        methodName,
+        params.map { ImmutableMethodParameter(it, null, null) },
         "Ljava/lang/Object;",
         AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
         null,
         null,
-        MutableMethodImplementation(10),
+        MutableMethodImplementation(registerCount),
     ).toMutable().apply {
         addInstructions(
             0,
             """
-                new-instance v0, $tabModelType
+                new-instance v0, $type
                 sget-object v1, Lcom/reddit/launch/bottomnav/BottomNavTab;->MyCommunities:Lcom/reddit/launch/bottomnav/BottomNavTab;
                 move v2, p1
                 move v3, p2
-                sget-object v4, $iconFieldRef
+                ${iconSetupSmali.trimIndent()}
                 const/4 v5, 0x0
                 const/4 v6, 0x0
                 invoke-direct/range { v0 .. v6 }, $constructor
@@ -341,38 +383,59 @@ private fun hookSearchTabClick(
     )
 }
 
-private fun applySearchTabIfSupported(
-    tabModelType: String,
-    tabClickMatch: Match,
-    searchIconMatch: Match,
-) {
-    val tabModelClass = mutableClassDefBy(tabModelType)
-    val tabModelCtor = findTabModelConstructor(tabModelClass)
-    val tabModelField = findFieldOfType(tabClickMatch.originalMethod, Opcode.IPUT_OBJECT) {
-        it.type == tabModelType
-    }
+private fun findClickInvokeAndUnit(tabClickMatch: Match): Pair<MutableMethod, FieldReference>? {
     val clickInvokeMethod = tabClickMatch.classDef.methods.firstOrNull { method ->
         method.name == "invoke" &&
             method.parameterTypes.isEmpty() &&
             method.returnType == "Ljava/lang/Object;"
     }
-    val unitField = clickInvokeMethod?.let {
-        findFieldOfType(it, Opcode.SGET_OBJECT) { field -> field.definingClass == "Lkotlin/Unit;" }
+    return clickInvokeMethod?.let { method ->
+        findFieldOfType(method, Opcode.SGET_OBJECT) { field ->
+            field.definingClass == "Lkotlin/Unit;"
+        }?.let { unitField -> method to unitField }
     }
-    if (tabModelCtor == null || tabModelField == null) {
-        return
+}
+
+private fun resolveTabClickTargets(
+    tabModelType: String,
+    tabClickMatch: Match,
+): TabClickTargets? {
+    val tabModelClass = mutableClassDefBy(tabModelType)
+    val tabModelCtor = findTabModelConstructor(tabModelClass)
+    val tabModelField = findFieldOfType(tabClickMatch.originalMethod, Opcode.IPUT_OBJECT) {
+        it.type == tabModelType
     }
-    if (clickInvokeMethod == null || unitField == null) {
-        return
+    val clickTargets = findClickInvokeAndUnit(tabClickMatch)
+    if (tabModelCtor == null || tabModelField == null || clickTargets == null) {
+        return null
     }
 
+    val (clickInvokeMethod, unitField) = clickTargets
+    return TabClickTargets(
+        tabModelClass = tabModelClass,
+        tabModelCtor = tabModelCtor,
+        clickInvokeMethod = clickInvokeMethod,
+        tabModelFieldRef = "${tabModelField.definingClass}->${tabModelField.name}:${tabModelField.type}",
+        unitFieldRef = "${unitField.definingClass}->${unitField.name}:${unitField.type}",
+    )
+}
+
+private fun applySearchTabIfSupported(
+    tabModelClass: MutableClass,
+    tabModelCtor: Method,
+    searchIconMatch: Match,
+) {
     val searchIconField = searchIconMatch.instructionMatches.last().fieldReference
     val searchIconFieldRef = "${searchIconField.definingClass}->${searchIconField.name}:${searchIconField.type}"
-    val tabModelFieldRef = "${tabModelField.definingClass}->${tabModelField.name}:${tabModelField.type}"
-    val unitFieldRef = "${unitField.definingClass}->${unitField.name}:${unitField.type}"
 
-    tabModelClass.addNewSearchTabMethod(tabModelType, tabModelCtor, searchIconFieldRef)
-    hookSearchTabClick(clickInvokeMethod, tabModelFieldRef, unitFieldRef)
+    tabModelClass.addNewTabMethod(
+        interfaceType = EXTENSION_SEARCH_TAB_FACTORY_INTERFACE,
+        methodName = "bin0_newSearchTab",
+        extraParamTypes = emptyList(),
+        registerCount = 10,
+        iconSetupSmali = "sget-object v4, $searchIconFieldRef",
+        constructor = tabModelCtor,
+    )
 
     Fingerprint(
         definingClass = EXTENSION_CLASS,

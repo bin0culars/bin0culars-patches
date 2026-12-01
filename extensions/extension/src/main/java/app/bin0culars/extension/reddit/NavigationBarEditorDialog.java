@@ -6,12 +6,18 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Typeface;
+import android.text.Editable;
+import android.text.InputType;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -19,6 +25,7 @@ import android.widget.TextView;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @SuppressWarnings("unused")
@@ -60,14 +67,14 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
             textColorSecondary = textColorPrimary;
         }
 
-        Editor editor = new Editor(context, textColorPrimary);
+        Editor editor = new Editor(context, textColorPrimary, textColorSecondary);
         for (String name : visibleTabs) {
             editor.addVisibleRow(name);
         }
         for (String name : removedTabs) {
             editor.addRemovedRow(name);
         }
-        editor.updateRemovedHeading();
+        editor.updateEditorState();
 
         LinearLayout dialogRoot = new LinearLayout(context);
         dialogRoot.setOrientation(LinearLayout.VERTICAL);
@@ -106,9 +113,9 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                             || !newRemoved.equals(initialRemoved);
                     if (changed) {
                         NavigationBarEditorPatch.saveTabLists(newVisible, newRemoved);
-                        if (onChanged != null) {
-                            onChanged.run();
-                        }
+                    }
+                    if ((changed || editor.favouriteChanged) && onChanged != null) {
+                        onChanged.run();
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -133,14 +140,17 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
         final int textColor;
         final LinearLayout content;
         final LinearLayout visibleContainer;
+        final TextView fullNote;
         final TextView removedHeading;
         final LinearLayout removedContainer;
+        final List<View> plusButtons = new ArrayList<>();
 
         View draggingRow;
         float dragStartY;
         float pendingRawY;
+        boolean favouriteChanged;
 
-        Editor(Context context, int textColor) {
+        Editor(Context context, int textColor, int textColorSecondary) {
             this.context = context;
             this.dragIconId = appDrawable(context, "icon_drag");
             this.minusIconId = appDrawable(context, "icon_minus");
@@ -157,6 +167,12 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
             visibleContainer.setClipChildren(false);
             visibleContainer.setClipToPadding(false);
 
+            fullNote = new TextView(context);
+            fullNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            fullNote.setTextColor(textColorSecondary);
+            fullNote.setPadding(dp(context, 4), dp(context, 8), dp(context, 4), dp(context, 4));
+            fullNote.setVisibility(View.GONE);
+
             removedHeading = new TextView(context);
             removedHeading.setText(getString(context, "bin0culars_nav_bar_tabs_removed"));
             removedHeading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -169,13 +185,64 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
             removedContainer.setOrientation(LinearLayout.VERTICAL);
 
             content.addView(visibleContainer);
+            content.addView(fullNote);
             content.addView(removedHeading);
             content.addView(removedContainer);
         }
 
-        void updateRemovedHeading() {
+        private int currentMaxVisibleTabs() {
+            boolean searchInBar = false;
+            for (int i = 0, count = visibleContainer.getChildCount(); i < count; i++) {
+                if ("Search".equals(visibleContainer.getChildAt(i).getTag())) {
+                    searchInBar = true;
+                    break;
+                }
+            }
+            return NavigationBarEditorPatch.getMaxVisibleTabs(searchInBar);
+        }
+
+        void updateEditorState() {
             removedHeading.setVisibility(
                     removedContainer.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+
+            int max = currentMaxVisibleTabs();
+            boolean full = visibleContainer.getChildCount() >= max;
+            for (View plusButton : plusButtons) {
+                plusButton.setEnabled(!full);
+                plusButton.setClickable(!full);
+                plusButton.setAlpha(full ? DISABLED_ALPHA : 1.0f);
+            }
+            if (full) {
+                String template = getString(context, "bin0culars_nav_bar_tabs_full");
+                if (!template.isEmpty()) {
+                    fullNote.setText(String.format(Locale.getDefault(), template, max));
+                    fullNote.setVisibility(View.VISIBLE);
+                    return;
+                }
+            }
+            fullNote.setVisibility(View.GONE);
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        private void attachDragListeners(View target, LinearLayout row) {
+            target.setOnTouchListener((v, event) -> {
+                if (draggingRow == row) {
+                    return handleDragTouch(row, event);
+                }
+                int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
+                    pendingRawY = event.getRawY();
+                }
+                return false;
+            });
+            target.setOnLongClickListener(v -> {
+                if (visibleContainer.getChildCount() <= 1 || draggingRow != null) {
+                    return false;
+                }
+                startDrag(row, pendingRawY);
+                v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                return true;
+            });
         }
 
         @SuppressLint("ClickableViewAccessibility")
@@ -207,6 +274,12 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                     getTabLabel(context, tabName, resId != null ? resId : 0),
                     textColor,
                     showHandle ? 0 : dp(context, 8));
+            if (NavigationShortcuts.FAVOURITE_ID.equals(tabName)) {
+                label.setOnClickListener(v -> showFavouriteDialog(() -> {
+                    favouriteChanged = true;
+                    label.setText(getTabLabel(context, tabName, 0));
+                }));
+            }
             row.addView(label, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
 
             if (!NavigationBarEditorPatch.isUnremovable(tabName)) {
@@ -219,30 +292,16 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                 minusButton.setOnClickListener(v -> {
                     visibleContainer.removeView(row);
                     addRemovedRow(tabName);
-                    updateRemovedHeading();
+                    updateEditorState();
                 });
                 row.addView(minusButton);
             }
 
             if (reorderSupported) {
-                row.setOnTouchListener((v, event) -> {
-                    if (draggingRow == row) {
-                        return handleDragTouch(row, event);
-                    }
-                    int action = event.getActionMasked();
-                    if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
-                        pendingRawY = event.getRawY();
-                    }
-                    return false;
-                });
-                row.setOnLongClickListener(v -> {
-                    if (visibleContainer.getChildCount() <= 1 || draggingRow != null) {
-                        return false;
-                    }
-                    startDrag(row, pendingRawY);
-                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                    return true;
-                });
+                attachDragListeners(row, row);
+                if (NavigationShortcuts.FAVOURITE_ID.equals(tabName)) {
+                    attachDragListeners(label, row);
+                }
             }
 
             visibleContainer.addView(row);
@@ -266,14 +325,89 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                     "+",
                     textColor,
                     getString(context, "bin0culars_nav_bar_tabs_add"));
+            plusButtons.add(plusButton);
             plusButton.setOnClickListener(v -> {
+                if (visibleContainer.getChildCount() >= currentMaxVisibleTabs()) {
+                    return;
+                }
+                if (NavigationShortcuts.FAVOURITE_ID.equals(tabName)) {
+                    showFavouriteDialog(() -> {
+                        if (row.getParent() != removedContainer
+                                || visibleContainer.getChildCount() >= currentMaxVisibleTabs()) {
+                            return;
+                        }
+                        plusButtons.remove(plusButton);
+                        removedContainer.removeView(row);
+                        addVisibleRow(tabName);
+                        updateEditorState();
+                    });
+                    return;
+                }
+                plusButtons.remove(plusButton);
                 removedContainer.removeView(row);
                 addVisibleRow(tabName);
-                updateRemovedHeading();
+                updateEditorState();
             });
             row.addView(plusButton);
 
             removedContainer.addView(row);
+        }
+
+        private void showFavouriteDialog(Runnable onSaved) {
+            EditText input = new EditText(context);
+            input.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            input.setSingleLine(true);
+            input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+            String hint = getString(context, "bin0culars_nav_shortcut_favourite_hint");
+            if (!hint.isEmpty()) {
+                input.setHint(hint);
+            }
+            String saved = NavigationShortcuts.getFavouriteSubreddit();
+            if (saved != null) {
+                input.setText(saved);
+                input.setSelection(saved.length());
+            }
+
+            LinearLayout container = new LinearLayout(context);
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setPadding(dp(context, 20), dp(context, 12), dp(context, 20), dp(context, 4));
+            container.addView(input);
+
+            AlertDialog dialog = new AlertDialog.Builder(context)
+                    .setTitle(getString(context, "bin0culars_nav_shortcut_favourite_title"))
+                    .setView(container)
+                    .setPositiveButton(android.R.string.ok, (d, which) -> {
+                        String raw = input.getText() != null ? input.getText().toString() : "";
+                        String normalised = NavigationShortcuts.normaliseSubreddit(raw);
+                        if (normalised != null) {
+                            NavigationShortcuts.setFavouriteSubreddit(normalised);
+                            onSaved.run();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .create();
+            dialog.show();
+
+            Button okButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (okButton != null) {
+                String initial = input.getText() != null ? input.getText().toString() : "";
+                okButton.setEnabled(NavigationShortcuts.normaliseSubreddit(initial) != null);
+                input.addTextChangedListener(new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        String value = s != null ? s.toString() : "";
+                        okButton.setEnabled(NavigationShortcuts.normaliseSubreddit(value) != null);
+                    }
+                });
+            }
         }
 
         private void startDrag(View row, float rawY) {
@@ -320,6 +454,7 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                     row.setAlpha(1f);
                     row.setElevation(0f);
                     draggingRow = null;
+                    updateEditorState();
                     return true;
                 default:
                     return false;
@@ -400,6 +535,10 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
     }
 
     private static String getTabLabel(Context context, String tabName, int labelResId) {
+        String shortcutLabel = NavigationShortcuts.getEditorLabel(context, tabName);
+        if (shortcutLabel != null && !shortcutLabel.isEmpty()) {
+            return shortcutLabel;
+        }
         if (labelResId != 0) {
             try {
                 String label = context.getString(labelResId);
@@ -439,7 +578,7 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
         return context.getResources().getIdentifier(name, "drawable", context.getPackageName());
     }
 
-    private static String getString(Context context, String name) {
+    static String getString(Context context, String name) {
         try {
             int id = context.getResources().getIdentifier(name, "string", context.getPackageName());
             if (id != 0) {

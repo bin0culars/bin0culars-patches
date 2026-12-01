@@ -415,6 +415,20 @@ public final class BinocularsMods {
         }
     }
 
+    public static void openSettings(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        if (appContext == null) {
+            appContext = activity.getApplicationContext();
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            showSettings(activity);
+        } else {
+            activity.runOnUiThread(() -> showSettings(activity));
+        }
+    }
+
     public static boolean openIfOurs(Activity activity, Uri uri) {
         if (activity == null || uri == null) {
             return false;
