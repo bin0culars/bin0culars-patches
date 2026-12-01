@@ -1,3 +1,9 @@
+## [1.20.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.0-dev.1...v1.20.0-dev.2) (2026-12-01)
+
+### ✨ New Features
+
+* **reddit:** option to show Custom Feeds as its own sidebar row ([#129](https://github.com/bin0culars/bin0culars-patches/issues/129)) ([f94f1d6](https://github.com/bin0culars/bin0culars-patches/commit/f94f1d626ac1ad99d4769cf9b191d974ba661a58))
+
 ## [1.20.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0...v1.20.0-dev.1) (2026-12-01)
 
 ### ✨ New Features
