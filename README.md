@@ -94,7 +94,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 - **Navigation bar editor**
   - Drag the bar's buttons into any order, remove them, add them back, or reset to Reddit's order. The tablet side rail follows the same order. Home can't be removed.
   - Tabs Reddit has but hides (Answers, Communities, Games: it normally shows only one) are listed under "Removed", so you can add them side by side.
-  - **Shortcuts:** add buttons that open a screen the bar doesn't have: a favourite subreddit (you type its name when you add it; the button is labelled with that name, and removing the button forgets it), Chat, Reddit settings, bin0culars mods, r/popular, Drafts, Mod queue or Explore. They use Reddit's own icons and keep the current tab selected.
+  - **Shortcuts:** add buttons that open a screen the bar doesn't have: a favourite subreddit (you type its name when you add it; the button is labelled with that name, and removing the button forgets it), Chat, Reddit settings, bin0culars mods, r/popular, Drafts, Mod queue, Explore, or one of your custom feeds (pick it from a list of the feeds Reddit has shown you, or paste a feed link; the list fills in after you open Custom Feeds from Reddit's side menu once, and the button is labelled with the feed's name). They use Reddit's own icons and keep the current tab selected.
   - The bar holds up to 6 buttons, or 5 while Search is the round button beside the glass bar.
   - **Profile button in top bar:** moves You out of the bar into a round button with your avatar in the Home top bar. Removing You in the editor turns it on, and the other way round.
   - Works on its own or with Customize navigation bar; changes apply after a restart.
