@@ -286,6 +286,7 @@ val navigationBarEditorPatch =
                     if (shortcutsApplied) {
                         hookShortcutBarLabels(labelResIdField)
                         hookCustomFeedsList()
+                        hookShortcutHighlight()
                     }
                     if (searchApplied || shortcutsApplied) {
                         hookSearchTabClick(

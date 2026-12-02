@@ -99,6 +99,9 @@ public final class NavigationBarEditorPatch {
             if (NavigationShortcuts.onClick(model)) {
                 return true;
             }
+            if (model != null && !"Post".equals(getTabName(model))) {
+                NavigationShortcuts.clearHighlight();
+            }
             if (model != null && model == searchTabModel) {
                 Function0<?> action = GlassSearch.getSearchAction();
                 if (action != null) {
