@@ -1,3 +1,13 @@
+## [1.20.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.0-dev.3...v1.20.0-dev.4) (2026-12-02)
+
+### ✨ New Features
+
+* **reddit:** highlight the favourite and custom feed shortcuts while open ([#136](https://github.com/bin0culars/bin0culars-patches/issues/136)) ([2818f77](https://github.com/bin0culars/bin0culars-patches/commit/2818f77c79faf36979bb3883d212e9660c98433c))
+
+### 🐛 Bug Fixes
+
+* **reddit:** size glass nav slots from each bar's own selection ([#135](https://github.com/bin0culars/bin0culars-patches/issues/135)) ([8bff541](https://github.com/bin0culars/bin0culars-patches/commit/8bff54153b7cf86fec29aa17996ca9cde8cd5d73))
+
 ## [1.20.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.0-dev.2...v1.20.0-dev.3) (2026-12-02)
 
 ### ✨ New Features
