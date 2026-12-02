@@ -1,3 +1,9 @@
+## [1.20.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.0-dev.4...v1.20.0-dev.5) (2026-12-02)
+
+### ✨ New Features
+
+* **reddit:** swipe on the bottom bar to hide or pin it ([#137](https://github.com/bin0culars/bin0culars-patches/issues/137)) ([0e3eb9b](https://github.com/bin0culars/bin0culars-patches/commit/0e3eb9baaaddccbddc308fa32c4afff446297921))
+
 ## [1.20.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.0-dev.3...v1.20.0-dev.4) (2026-12-02)
 
 ### ✨ New Features
