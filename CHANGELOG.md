@@ -1,3 +1,9 @@
+## [1.20.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.0-dev.2...v1.20.0-dev.3) (2026-12-02)
+
+### ✨ New Features
+
+* **reddit:** picture-in-picture and background playback for full-screen videos ([#134](https://github.com/bin0culars/bin0culars-patches/issues/134)) ([954c894](https://github.com/bin0culars/bin0culars-patches/commit/954c894a7d90bcbe547fda7851fff007f39aefa7))
+
 ## [1.20.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.0-dev.1...v1.20.0-dev.2) (2026-12-01)
 
 ### ✨ New Features
