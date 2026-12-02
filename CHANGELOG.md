@@ -1,3 +1,9 @@
+## [1.20.1-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.1-dev.1...v1.20.1-dev.2) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* **reddit:** search button and Home tabs on tablets ([#142](https://github.com/bin0culars/bin0culars-patches/issues/142)) ([bbd52f1](https://github.com/bin0culars/bin0culars-patches/commit/bbd52f193a8c8cb5371a7ea6797f0897fc64dd75))
+
 ## [1.20.1-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.0...v1.20.1-dev.1) (2026-12-02)
 
 ### 🐛 Bug Fixes
