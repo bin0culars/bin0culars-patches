@@ -1,3 +1,9 @@
+## [1.20.1-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.0...v1.20.1-dev.1) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* **reddit:** show the selected-tab pill on the tablet side rail ([#141](https://github.com/bin0culars/bin0culars-patches/issues/141)) ([52cb1de](https://github.com/bin0culars/bin0culars-patches/commit/52cb1decf314eb7dfbaf95c7099cf20d6e2ba3f3))
+
 ## [1.20.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.19.0...v1.20.0) (2026-12-02)
 
 ### ✨ New Features
