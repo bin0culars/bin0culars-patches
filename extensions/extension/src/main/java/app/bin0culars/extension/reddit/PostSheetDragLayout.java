@@ -14,7 +14,6 @@ import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.WindowInsets;
-import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 
@@ -236,11 +235,17 @@ final class PostSheetDragLayout extends FrameLayout {
         sheet.animate().cancel();
         int sheetHeight = sheet.getHeight();
         if (sheetHeight > 0) {
+            float remaining = sheetHeight - sheet.getTranslationY();
+            long duration = Math.max(120L, (long) (220 * remaining / sheetHeight));
             sheet.animate()
                     .translationY(sheetHeight)
-                    .setDuration(180)
-                    .setInterpolator(new AccelerateInterpolator())
-                    .withEndAction(this::dismissSheet)
+                    .setDuration(duration)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .withEndAction(() -> {
+                        // Hide before Reddit's own close animation resets translationY back to 0.
+                        sheet.setVisibility(View.INVISIBLE);
+                        dismissSheet();
+                    })
                     .start();
         } else {
             dismissSheet();
