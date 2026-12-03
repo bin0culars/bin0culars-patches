@@ -1,3 +1,10 @@
+## [1.22.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.21.0...v1.22.0-dev.1) (2026-12-03)
+
+### ✨ New Features
+
+* **reddit:** open posts in a bottom sheet on phones ([#146](https://github.com/bin0culars/bin0culars-patches/issues/146)) ([0b71f74](https://github.com/bin0culars/bin0culars-patches/commit/0b71f74b891c4d46b0a9099f1b9bb21f8b99c657))
+* **reddit:** volume keys jump between posts and comments ([#145](https://github.com/bin0culars/bin0culars-patches/issues/145)) ([5598be6](https://github.com/bin0culars/bin0culars-patches/commit/5598be6266b884553b4c742ba657ac0cf99bde48))
+
 ## [1.21.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.0...v1.21.0) (2026-12-03)
 
 ### ✨ New Features
