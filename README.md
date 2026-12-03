@@ -103,6 +103,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - Works on its own or with Customize navigation bar; changes apply after a restart.
 - **Custom Feeds sidebar row:** shows Custom Feeds as its own row above Favorites in the side menu instead of at the end of your communities, so you don't scroll past hundreds of subs to reach it. Off by default; turn it on in bin0culars mods → Navigation bar.
 - **Posts and comments**
+  - Post bottom sheet (phones): posts open in a sheet with rounded corners over the dimmed feed. Swipe down at the top of a post, drag the bar at the top at any time, tap the feed above it, or press Back to return to the feed. Swiping left/right between posts still works. Off by default; turn it on in bin0culars mods → Posts and comments.
   - Quick buttons: pick the two buttons on the right of the bar under posts (Repost, Share, Download, Copy link, Copy text, Award, Save, Follow post or Hide), or set one to None to hide it. Save and Follow post toggle on a second tap. Defaults are Repost and Share.
   - A collapse/expand-all button next to the comment count: fold all comments, only replies, or only deep replies.
   - The full-screen reply editor with the parent comment visible and a Quote button (quote the whole comment, or select part of it).

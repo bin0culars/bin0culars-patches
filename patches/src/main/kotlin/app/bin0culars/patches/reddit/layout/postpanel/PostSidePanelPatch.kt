@@ -9,21 +9,26 @@ import app.bin0culars.patches.reddit.shared.Constants.COMPATIBILITY_REDDIT
 import app.bin0culars.patches.reddit.shared.ScreenCreateViewFingerprint
 import app.bin0culars.patches.reddit.shared.screenCreateViewRegisters
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 
 private const val EXTENSION_CLASS = "Lapp/bin0culars/extension/reddit/PostSidePanelPatch;"
 
 @Suppress("unused")
 val postSidePanelPatch = patch(
     name = "Post side panel",
-    description = "On tablets in landscape, opens posts in a panel on the right while the feed stays visible. Can be turned off in Settings → bin0culars mods.",
+    description = "Opens posts in a panel on the right on tablets in landscape, or in a bottom sheet on phones. Each can be turned on or off in Settings → bin0culars mods.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_REDDIT)
@@ -79,8 +84,53 @@ val postSidePanelPatch = patch(
                 defaultChoice = "medium",
             ),
         )
+        addBinocularsModsSetting(
+            BinocularsModsSetting(
+                key = "post_bottom_sheet",
+                section = BinocularsModsSection.POSTS,
+                title = "Post bottom sheet",
+                summary = "On phones, posts open in a sheet over the feed. Swipe down at the top of a post, or tap the feed above it, to go back.",
+                default = false,
+            ),
+        )
 
         val modalClass = ModalPresentationFingerprint.instructionMatches.first().methodReference.definingClass
+        val sheetCtor = BottomSheetPresentationFingerprint.instructionMatches.first().methodReference
+        val sheetClass = sheetCtor.definingClass
+        val sheetCtorRef =
+            "${sheetCtor.definingClass}->${sheetCtor.name}(${sheetCtor.parameterTypes.joinToString("")})${sheetCtor.returnType}"
+        val pagerClass = PostDetailPagerPresentationFingerprint.classDef
+
+        ImmutableMethod(
+            pagerClass.type,
+            "bin0culars_postSheet",
+            emptyList(),
+            sheetClass,
+            AccessFlags.PRIVATE.value or AccessFlags.STATIC.value,
+            null,
+            null,
+            MutableMethodImplementation(12),
+        ).toMutable().apply {
+            addInstructions(
+                0,
+                """
+                    new-instance v0, $sheetClass
+                    const/4 v1, 0x1
+                    const/4 v2, 0x0
+                    const/4 v3, 0x0
+                    const/4 v4, 0x0
+                    const/4 v5, 0x0
+                    const/4 v6, 0x0
+                    const/4 v7, 0x0
+                    const/4 v8, 0x0
+                    const/4 v9, 0x0
+                    const/4 v10, 0x0
+                    const/16 v11, 0x7ffe
+                    invoke-direct/range { v0 .. v11 }, $sheetCtorRef
+                    return-object v0
+                """.trimIndent(),
+            )
+        }.also(pagerClass.methods::add)
 
         PostDetailPagerPresentationFingerprint.method.addInstructionsWithLabels(
             0,
@@ -88,6 +138,13 @@ val postSidePanelPatch = patch(
                 invoke-static { p0 }, $EXTENSION_CLASS->usePanel(Ljava/lang/Object;)Z
                 move-result v0
                 if-eqz v0, :full_screen
+                invoke-static { p0 }, $EXTENSION_CLASS->useSheet(Ljava/lang/Object;)Z
+                move-result v0
+                if-eqz v0, :dialog
+                invoke-static { }, ${pagerClass.type}->bin0culars_postSheet()$sheetClass
+                move-result-object v0
+                return-object v0
+                :dialog
                 new-instance v0, $modalClass
                 const/4 v1, 0x1
                 const/4 v2, 0x0
