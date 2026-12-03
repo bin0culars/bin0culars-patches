@@ -10,6 +10,7 @@ import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSlider
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.binocularsModsSettingsPatch
 import app.bin0culars.patches.reddit.shared.Constants.COMPATIBILITY_REDDIT
+import app.bin0culars.patches.reddit.shared.PatchCategory
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
@@ -33,6 +34,7 @@ val glassNavigationPatch =
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)
+        category(PatchCategory.NAVIGATION)
         dependsOn(binocularsModsSettingsPatch)
         extendWith("extensions/extension.mpe")
 
