@@ -103,6 +103,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - Works on its own or with Customize navigation bar; changes apply after a restart.
 - **Custom Feeds sidebar row:** shows Custom Feeds as its own row above Favorites in the side menu instead of at the end of your communities, so you don't scroll past hundreds of subs to reach it. Off by default; turn it on in bin0culars mods → Navigation bar.
 - **Posts and comments**
+  - Quick buttons: pick the two buttons on the right of the bar under posts (Repost, Share, Download, Copy link, Copy text, Award, Save, Follow post or Hide), or set one to None to hide it. Save and Follow post toggle on a second tap. Defaults are Repost and Share.
   - A collapse/expand-all button next to the comment count: fold all comments, only replies, or only deep replies.
   - The full-screen reply editor with the parent comment visible and a Quote button (quote the whole comment, or select part of it).
   - Emoji replies: press and hold a comment for an emoji bar with your six most-used emojis (+ opens more); the one you pick is posted right away as a reply.
@@ -116,7 +117,6 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - Background playback: when no small window opens, a playing full-screen video keeps its sound going after you leave the app, with a notification to pause it. Off by default. "Skip NSFW videos" turns off both the small window and background playback for NSFW videos.
   - Full-screen media that stays in the subreddit you opened. The list ends when the subreddit runs out of media; videos hosted elsewhere, such as RedGIFs, aren't included.
 - **Sharing**
-  - Turn the Repost button under posts into a one-tap Download button for the image, video or gallery (Repost stays in the Share menu).
   - Share the post's image, video or text instead of its link.
   - Download every item of a gallery at once.
   - Share links on vxreddit.com, redditez.com or your own domain so they show a preview in Discord and other chat apps (Links and sharing → Share link domain). While a domain is on, Reddit's short /s/ links are replaced by the full link; no restart needed.
