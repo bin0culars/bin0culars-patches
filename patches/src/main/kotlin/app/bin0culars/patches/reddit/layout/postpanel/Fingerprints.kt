@@ -34,6 +34,29 @@ object ModalPresentationFingerprint : Fingerprint(
     ),
 )
 
+object BottomSheetPresentationFingerprint : Fingerprint(
+    definingClass = "Lcom/reddit/frontpage/presentation/detail/article/ArticleCommentsBottomSheet;",
+    name = "<init>",
+    filters = listOf(
+        methodCall(
+            name = "<init>",
+            parameters = listOf(
+                "Z",
+                "L",
+                "Lkotlin/jvm/functions/Function0;",
+                "Lkotlin/jvm/functions/Function0;",
+                "Z",
+                "Z",
+                "Lkotlin/jvm/functions/Function1;",
+                "Z",
+                "Z",
+                "Z",
+                "I",
+            ),
+        ),
+    ),
+)
+
 object FeedCardOpenPostFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf(
