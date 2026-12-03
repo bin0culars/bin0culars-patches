@@ -110,6 +110,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - Emoji replies: press and hold a comment for an emoji bar with your six most-used emojis (+ opens more); the one you pick is posted right away as a reply.
   - AutoModerator, other bot (App) and pinned moderator comments shown, collapsed or hidden.
   - Coloured comment lines, one colour per reply level (Rainbow, Pastel or Muted).
+  - Volume keys jump between posts and comments: on feeds, volume down goes to the next post and volume up to the previous one; on a post's page they jump between top-level comments (the same jump as Reddit's Next comment button). On a post's page the keys change the volume as usual while audio or video plays. Off by default (bin0culars mods → Posts and comments).
   - Skip the "Mature post" dialog when opening 18+ posts. Only works when Mature content is on in Reddit's own settings; age verification still applies.
 - **Media**
   - Playback speed for videos: 0.5× to 2× from the player's ⋮ menu, plus hold to speed up.
