@@ -1,3 +1,9 @@
+## [1.22.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.1...v1.22.0-dev.2) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* **reddit:** no blink when closing the post bottom sheet ([#148](https://github.com/bin0culars/bin0culars-patches/issues/148)) ([5b9ca05](https://github.com/bin0culars/bin0culars-patches/commit/5b9ca054e9af627fae07c3df323c894fb24d1fcc))
+
 ## [1.22.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.21.0...v1.22.0-dev.1) (2026-12-03)
 
 ### ✨ New Features
