@@ -1,3 +1,9 @@
+## [1.22.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.2...v1.22.0-dev.3) (2026-12-03)
+
+### ✨ New Features
+
+* **reddit:** group patches by category in Morphe Manager ([#150](https://github.com/bin0culars/bin0culars-patches/issues/150)) ([f05b163](https://github.com/bin0culars/bin0culars-patches/commit/f05b1637cb49ded0d52df57cd6b45ac3f4438ddc))
+
 ## [1.22.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.1...v1.22.0-dev.2) (2026-12-03)
 
 ### 🐛 Bug Fixes
