@@ -1,3 +1,9 @@
+## [1.21.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.1-dev.2...v1.21.0-dev.1) (2026-12-03)
+
+### ✨ New Features
+
+* **reddit:** post quick buttons ([#144](https://github.com/bin0culars/bin0culars-patches/issues/144)) ([46777a9](https://github.com/bin0culars/bin0culars-patches/commit/46777a9e7087d5088924ce796604612039b88a6a))
+
 ## [1.20.1-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.20.1-dev.1...v1.20.1-dev.2) (2026-12-02)
 
 ### 🐛 Bug Fixes
