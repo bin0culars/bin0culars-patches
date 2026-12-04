@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-04T03:24:32",
-  "description": "## [1.22.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.7...v1.22.0-dev.8) (2026-12-04)\n\n### 🐛 Bug Fixes\n\n* **reddit:** bring back the coloured circle behind the top-bar profile button ([#155](https://github.com/bin0culars/bin0culars-patches/issues/155)) ([f9615e4](https://github.com/bin0culars/bin0culars-patches/commit/f9615e4e46d2b68d7005decf7d6e0da7789112e4))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.22.0-dev.8/patches-1.22.0-dev.8.mpp",
+  "created_at": "2026-12-04T03:48:39",
+  "description": "## [1.22.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.8...v1.22.0-dev.9) (2026-12-04)\n\n### 🐛 Bug Fixes\n\n* **reddit:** community header re-expands with the tablet grid feed ([#156](https://github.com/bin0culars/bin0culars-patches/issues/156)) ([a6139bb](https://github.com/bin0culars/bin0culars-patches/commit/a6139bbe78f6c6b580d2b7e0dacab9377bad8513))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.22.0-dev.9/patches-1.22.0-dev.9.mpp",
   "signature_download_url": "",
-  "version": "1.22.0-dev.8",
+  "version": "1.22.0-dev.9",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }

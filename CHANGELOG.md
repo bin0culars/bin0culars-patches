@@ -1,3 +1,9 @@
+## [1.22.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.8...v1.22.0-dev.9) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **reddit:** community header re-expands with the tablet grid feed ([#156](https://github.com/bin0culars/bin0culars-patches/issues/156)) ([a6139bb](https://github.com/bin0culars/bin0culars-patches/commit/a6139bbe78f6c6b580d2b7e0dacab9377bad8513))
+
 ## [1.22.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.7...v1.22.0-dev.8) (2026-12-04)
 
 ### 🐛 Bug Fixes
