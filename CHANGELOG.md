@@ -1,3 +1,14 @@
+## [1.22.0-dev.13](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.12...v1.22.0-dev.13) (2026-12-04)
+
+### ✨ New Features
+
+* **reddit:** option to hide the "swipe again to exit" hint ([#160](https://github.com/bin0culars/bin0culars-patches/issues/160)) ([538cae3](https://github.com/bin0culars/bin0culars-patches/commit/538cae31f189062d8927018de061d20031689440))
+* **reddit:** option to rename the bin0culars mods entry ([#161](https://github.com/bin0culars/bin0culars-patches/issues/161)) ([8548e80](https://github.com/bin0culars/bin0culars-patches/commit/8548e802979e0a77347107feeb6a8350e7a46ab9))
+
+### 🐛 Bug Fixes
+
+* **reddit:** open the full-screen reply editor on top of the post bottom sheet and side panel ([#162](https://github.com/bin0culars/bin0culars-patches/issues/162)) ([140e852](https://github.com/bin0culars/bin0culars-patches/commit/140e852bb6db49b4362fed44004f0e0272441cfb))
+
 ## [1.22.0-dev.12](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.11...v1.22.0-dev.12) (2026-12-04)
 
 ### 🐛 Bug Fixes
