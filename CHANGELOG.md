@@ -1,3 +1,9 @@
+## [1.22.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.10...v1.22.0-dev.11) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **reddit:** status bar icons stay dark after closing the post bottom sheet ([#158](https://github.com/bin0culars/bin0culars-patches/issues/158)) ([8b4d29c](https://github.com/bin0culars/bin0culars-patches/commit/8b4d29cc3da3004bf05e4e55c77047d096c12ec4))
+
 ## [1.22.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.9...v1.22.0-dev.10) (2026-12-04)
 
 ### 🐛 Bug Fixes

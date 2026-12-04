@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-04T04:33:05",
-  "description": "## [1.22.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.9...v1.22.0-dev.10) (2026-12-04)\n\n### 🐛 Bug Fixes\n\n* **reddit:** support Reddit 2026.49.0 ([#157](https://github.com/bin0culars/bin0culars-patches/issues/157)) ([c6d481d](https://github.com/bin0culars/bin0culars-patches/commit/c6d481d7c7f0955f3dd0d3856c2c384aab302168))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.22.0-dev.10/patches-1.22.0-dev.10.mpp",
+  "created_at": "2026-12-04T04:42:36",
+  "description": "## [1.22.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.10...v1.22.0-dev.11) (2026-12-04)\n\n### 🐛 Bug Fixes\n\n* **reddit:** status bar icons stay dark after closing the post bottom sheet ([#158](https://github.com/bin0culars/bin0culars-patches/issues/158)) ([8b4d29c](https://github.com/bin0culars/bin0culars-patches/commit/8b4d29cc3da3004bf05e4e55c77047d096c12ec4))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.22.0-dev.11/patches-1.22.0-dev.11.mpp",
   "signature_download_url": "",
-  "version": "1.22.0-dev.10",
+  "version": "1.22.0-dev.11",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }
