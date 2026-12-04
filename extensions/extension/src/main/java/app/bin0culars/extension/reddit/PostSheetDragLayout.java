@@ -252,14 +252,25 @@ final class PostSheetDragLayout extends FrameLayout {
         }
     }
 
-    private void dismissSheet() {
-        Context ctx = getContext();
+    static Activity findActivity(Context context) {
+        Context ctx = context;
         while (ctx instanceof ContextWrapper) {
             if (ctx instanceof Activity) {
-                ((Activity) ctx).onBackPressed();
-                return;
+                return (Activity) ctx;
             }
-            ctx = ((ContextWrapper) ctx).getBaseContext();
+            Context base = ((ContextWrapper) ctx).getBaseContext();
+            if (base == ctx) {
+                break;
+            }
+            ctx = base;
+        }
+        return null;
+    }
+
+    private void dismissSheet() {
+        Activity activity = findActivity(getContext());
+        if (activity != null) {
+            activity.onBackPressed();
         }
     }
 

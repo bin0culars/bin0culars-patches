@@ -1,5 +1,6 @@
 package app.bin0culars.extension.reddit;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Color;
@@ -17,7 +18,9 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.view.Window;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
@@ -385,6 +388,24 @@ public final class PostSidePanelPatch {
             return;
         }
 
+        Activity activity = PostSheetDragLayout.findActivity(root.getContext());
+        Window window = activity != null ? activity.getWindow() : null;
+        if (window != null) {
+            final boolean lightStatusBar = isLightStatusBar(window);
+            // The feed stays attached behind the sheet, so it does not restore the icon colour that the post changed.
+            root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View v) {
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(View v) {
+                    v.removeOnAttachStateChangeListener(this);
+                    setLightStatusBar(window, lightStatusBar);
+                }
+            });
+        }
+
         final float density = res.getDisplayMetrics().density;
         final int topStripPx = Math.round(40f * density);
         if (root.isAttachedToWindow()) {
@@ -563,5 +584,37 @@ public final class PostSidePanelPatch {
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static boolean isLightStatusBar(Window window) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = window.getInsetsController();
+            return controller != null
+                    && (controller.getSystemBarsAppearance()
+                            & WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS) != 0;
+        }
+        return (window.getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) != 0;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void setLightStatusBar(Window window, boolean light) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsAppearance(
+                        light ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+            }
+            return;
+        }
+        View decorView = window.getDecorView();
+        int flags = decorView.getSystemUiVisibility();
+        if (light) {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        } else {
+            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        }
+        decorView.setSystemUiVisibility(flags);
     }
 }
