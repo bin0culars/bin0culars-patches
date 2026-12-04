@@ -1,3 +1,13 @@
+## [1.22.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.3...v1.22.0-dev.4) (2026-12-04)
+
+### ✨ New Features
+
+* **reddit:** Custom Feeds as a collapsible sidebar section with your feeds and a create button ([#151](https://github.com/bin0culars/bin0culars-patches/issues/151)) ([10e299b](https://github.com/bin0culars/bin0culars-patches/commit/10e299bfe1e41b8c12cc289d901cea74f3da355f))
+
+### 🐛 Bug Fixes
+
+* **reddit:** volume keys on the feed after closing a post sheet ([#152](https://github.com/bin0culars/bin0culars-patches/issues/152)) ([df4b706](https://github.com/bin0culars/bin0culars-patches/commit/df4b706cbc871a2a81d2ef94b77350c5f61ce528))
+
 ## [1.22.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.2...v1.22.0-dev.3) (2026-12-03)
 
 ### ✨ New Features

@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-03T17:40:49",
-  "description": "## [1.22.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.2...v1.22.0-dev.3) (2026-12-03)\n\n### ✨ New Features\n\n* **reddit:** group patches by category in Morphe Manager ([#150](https://github.com/bin0culars/bin0culars-patches/issues/150)) ([f05b163](https://github.com/bin0culars/bin0culars-patches/commit/f05b1637cb49ded0d52df57cd6b45ac3f4438ddc))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.22.0-dev.3/patches-1.22.0-dev.3.mpp",
+  "created_at": "2026-12-04T02:17:56",
+  "description": "## [1.22.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.3...v1.22.0-dev.4) (2026-12-04)\n\n### ✨ New Features\n\n* **reddit:** Custom Feeds as a collapsible sidebar section with your feeds and a create button ([#151](https://github.com/bin0culars/bin0culars-patches/issues/151)) ([10e299b](https://github.com/bin0culars/bin0culars-patches/commit/10e299bfe1e41b8c12cc289d901cea74f3da355f))\n\n### 🐛 Bug Fixes\n\n* **reddit:** volume keys on the feed after closing a post sheet ([#152](https://github.com/bin0culars/bin0culars-patches/issues/152)) ([df4b706](https://github.com/bin0culars/bin0culars-patches/commit/df4b706cbc871a2a81d2ef94b77350c5f61ce528))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.22.0-dev.4/patches-1.22.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.22.0-dev.3",
+  "version": "1.22.0-dev.4",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }
