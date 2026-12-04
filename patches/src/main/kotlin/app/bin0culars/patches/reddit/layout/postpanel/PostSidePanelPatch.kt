@@ -32,6 +32,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val EXTENSION_CLASS = "Lapp/bin0culars/extension/reddit/PostSidePanelPatch;"
 private const val PROFILE_DETAILS_SCREEN_CLASS = "Lcom/reddit/profile/ui/screens/detail/ProfileDetailsScreen;"
+private const val COMMENT_COMPOSER_SCREEN_CLASS = "Lcom/reddit/reply/composer/CommentComposerScreen;"
 
 private fun findProfilePresentationGetter(
     presentationName: String,
@@ -106,6 +107,48 @@ private fun hookProfileDetailsPresentation(
         "$PROFILE_DETAILS_SCREEN_CLASS->bin0culars_profilePresentation($PROFILE_DETAILS_SCREEN_CLASS)$presentationReturnType"
     getter.replaceInstruction(0, "invoke-static { p0 }, $helperRef")
     getter.addInstruction(1, "move-result-object p0")
+}
+
+private fun hookCommentComposerPresentation(
+    pagerClassType: String,
+    sheetClass: String,
+    modalClass: String,
+    presentationName: String,
+    presentationReturnType: String,
+) {
+    val method = classDefByOrNull(COMMENT_COMPOSER_SCREEN_CLASS)
+        ?.let(::mutableClassDefBy)
+        ?.methods
+        ?.firstOrNull { method ->
+            method.name == presentationName &&
+                method.returnType == presentationReturnType &&
+                method.parameterTypes.isEmpty() &&
+                method.implementation != null
+        } ?: return
+
+    method.addInstructionsWithLabels(
+        0,
+        """
+            invoke-static { p0 }, $EXTENSION_CLASS->usePanelOverOpenPanel(Ljava/lang/Object;)Z
+            move-result v0
+            if-eqz v0, :original
+            invoke-static { p0 }, $EXTENSION_CLASS->useSheet(Ljava/lang/Object;)Z
+            move-result v0
+            if-eqz v0, :dialog
+            invoke-static { }, $pagerClassType->bin0culars_postSheet()$sheetClass
+            move-result-object v0
+            return-object v0
+            :dialog
+            new-instance v0, $modalClass
+            const/4 v1, 0x1
+            const/4 v2, 0x0
+            const/16 v3, 0x1e
+            invoke-direct { v0, v1, v2, v2, v3 }, $modalClass-><init>(ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;I)V
+            return-object v0
+            :original
+            nop
+        """,
+    )
 }
 
 private fun hookScreenPushTarget() {
@@ -254,6 +297,13 @@ val postSidePanelPatch = patch(
 
         val pagerPresentationMethod = PostDetailPagerPresentationFingerprint.method
         hookProfileDetailsPresentation(
+            pagerClassType = pagerClass.type,
+            sheetClass = sheetClass,
+            modalClass = modalClass,
+            presentationName = pagerPresentationMethod.name,
+            presentationReturnType = pagerPresentationMethod.returnType,
+        )
+        hookCommentComposerPresentation(
             pagerClassType = pagerClass.type,
             sheetClass = sheetClass,
             modalClass = modalClass,
