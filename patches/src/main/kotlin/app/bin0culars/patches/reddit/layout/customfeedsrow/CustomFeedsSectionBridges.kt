@@ -125,11 +125,15 @@ private fun fillNewFeedRowBridge(rowCtor: MethodReference) {
 
             2, 3, 10 -> lines.add("move-object/from16 v$reg, p2")
 
-            4 -> lines.add("move-object/from16 v$reg, p3")
+            4, 5 -> lines.add("move-object/from16 v$reg, p3")
 
             9 -> lines.add("sget-object v$reg, $PROFILE_VERIFICATION_STATUS_TYPE->NOT_VERIFIED:$PROFILE_VERIFICATION_STATUS_TYPE")
 
-            else -> lines.add(if (reg <= 15) "const/4 v$reg, 0x0" else "const/16 v$reg, 0x0")
+            else -> if (type == STRING_TYPE) {
+                lines.add("const-string v$reg, \"\"")
+            } else {
+                lines.add(if (reg <= 15) "const/4 v$reg, 0x0" else "const/16 v$reg, 0x0")
+            }
         }
         reg += if (type == "J" || type == "D") 2 else 1
     }

@@ -8,10 +8,9 @@ import android.util.Log;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function2;
@@ -25,8 +24,8 @@ public final class CustomFeedsDrawerRowPatch {
     private static final long FEED_ID_BASE = -0x7b696e3000000100L;
 
     private static final Object HEADER_MARKER = new Object();
-    private static final Map<Object, Object> trackedItems =
-            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Object TRACKED_LOCK = new Object();
+    private static final Map<Object, Object> trackedItems = new IdentityHashMap<>();
     private static final AtomicBoolean loggedError = new AtomicBoolean(false);
     private static volatile Object cachedHeaderItem;
     private static volatile String cachedCustomFeedsTitle;
@@ -68,7 +67,10 @@ public final class CustomFeedsDrawerRowPatch {
             if (divider != null) {
                 section.add(divider);
             }
-            trackedItems.put(header, HEADER_MARKER);
+            synchronized (TRACKED_LOCK) {
+                trackedItems.clear();
+                trackedItems.put(header, HEADER_MARKER);
+            }
             section.add(header);
             if (!collapsed) {
                 List<String[]> feeds = CustomFeedShortcut.getDrawerFeeds();
@@ -85,7 +87,9 @@ public final class CustomFeedsDrawerRowPatch {
                     }
                     Object row = newFeedRow(FEED_ID_BASE - i, name, path, iconUrl);
                     if (row != null) {
-                        trackedItems.put(row, path);
+                        synchronized (TRACKED_LOCK) {
+                            trackedItems.put(row, path);
+                        }
                         section.add(row);
                     }
                 }
@@ -107,7 +111,10 @@ public final class CustomFeedsDrawerRowPatch {
             if (item == null) {
                 return 0;
             }
-            Object tracked = trackedItems.get(item);
+            Object tracked;
+            synchronized (TRACKED_LOCK) {
+                tracked = trackedItems.get(item);
+            }
             if (tracked == null) {
                 return 0;
             }
