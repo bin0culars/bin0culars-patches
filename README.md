@@ -108,7 +108,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - Post bottom sheet (phones): posts open in a sheet with rounded corners over the dimmed feed. Swipe down at the top of a post, drag the bar at the top at any time, tap the feed above it, or press Back to return to the feed. Swiping left/right between posts still works. Off by default; turn it on in bin0culars mods → Posts and comments.
   - Quick buttons: pick the two buttons on the right of the bar under posts (Repost, Share, Download, Copy link, Copy text, Award, Save, Follow post or Hide), or set one to None to hide it. Save and Follow post toggle on a second tap. Defaults are Repost and Share.
   - A collapse/expand-all button next to the comment count: fold all comments, only replies, or only deep replies.
-  - The full-screen reply editor with the parent comment visible and a Quote button (quote the whole comment, or select part of it).
+  - The full-screen reply editor with the parent comment visible and a Quote button (quote the whole comment, or select part of it). With the post bottom sheet or side panel on, it opens on top of the post.
   - Emoji replies: press and hold a comment for an emoji bar with your six most-used emojis (+ opens more); the one you pick is posted right away as a reply.
   - AutoModerator, other bot (App) and pinned moderator comments shown, collapsed or hidden.
   - Coloured comment lines, one colour per reply level (Rainbow, Pastel or Muted).

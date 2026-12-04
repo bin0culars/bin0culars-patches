@@ -25,7 +25,9 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -38,6 +40,7 @@ public final class PostSidePanelPatch {
     private static final Map<Object, Integer> DECISIONS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Object, Boolean> REQUESTED_SCREENS = Collections.synchronizedMap(new WeakHashMap<>());
     private static WeakReference<View> requestedPanelView;
+    private static final Map<View, Integer> OPEN_PANEL_VIEWS = Collections.synchronizedMap(new WeakHashMap<>());
     private static Context appContext;
 
     private static Context getApplicationContext() {
@@ -112,6 +115,34 @@ public final class PostSidePanelPatch {
         return resolveMode(screen) == MODE_SHEET;
     }
 
+    public static boolean usePanelOverOpenPanel(Object screen) {
+        try {
+            if (screen == null) {
+                return false;
+            }
+            Integer existing = DECISIONS.get(screen);
+            if (existing != null) {
+                return existing != MODE_FULL_SCREEN;
+            }
+            List<Map.Entry<View, Integer>> entries;
+            synchronized (OPEN_PANEL_VIEWS) {
+                entries = new ArrayList<>(OPEN_PANEL_VIEWS.entrySet());
+            }
+            for (Map.Entry<View, Integer> entry : entries) {
+                View panel = entry.getKey();
+                Integer mode = entry.getValue();
+                if (panel != null && mode != null && panel.isAttachedToWindow()) {
+                    DECISIONS.put(screen, mode);
+                    return true;
+                }
+            }
+            DECISIONS.put(screen, MODE_FULL_SCREEN);
+            return false;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     static boolean isSheetScreen(Object screen) {
         Integer mode = screen != null ? DECISIONS.get(screen) : null;
         return mode != null && mode == MODE_SHEET;
@@ -130,6 +161,9 @@ public final class PostSidePanelPatch {
             Integer mode = DECISIONS.get(screen);
             if (mode == null || !(root instanceof ViewGroup)) {
                 return;
+            }
+            if (mode != MODE_FULL_SCREEN) {
+                OPEN_PANEL_VIEWS.put(root, mode);
             }
             if (mode != MODE_FULL_SCREEN && REQUESTED_SCREENS.containsKey(screen)) {
                 requestedPanelView = new WeakReference<>(root);
