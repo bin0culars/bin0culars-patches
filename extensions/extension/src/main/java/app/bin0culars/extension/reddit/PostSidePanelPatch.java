@@ -21,6 +21,7 @@ import android.view.WindowInsets;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
+import java.lang.ref.WeakReference;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -32,6 +33,8 @@ public final class PostSidePanelPatch {
     private static final int MODE_SHEET = 2;
 
     private static final Map<Object, Integer> DECISIONS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Object, Boolean> REQUESTED_SCREENS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static WeakReference<View> requestedPanelView;
     private static Context appContext;
 
     private static Context getApplicationContext() {
@@ -88,6 +91,16 @@ public final class PostSidePanelPatch {
         }
     }
 
+    public static void requestPanel(Object screen) {
+        if (screen != null) {
+            REQUESTED_SCREENS.put(screen, Boolean.TRUE);
+        }
+    }
+
+    public static boolean usePanelIfRequested(Object screen) {
+        return screen != null && REQUESTED_SCREENS.containsKey(screen) && usePanel(screen);
+    }
+
     public static boolean usePanel(Object screen) {
         return resolveMode(screen) != MODE_FULL_SCREEN;
     }
@@ -96,11 +109,22 @@ public final class PostSidePanelPatch {
         return resolveMode(screen) == MODE_SHEET;
     }
 
+    public static boolean pushAsMainScreen(boolean main) {
+        if (!main) {
+            return false;
+        }
+        View panel = requestedPanelView == null ? null : requestedPanelView.get();
+        return panel == null || !panel.isAttachedToWindow();
+    }
+
     public static void onScreenViewCreated(Object screen, View root) {
         try {
             Integer mode = DECISIONS.get(screen);
             if (mode == null || !(root instanceof ViewGroup)) {
                 return;
+            }
+            if (mode != MODE_FULL_SCREEN && REQUESTED_SCREENS.containsKey(screen)) {
+                requestedPanelView = new WeakReference<>(root);
             }
             if (mode == MODE_SHEET) {
                 setupBottomSheet(root);

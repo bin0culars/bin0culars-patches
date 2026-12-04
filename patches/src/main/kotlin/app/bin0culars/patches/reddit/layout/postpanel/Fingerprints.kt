@@ -4,6 +4,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.newInstance
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
 
 object PostDetailPagerPresentationFingerprint : Fingerprint(
     definingClass = "Lcom/reddit/frontpage/presentation/listing/linkpager/refactor/PostDetailPagerScreen;",
@@ -68,5 +69,31 @@ object FeedCardOpenPostFingerprint : Fingerprint(
     ),
     filters = listOf(
         newInstance("Lcom/reddit/frontpage/presentation/detail/transition/BaliDetailScreenChangeHandler;"),
+    ),
+)
+
+object ScreenPushFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf(
+        "Lcom/reddit/screen/BaseScreen;",
+        "Lcom/reddit/screen/BaseScreen;",
+        "Z",
+        "I",
+        "Ljava/lang/String;",
+        "L",
+    ),
+    filters = listOf(
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            definingClass = "Lcom/reddit/screen/BaseScreen;",
+            parameters = listOf(),
+            returnType = "L",
+        ),
+        methodCall(
+            opcode = Opcode.INVOKE_INTERFACE,
+            parameters = listOf("L", "L", "Z"),
+            returnType = "V",
+        ),
     ),
 )

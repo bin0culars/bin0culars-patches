@@ -2,8 +2,6 @@ package app.bin0culars.extension.reddit;
 
 import android.util.Log;
 import java.lang.ref.WeakReference;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import kotlin.jvm.functions.Function0;
 
 @SuppressWarnings("unused")
@@ -17,8 +15,6 @@ public final class NavigationProfileButtonPatch {
 
     // Weak because the factory holds a Context.
     private static WeakReference<Object> avatarIconFactoryRef = new WeakReference<>(null);
-    private static Object brandStyle;
-    private static boolean brandStyleLookedUp;
 
     // Read once so the Compose slot table shape stays fixed until restart.
     private static final boolean ENABLED =
@@ -30,7 +26,7 @@ public final class NavigationProfileButtonPatch {
         @Override
         public Object invoke() {
             try {
-                NavigationBarEditorPatch.openProfileTab();
+                NavigationBarEditorPatch.openProfileScreen();
             } catch (Exception ex) {
                 Log.e(TAG, "Profile button click failure", ex);
             }
@@ -68,31 +64,6 @@ public final class NavigationProfileButtonPatch {
             }
         }
         return NavigationBarEditorPatch.getProfileIcon();
-    }
-
-    public static Object getBrandStyle(Object plainStyle) {
-        if (!brandStyleLookedUp) {
-            brandStyleLookedUp = true;
-            try {
-                for (Field field : plainStyle.getClass().getDeclaredFields()) {
-                    if (!Modifier.isStatic(field.getModifiers())) {
-                        continue;
-                    }
-                    field.setAccessible(true);
-                    Object value = field.get(null);
-                    if (value != null && "Brand".equals(value.toString())) {
-                        brandStyle = value;
-                        break;
-                    }
-                }
-                if (brandStyle == null) {
-                    Log.e(TAG, "Brand button style not found");
-                }
-            } catch (Exception ex) {
-                Log.e(TAG, "getBrandStyle failure", ex);
-            }
-        }
-        return brandStyle != null ? brandStyle : plainStyle;
     }
 
     public static Function0<Object> getClick() {
