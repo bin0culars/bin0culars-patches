@@ -634,7 +634,7 @@ public final class NavigationShortcuts {
         return null;
     }
 
-    private static Activity getCurrentActivity() {
+    static Activity getCurrentActivity() {
         Activity activity = activityRef.get();
         if (isUsableActivity(activity)) {
             return activity;
