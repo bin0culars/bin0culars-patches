@@ -379,6 +379,9 @@ public final class GlassSearch {
         if (screen == null) {
             return false;
         }
+        if (PostSidePanelPatch.isSheetScreen(screen)) {
+            return true;
+        }
         for (Class<?> cls = screen.getClass(); cls != null && cls != Object.class; cls = cls.getSuperclass()) {
             if (BOTTOM_SHEET_SCREEN.equals(cls.getName())) {
                 return true;

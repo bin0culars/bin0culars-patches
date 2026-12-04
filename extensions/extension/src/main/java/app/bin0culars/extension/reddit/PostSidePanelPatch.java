@@ -112,6 +112,11 @@ public final class PostSidePanelPatch {
         return resolveMode(screen) == MODE_SHEET;
     }
 
+    static boolean isSheetScreen(Object screen) {
+        Integer mode = screen != null ? DECISIONS.get(screen) : null;
+        return mode != null && mode == MODE_SHEET;
+    }
+
     public static boolean pushAsMainScreen(boolean main) {
         if (!main) {
             return false;
