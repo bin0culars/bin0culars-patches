@@ -1,3 +1,9 @@
+## [1.22.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.5...v1.22.0-dev.6) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **reddit:** profile button opens profile over Home without orange circle ([#153](https://github.com/bin0culars/bin0culars-patches/issues/153)) ([5907767](https://github.com/bin0culars/bin0culars-patches/commit/59077678b89874827fc16c63606adef11b1f1a23))
+
 ## [1.22.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.4...v1.22.0-dev.5) (2026-12-04)
 
 ### ✨ New Features
