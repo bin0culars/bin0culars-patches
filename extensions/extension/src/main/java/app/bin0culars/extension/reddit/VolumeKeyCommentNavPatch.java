@@ -31,10 +31,9 @@ public final class VolumeKeyCommentNavPatch {
             Collections.synchronizedMap(new WeakHashMap<>());
     private static final List<PagerEntry> PAGER_SCREENS = new ArrayList<>();
     private static final List<StateEntry> STATE_POST_IDS = new ArrayList<>();
+    private static final List<FeedEntry> FEED_STATES = new ArrayList<>();
     private static final Object FEED_LOCK = new Object();
 
-    private static WeakReference<Object> currentFeedStateRef;
-    private static float currentFeedOffsetTopDp;
     private static volatile long backwardUntil;
     private static boolean handlingVolumeUp;
     private static boolean handlingVolumeDown;
@@ -169,16 +168,22 @@ public final class VolumeKeyCommentNavPatch {
             if (listState == null) {
                 return;
             }
+            Object ownerScreen = null;
+            if (visible) {
+                PagerEntry visiblePager = findVisiblePager();
+                if (visiblePager != null) {
+                    ownerScreen = visiblePager.screenRef.get();
+                }
+            }
             synchronized (FEED_LOCK) {
-                if (visible) {
-                    currentFeedStateRef = new WeakReference<>(listState);
-                    currentFeedOffsetTopDp = contentOffsetTopDp;
-                } else if (currentFeedStateRef != null) {
-                    Object current = currentFeedStateRef.get();
-                    if (current == null || current == listState) {
-                        currentFeedStateRef = null;
-                        currentFeedOffsetTopDp = 0f;
+                for (int i = FEED_STATES.size() - 1; i >= 0; i--) {
+                    Object existing = FEED_STATES.get(i).stateRef.get();
+                    if (existing == null || existing == listState) {
+                        FEED_STATES.remove(i);
                     }
+                }
+                if (visible) {
+                    FEED_STATES.add(new FeedEntry(listState, contentOffsetTopDp, ownerScreen));
                 }
             }
         } catch (Throwable ignored) {
@@ -270,11 +275,28 @@ public final class VolumeKeyCommentNavPatch {
     }
 
     private static boolean handleFeedKey(int keyCode, Context context) {
-        Object feedState;
-        float offsetTopDp;
+        Object feedState = null;
+        float offsetTopDp = 0f;
         synchronized (FEED_LOCK) {
-            feedState = currentFeedStateRef != null ? currentFeedStateRef.get() : null;
-            offsetTopDp = currentFeedOffsetTopDp;
+            for (int i = FEED_STATES.size() - 1; i >= 0; i--) {
+                FeedEntry entry = FEED_STATES.get(i);
+                Object state = entry.stateRef.get();
+                if (state == null) {
+                    FEED_STATES.remove(i);
+                    continue;
+                }
+                if (entry.ownerScreenRef != null) {
+                    Object owner = entry.ownerScreenRef.get();
+                    View ownerView = owner != null ? getPagerView(owner) : null;
+                    if (ownerView == null || !ownerView.isAttachedToWindow()) {
+                        FEED_STATES.remove(i);
+                    }
+                    continue;
+                }
+                feedState = state;
+                offsetTopDp = entry.offsetTopDp;
+                break;
+            }
         }
         if (feedState == null) {
             return false;
@@ -289,14 +311,11 @@ public final class VolumeKeyCommentNavPatch {
         int viewportStart = feedViewportStart(feedState);
         int bar = viewportStart + barPx;
         int scrollOffset = -(viewportStart + barPx);
-        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
-            int target = findNextFeedTarget(items, bar);
+        int target = keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+                ? findNextFeedTarget(items, bar)
+                : findPrevFeedTarget(items, bar);
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || target >= 0) {
             feedScrollToItem(feedState, target, scrollOffset);
-        } else {
-            int target = findPrevFeedTarget(items, bar);
-            if (target >= 0) {
-                feedScrollToItem(feedState, target, scrollOffset);
-            }
         }
         return true;
     }
@@ -430,6 +449,18 @@ public final class VolumeKeyCommentNavPatch {
         StateEntry(Object state, String postId) {
             this.stateRef = new WeakReference<>(state);
             this.postId = postId;
+        }
+    }
+
+    private static final class FeedEntry {
+        final WeakReference<Object> stateRef;
+        final float offsetTopDp;
+        final WeakReference<Object> ownerScreenRef;
+
+        FeedEntry(Object state, float offsetTopDp, Object ownerScreen) {
+            this.stateRef = new WeakReference<>(state);
+            this.offsetTopDp = offsetTopDp;
+            this.ownerScreenRef = ownerScreen != null ? new WeakReference<>(ownerScreen) : null;
         }
     }
 
