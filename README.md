@@ -140,7 +140,7 @@ All Reddit patches are controlled from Reddit Settings → **bin0culars mods** (
 
 In Morphe Manager the patch list is grouped into the same sections (Feed, Posts and comments, Media viewer, Navigation bar, Appearance, Links and sharing, Privacy), so you can fold away the ones you don't need. Download all from gallery is under Media viewer.
 
-Tested on Reddit 2026.45.0, 2026.46.0, 2026.47.0 and 2026.48.0.
+Tested on Reddit 2026.45.0, 2026.46.0, 2026.47.0, 2026.48.0 and 2026.49.0.
 
 ### Use with Morphe's Reddit patches
 

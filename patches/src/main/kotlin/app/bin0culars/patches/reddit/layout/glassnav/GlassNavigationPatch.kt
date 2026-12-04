@@ -466,10 +466,8 @@ private fun hookSideNavRail(
 
 private fun hookNavScreenContentState() {
     val stateClass = NavScreenContentStateToStringFingerprint.classDefOrNull ?: return
-    val constructorMethod = stateClass.methods.firstOrNull { method ->
-        method.name == "<init>" &&
-            method.parameterTypes.map { it.toString() } == EXPECTED_CONSTRUCTOR_PARAMS
-    }.orThrow("Could not find NavScreenContentState constructor")
+    val constructorMethod = stateClass.methods.firstOrNull { it.isNavScreenContentStateInit() }
+        .orThrow("Could not find NavScreenContentState constructor")
     val smali = """
         invoke-static { p2 }, $EXTENSION_CLASS->padContentForBottomNav(Z)Z
         move-result p2

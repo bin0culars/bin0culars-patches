@@ -1,8 +1,8 @@
 package app.bin0culars.patches.reddit.layout.customfeedsrow
 
-import app.bin0culars.patches.reddit.layout.fullscreenreply.ButtonStyleToStringFingerprint
 import app.bin0culars.patches.reddit.layout.fullscreenreply.RedditButtonFingerprint
 import app.bin0culars.patches.reddit.layout.fullscreenreply.fail
+import app.bin0culars.patches.reddit.layout.fullscreenreply.findButtonStyleFieldByName
 import app.bin0culars.patches.reddit.layout.fullscreenreply.findDrawIconRef
 import app.bin0culars.patches.reddit.layout.fullscreenreply.findEmptyModifierField
 import app.bin0culars.patches.reddit.layout.glassnav.orThrow
@@ -10,11 +10,9 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import app.morphe.patcher.util.registersUsed
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
-import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
@@ -26,7 +24,6 @@ private const val CUSTOM_FEED_MINE_PREFIX = "Lcom/reddit/screen/customfeed/mine/
 private const val CREATE_SCREEN_TYPE = "Lcom/reddit/screen/customfeed/create/compose/CreateCustomFeedScreen;"
 private const val CONTEXT_TYPE = "Landroid/content/Context;"
 private const val BASE_SCREEN_TYPE = "Lcom/reddit/screen/BaseScreen;"
-private const val BUTTON_STYLE_PLAIN = 3
 
 internal fun hookCreateButton() {
     val headerMethod = DrawerHeaderComposableFingerprint.method
@@ -40,7 +37,7 @@ internal fun hookCreateButton() {
 
     val emptyModifierField = findEmptyModifierField(instructions, modifierType)
     val buttonRef = RedditButtonFingerprint.method
-    val plainStyleField = findButtonStyleField(BUTTON_STYLE_PLAIN)
+    val plainStyleField = findButtonStyleFieldByName("Plain")
     val navigatorRef = resolveNavigatorRef()
 
     fillDrawIconBridge(drawIconRef, iconType, modifierType, composerType)
@@ -137,38 +134,6 @@ private fun findNavigatorCall(method: Method): MethodReference? {
                     params[2].startsWith("L")
             }
         }
-    }
-}
-
-private fun findButtonStyleField(literal: Int): FieldReference {
-    val styleClass = ButtonStyleToStringFingerprint.classDef
-    val clinit = styleClass.methods.firstOrNull { it.name == "<clinit>" }
-        .orThrow("Could not find <clinit> in ${styleClass.type}")
-    val instructions = clinit.instructions
-    val invokeIdx = instructions.indices.firstOrNull { i ->
-        isStyleInitWithLiteral(instructions, i, styleClass.type, literal)
-    }.orThrow("Could not find button style ($literal) in ${styleClass.type}.<clinit>")
-    return instructions.drop(invokeIdx + 1)
-        .firstNotNullOfOrNull { instr ->
-            if (instr.opcode == Opcode.SPUT_OBJECT) instr.fieldReference() else null
-        }.orThrow("Could not find SPUT_OBJECT for button style ($literal)")
-}
-
-private fun isStyleInitWithLiteral(
-    instructions: List<Instruction>,
-    index: Int,
-    styleClassType: String,
-    literal: Int,
-): Boolean {
-    val ref = instructions[index].invokeRefOrNull(Opcode.INVOKE_DIRECT, Opcode.INVOKE_DIRECT_RANGE)
-        ?: return false
-    val isInit = ref.definingClass == styleClassType &&
-        ref.name == "<init>" &&
-        ref.parameterTypes.map { it.toString() } == listOf("I")
-    val argReg = instructions[index].registersUsed.getOrNull(1)
-    return isInit && argReg != null && (maxOf(0, index - 2) until index).any { prev ->
-        (instructions[prev] as? OneRegisterInstruction)?.registerA == argReg &&
-            (instructions[prev] as? NarrowLiteralInstruction)?.narrowLiteral == literal
     }
 }
 

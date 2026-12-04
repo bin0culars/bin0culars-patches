@@ -4,8 +4,8 @@ import app.bin0culars.patches.reddit.layout.autoscroll.ScreenAttachFingerprint
 import app.bin0culars.patches.reddit.layout.bottombar.BottomBarStateChangeFingerprint
 import app.bin0culars.patches.reddit.layout.bottombar.disableBottomBarAutoHidePatch
 import app.bin0culars.patches.reddit.layout.glassnav.BottomNavBarHeightFingerprint
-import app.bin0culars.patches.reddit.layout.glassnav.EXPECTED_CONSTRUCTOR_PARAMS
 import app.bin0culars.patches.reddit.layout.glassnav.NavScreenContentStateToStringFingerprint
+import app.bin0culars.patches.reddit.layout.glassnav.isNavScreenContentStateInit
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.NAV_BEHAVIOUR
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.NAVIGATION
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
@@ -87,10 +87,8 @@ val swipeBottomBarPatch =
 
             NavScreenContentStateToStringFingerprint.classDefOrNull
                 ?.methods
-                ?.firstOrNull { method ->
-                    method.name == "<init>" &&
-                        method.parameterTypes.map { it.toString() } == EXPECTED_CONSTRUCTOR_PARAMS
-                }?.addInstructions(
+                ?.firstOrNull { it.isNavScreenContentStateInit() }
+                ?.addInstructions(
                     0,
                     "invoke-static/range { p1 .. p1 }, $EXTENSION_CLASS->onShowBottomNav(Z)V",
                 )

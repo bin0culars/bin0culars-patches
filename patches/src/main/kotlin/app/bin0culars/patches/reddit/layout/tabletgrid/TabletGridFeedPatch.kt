@@ -130,8 +130,9 @@ val tabletGridFeedPatch =
             val modifierIndex = firstParameterIndex(listParams, masonryParams[3])
             val feedTypeIndex = firstParameterIndex(listParams, "Lcom/reddit/feeds/data/FeedType;")
             val headerIndex = firstParameterIndex(listParams, "Lkotlin/jvm/functions/Function2;")
-            val stateSlotIndex = firstParameterIndex(listParams, masonryParams[9])
-            val composerIndex = firstParameterIndex(listParams, masonryParams[11])
+            val headerPos = masonryParams.indexOf("Lkotlin/jvm/functions/Function2;")
+            val stateSlotIndex = firstParameterIndex(listParams, masonryParams[headerPos - 1])
+            val composerIndex = firstParameterIndex(listParams, masonryParams[headerPos + 1])
             val topInsetIndex = firstParameterIndex(listParams, "F")
 
             val originalFirstInstruction = ListFeedFingerprint.method.instructions.first()
@@ -155,20 +156,29 @@ val tabletGridFeedPatch =
                 ExternalLabel("continue", originalFirstInstruction),
             )
 
+            val hasFullSpan = masonryParams.size == 14
+            val shift =
+                if (hasFullSpan) {
+                    ""
+                } else {
+                    """
+                        move-object p8, p9
+                        move-object p9, p10
+                        move-object p10, p11
+                        move p11, p12
+                    """
+                }
+            val casts =
+                masonryParams.withIndex()
+                    .filter { (_, type) -> type.startsWith("L") }
+                    .joinToString("\n") { (index, type) -> "check-cast p$index, $type" }
+
             fillBridge(
                 "callMasonry",
                 """
-                    check-cast p0, ${masonryParams[0]}
-                    check-cast p1, ${masonryParams[1]}
-                    check-cast p2, ${masonryParams[2]}
-                    check-cast p3, ${masonryParams[3]}
-                    check-cast p4, ${masonryParams[4]}
-                    check-cast p6, ${masonryParams[6]}
-                    check-cast p7, ${masonryParams[7]}
-                    check-cast p9, ${masonryParams[9]}
-                    check-cast p10, ${masonryParams[10]}
-                    check-cast p11, ${masonryParams[11]}
-                    invoke-static/range {p0 .. p13}, $masonryMethod
+                    $shift
+                    $casts
+                    invoke-static/range {p0 .. p${masonryParams.size - 1}}, $masonryMethod
                     return-void
                 """,
             )
