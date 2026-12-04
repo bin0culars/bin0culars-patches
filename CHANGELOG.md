@@ -1,3 +1,9 @@
+## [1.22.0-dev.12](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.11...v1.22.0-dev.12) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **reddit:** hide the floating search button while a post is open in the bottom sheet ([#159](https://github.com/bin0culars/bin0culars-patches/issues/159)) ([46aa976](https://github.com/bin0culars/bin0culars-patches/commit/46aa976d0d6bed768f39498c440ae40d9b8f1c19))
+
 ## [1.22.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.10...v1.22.0-dev.11) (2026-12-04)
 
 ### 🐛 Bug Fixes
