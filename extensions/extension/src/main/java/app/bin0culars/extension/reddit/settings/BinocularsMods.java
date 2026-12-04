@@ -42,6 +42,7 @@ import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import app.bin0culars.extension.reddit.GlassTemplates;
+import app.bin0culars.extension.reddit.SettingsNamePatch;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -805,7 +806,7 @@ public final class BinocularsMods {
         );
         titleParams.setMarginStart(dp(context, 8));
         titleView.setLayoutParams(titleParams);
-        titleView.setText(getString(context, "bin0culars_mods_title"));
+        titleView.setText(SettingsNamePatch.getName(context));
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         titleView.setTypeface(Typeface.DEFAULT_BOLD);
         titleView.setSingleLine(true);
@@ -981,7 +982,7 @@ public final class BinocularsMods {
         state.searchContainer.setVisibility(View.GONE);
         state.titleView.setVisibility(View.VISIBLE);
         state.searchButton.setVisibility(View.VISIBLE);
-        state.titleView.setText(getString(state.context, "bin0culars_mods_title"));
+        state.titleView.setText(SettingsNamePatch.getName(state.context));
 
         state.viewHolders.clear();
         state.contentLayout.removeAllViews();
