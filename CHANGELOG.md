@@ -1,3 +1,9 @@
+## [1.22.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.6...v1.22.0-dev.7) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **reddit:** show your custom feeds in the Custom Feeds sidebar section ([#154](https://github.com/bin0culars/bin0culars-patches/issues/154)) ([71efe86](https://github.com/bin0culars/bin0culars-patches/commit/71efe8656b58f42b3458345f94202f2a7e845d1d))
+
 ## [1.22.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.5...v1.22.0-dev.6) (2026-12-04)
 
 ### 🐛 Bug Fixes
