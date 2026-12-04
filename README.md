@@ -88,6 +88,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - Hide always available in the post menu.
   - Hide the banner Reddit shows while your account is suspended or permanently banned (cosmetic only: the suspension still applies).
   - No surprise reloads: Home keeps its place when you come back to the app or press back to exit.
+  - Hide the "If you're trying to exit the app, swipe again" hint on back (Feed → Hide exit hint, off by default). A second back still exits.
 - **Navigation bar** (Customize navigation bar)
   - **Templates:** iOS Liquid Glass, Material 3, One UI, ColorOS or Reddit default set a ready-made look in one tap, then switch to Custom as you fine-tune.
   - **Custom style:** the bottom bar (side rail on tablets) floats over the feed, which scrolls underneath.
