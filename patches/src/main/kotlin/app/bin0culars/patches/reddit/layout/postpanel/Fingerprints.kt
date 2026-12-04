@@ -1,6 +1,7 @@
 package app.bin0culars.patches.reddit.layout.postpanel
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.anyInstruction
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.newInstance
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -12,9 +13,15 @@ object PostDetailPagerPresentationFingerprint : Fingerprint(
     returnType = "L",
     parameters = listOf(),
     filters = listOf(
-        methodCall(
-            name = "<init>",
-            parameters = listOf("Z", "Z", "Z", "Z", "Z", "I"),
+        anyInstruction(
+            methodCall(
+                name = "<init>",
+                parameters = listOf("Z", "Z", "Z", "Z", "Z", "I"),
+            ),
+            methodCall(
+                name = "<init>",
+                parameters = listOf("I", "Z", "Z", "Z", "Z", "Z"),
+            ),
         ),
     ),
 )

@@ -17,7 +17,11 @@ internal const val EXTENSION_CLASS = "Lapp/bin0culars/extension/reddit/GlassNavP
 
 internal fun <T> T?.orThrow(msg: String): T = this ?: throw PatchException(msg)
 
-internal val EXPECTED_CONSTRUCTOR_PARAMS = listOf("Z", "Z", "Z", "F", "Z")
+private val EXPECTED_CONSTRUCTOR_PARAMS = listOf("Z", "Z", "Z", "F", "Z")
+
+internal fun Method.isNavScreenContentStateInit(): Boolean =
+    name == "<init>" &&
+        parameterTypes.map { it.toString() }.take(EXPECTED_CONSTRUCTOR_PARAMS.size) == EXPECTED_CONSTRUCTOR_PARAMS
 
 internal fun isBottomNavButtonMethod(method: Method): Boolean {
     val p = method.parameterTypes

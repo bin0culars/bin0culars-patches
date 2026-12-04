@@ -273,10 +273,7 @@ private data class NavVisibilitySites(
 private fun findNavVisibilitySites(): NavVisibilitySites? {
     val constructorMethod = NavScreenContentStateToStringFingerprint.classDefOrNull
         ?.methods
-        ?.firstOrNull { method ->
-            method.name == "<init>" &&
-                method.parameterTypes.map { it.toString() } == EXPECTED_CONSTRUCTOR_PARAMS
-        }
+        ?.firstOrNull { it.isNavScreenContentStateInit() }
     val attachMethod = ScreenAttachFingerprint.methodOrNull
     val detachMethod = ScreenDetachFingerprint.methodOrNull
     return if (attachMethod != null && detachMethod != null) {
