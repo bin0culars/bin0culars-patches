@@ -232,6 +232,8 @@ private fun addDrawProfileButtonMethod(targets: ButtonTargets): MutableMethod =
                 const/4 v8, 0x0
                 const/4 v9, 0x0
                 sget-object v10, ${targets.plainStyleField}
+                invoke-static { v10 }, $EXTENSION_PROFILE_BUTTON_CLASS->getBrandStyle(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object v10
                 check-cast v10, ${targets.buttonParameters[9]}
                 sget-object v11, Lcom/reddit/ui/compose/ds/ButtonSize;->XSmall:Lcom/reddit/ui/compose/ds/ButtonSize;
                 const/4 v12, 0x0
