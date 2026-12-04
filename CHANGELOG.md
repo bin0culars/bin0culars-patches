@@ -1,3 +1,9 @@
+## [1.22.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.4...v1.22.0-dev.5) (2026-12-04)
+
+### ✨ New Features
+
+* **reddit:** open pages with the header collapsed ([#149](https://github.com/bin0culars/bin0culars-patches/issues/149)) ([e936469](https://github.com/bin0culars/bin0culars-patches/commit/e9364693f3f9a4b45321e86027d3fd118e621c2b))
+
 ## [1.22.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.3...v1.22.0-dev.4) (2026-12-04)
 
 ### ✨ New Features
