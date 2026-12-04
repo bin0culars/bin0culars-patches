@@ -18,8 +18,10 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION_CLASS = "Lapp/bin0culars/extension/reddit/TabletGridFeedPatch;"
 
@@ -209,6 +211,83 @@ val tabletGridFeedPatch =
                 """
                     sget-object p0, ${footerField.definingClass}->${footerField.name}:${footerField.type}
                     return-object p0
+                """,
+            )
+
+            val interopMethod = NestedScrollInteropFingerprint.method
+            fillBridge(
+                "interopConnection",
+                """
+                    const/4 p1, 0x0
+                    const/4 p2, 0x1
+                    check-cast p0, ${interopMethod.parameterTypes[1]}
+                    invoke-static {p1, p0, p2}, $interopMethod
+                    move-result-object p0
+                    return-object p0
+                """,
+            )
+
+            val gridMethod = GridScrollConnectionFingerprint.method
+            val gridClass = GridScrollConnectionFingerprint.classDef
+            val gridInstructions = gridMethod.instructions
+
+            val callIndex =
+                gridInstructions.indexOfFirst { instruction ->
+                    if (instruction.opcode != Opcode.INVOKE_STATIC_RANGE) {
+                        return@indexOfFirst false
+                    }
+                    val ref = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+                    ref != null &&
+                        ref.definingClass.startsWith("Lcom/reddit/feeds/ui/composables/feed/") &&
+                        ref.parameterTypes.getOrNull(2)?.toString() == "Landroidx/compose/foundation/lazy/b;"
+                }
+            if (callIndex == -1) {
+                throw PatchException("Could not find feed scroll connection call in GridScrollConnectionFingerprint")
+            }
+
+            val callInstruction = gridInstructions[callIndex]
+            val rangeInstruction =
+                callInstruction as? RegisterRangeInstruction
+                    ?: throw PatchException("Feed scroll connection call is not a RegisterRangeInstruction")
+            val rangeStart = rangeInstruction.startRegister
+            val callRef =
+                (callInstruction as? ReferenceInstruction)?.reference as? MethodReference
+                    ?: throw PatchException("Feed scroll connection call has no MethodReference")
+            val parentType =
+                callRef.parameterTypes.getOrNull(3)?.toString()
+                    ?: throw PatchException("Feed scroll connection call has no parameterTypes[3]")
+
+            val parentRegister = rangeStart + 3
+            val composerRegister = rangeStart + 5
+            val maskRegister = rangeStart + rangeInstruction.registerCount - 1
+            val thisRegister =
+                gridInstructions
+                    .take(callIndex)
+                    .findLast { instruction ->
+                        instruction.opcode == Opcode.IGET_OBJECT &&
+                            (instruction as? TwoRegisterInstruction)?.registerA == rangeStart
+                    }?.let { (it as TwoRegisterInstruction).registerB }
+                    ?: throw PatchException("Could not find iget-object for v$rangeStart before feed scroll connection call")
+
+            val sinkField =
+                gridClass.fields.firstOrNull { it.type == masonryParams[1] }
+                    ?: throw PatchException("Could not find sink field of type ${masonryParams[1]} in ${gridClass.type}")
+
+            if (parentRegister > 15 || composerRegister > 15 || thisRegister > 15) {
+                throw PatchException(
+                    "Register out of range for gridParentConnection: parent=$parentRegister, composer=$composerRegister, this=$thisRegister",
+                )
+            }
+
+            val sinkFieldRef = "${sinkField.definingClass}->${sinkField.name}:${sinkField.type}"
+            gridMethod.addInstructions(
+                callIndex,
+                """
+                    iget-object v$parentRegister, v$thisRegister, $sinkFieldRef
+                    invoke-static {v$parentRegister, v$composerRegister}, $EXTENSION_CLASS->gridParentConnection(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+                    move-result-object v$parentRegister
+                    check-cast v$parentRegister, $parentType
+                    and-int/lit8 v$maskRegister, v$maskRegister, -0x9
                 """,
             )
         }
