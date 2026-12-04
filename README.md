@@ -79,7 +79,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ### Highlights
 
 - **Tablets**
-  - A 2–3 column grid feed on wide screens.
+  - A 2–3 column grid feed on wide screens. Community headers collapse and re-expand with the grid as they do with the list.
   - In landscape, posts open in a side panel while the feed stays visible.
 - **Feed**
   - Swipeable For You / Following / Popular tabs and a content-type filter.
