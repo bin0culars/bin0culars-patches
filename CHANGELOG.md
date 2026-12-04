@@ -1,3 +1,9 @@
+## [1.22.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.7...v1.22.0-dev.8) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **reddit:** bring back the coloured circle behind the top-bar profile button ([#155](https://github.com/bin0culars/bin0culars-patches/issues/155)) ([f9615e4](https://github.com/bin0culars/bin0culars-patches/commit/f9615e4e46d2b68d7005decf7d6e0da7789112e4))
+
 ## [1.22.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.6...v1.22.0-dev.7) (2026-12-04)
 
 ### 🐛 Bug Fixes
