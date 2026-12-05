@@ -1,3 +1,9 @@
+## [1.22.0-dev.20](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.19...v1.22.0-dev.20) (2026-12-05)
+
+### ✨ New Features
+
+* **reddit:** settings assistant to describe what you want and find settings ([#170](https://github.com/bin0culars/bin0culars-patches/issues/170)) ([4f7cc8f](https://github.com/bin0culars/bin0culars-patches/commit/4f7cc8fd73b0a496ca57719f773305ba13775820))
+
 ## [1.22.0-dev.19](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.18...v1.22.0-dev.19) (2026-12-05)
 
 ### ✨ New Features

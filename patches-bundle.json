@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-05T15:05:32",
-  "description": "## [1.22.0-dev.19](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.18...v1.22.0-dev.19) (2026-12-05)\n\n### ✨ New Features\n\n* **reddit:** Saved navigation bar shortcut that opens your profile's Saved tab ([#169](https://github.com/bin0culars/bin0culars-patches/issues/169)) ([30c82b0](https://github.com/bin0culars/bin0culars-patches/commit/30c82b0bcb3436d75a265434ebbc4fed53e0af42))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.22.0-dev.19/patches-1.22.0-dev.19.mpp",
+  "created_at": "2026-12-05T16:33:11",
+  "description": "## [1.22.0-dev.20](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.19...v1.22.0-dev.20) (2026-12-05)\n\n### ✨ New Features\n\n* **reddit:** settings assistant to describe what you want and find settings ([#170](https://github.com/bin0culars/bin0culars-patches/issues/170)) ([4f7cc8f](https://github.com/bin0culars/bin0culars-patches/commit/4f7cc8fd73b0a496ca57719f773305ba13775820))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.22.0-dev.20/patches-1.22.0-dev.20.mpp",
   "signature_download_url": "",
-  "version": "1.22.0-dev.19",
+  "version": "1.22.0-dev.20",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }
