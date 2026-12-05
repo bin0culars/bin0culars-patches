@@ -52,10 +52,15 @@ private fun isCommentListInit(method: Method, ownerType: String, stateType: Stri
     return COMMENTS_PARAMS_CLASS in storedTypes && stateType in storedTypes
 }
 
-private fun fillBridge(name: String, locals: Int, smali: String) {
-    val extClass = mutableClassDefBy(EXTENSION_CLASS)
+internal fun fillBridge(
+    name: String,
+    locals: Int,
+    smali: String,
+    extensionClass: String = EXTENSION_CLASS,
+) {
+    val extClass = mutableClassDefBy(extensionClass)
     val stub = extClass.methods.firstOrNull { it.name == name }
-        ?: throw PatchException("Could not find bridge stub $name in $EXTENSION_CLASS")
+        ?: throw PatchException("Could not find bridge stub $name in $extensionClass")
     val paramRegisters = stub.parameterTypes.sumOf {
         val type = it.toString()
         if (type == "J" || type == "D") 2 else 1
@@ -447,6 +452,27 @@ val volumeKeyCommentNavPatch = patch(
         val layoutImplClass = viewportStartField.definingClass
         val viewportStartFieldRef = "$layoutImplClass->${viewportStartField.name}:I"
 
+        val layoutImplInit = classDefBy(layoutImplClass).methods.firstOrNull { method ->
+            method.name == "<init>" &&
+                method.implementation?.instructions?.any { instr ->
+                    instr.opcode == Opcode.IPUT &&
+                        ((instr as? ReferenceInstruction)?.reference as? FieldReference)?.let {
+                            it.definingClass == layoutImplClass &&
+                                it.name == viewportStartField.name &&
+                                it.type == "I"
+                        } == true
+                } == true
+        } ?: throw PatchException("Could not find <init> storing ${viewportStartField.name} in $layoutImplClass")
+        val layoutIntIputs = layoutImplInit.implementation!!.instructions
+            .asSequence()
+            .filter { it.opcode == Opcode.IPUT }
+            .mapNotNull { (it as? ReferenceInstruction)?.reference as? FieldReference }
+            .filter { it.definingClass == layoutImplClass && it.type == "I" }
+            .toList()
+        val itemSpacingField = layoutIntIputs.lastOrNull()
+            ?: throw PatchException("Could not find mainAxisItemSpacing field in $layoutImplClass.<init>")
+        val itemSpacingFieldRef = "$layoutImplClass->${itemSpacingField.name}:I"
+
         val itemOffsetIgetIndex = (viewportStartIgetIndex + 1 until feedInvokeInstructions.size).firstOrNull { idx ->
             val instr = feedInvokeInstructions[idx]
             instr.opcode == Opcode.IGET &&
@@ -521,6 +547,18 @@ val volumeKeyCommentNavPatch = patch(
                 move-result-object v0
                 check-cast v0, $layoutImplClass
                 iget v0, v0, $viewportStartFieldRef
+                return v0
+            """,
+        )
+        fillBridge(
+            "feedItemSpacing",
+            locals = 1,
+            smali = """
+                check-cast p0, $lazyListStateType
+                invoke-virtual { p0 }, $layoutInfoMethodSig
+                move-result-object v0
+                check-cast v0, $layoutImplClass
+                iget v0, v0, $itemSpacingFieldRef
                 return v0
             """,
         )

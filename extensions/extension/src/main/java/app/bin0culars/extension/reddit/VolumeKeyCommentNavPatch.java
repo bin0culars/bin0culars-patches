@@ -52,26 +52,30 @@ public final class VolumeKeyCommentNavPatch {
         return null;
     }
 
-    private static void feedScrollToItem(Object listState, int index, int offset) {
+    static void feedScrollToItem(Object listState, int index, int offset) {
     }
 
-    private static List<?> feedVisibleItems(Object listState) {
+    static List<?> feedVisibleItems(Object listState) {
         return null;
     }
 
-    private static int feedViewportStart(Object listState) {
+    static int feedViewportStart(Object listState) {
         return 0;
     }
 
-    private static int feedItemIndex(Object item) {
+    static int feedItemSpacing(Object listState) {
         return 0;
     }
 
-    private static int feedItemOffset(Object item) {
+    static int feedItemIndex(Object item) {
         return 0;
     }
 
-    private static int feedItemSize(Object item) {
+    static int feedItemOffset(Object item) {
+        return 0;
+    }
+
+    static int feedItemSize(Object item) {
         return 0;
     }
 
@@ -274,9 +278,7 @@ public final class VolumeKeyCommentNavPatch {
         return handleFeedKey(keyCode, context);
     }
 
-    private static boolean handleFeedKey(int keyCode, Context context) {
-        Object feedState = null;
-        float offsetTopDp = 0f;
+    static FeedEntry activeFeedEntry() {
         synchronized (FEED_LOCK) {
             for (int i = FEED_STATES.size() - 1; i >= 0; i--) {
                 FeedEntry entry = FEED_STATES.get(i);
@@ -293,14 +295,19 @@ public final class VolumeKeyCommentNavPatch {
                     }
                     continue;
                 }
-                feedState = state;
-                offsetTopDp = entry.offsetTopDp;
-                break;
+                return entry;
             }
         }
+        return null;
+    }
+
+    private static boolean handleFeedKey(int keyCode, Context context) {
+        FeedEntry entry = activeFeedEntry();
+        Object feedState = entry != null ? entry.stateRef.get() : null;
         if (feedState == null) {
             return false;
         }
+        float offsetTopDp = entry.offsetTopDp;
         List<?> items = feedVisibleItems(feedState);
         if (items == null || items.isEmpty()) {
             return false;
@@ -452,7 +459,7 @@ public final class VolumeKeyCommentNavPatch {
         }
     }
 
-    private static final class FeedEntry {
+    static final class FeedEntry {
         final WeakReference<Object> stateRef;
         final float offsetTopDp;
         final WeakReference<Object> ownerScreenRef;
