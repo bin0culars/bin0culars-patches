@@ -28,6 +28,8 @@ public final class NavigationBarEditorPatch {
 
     public interface NavigationScreenInterface {
         void bin0_openTab(Object tabModel, Object params);
+
+        boolean bin0_openProfileScreen();
     }
 
     public interface NavigationTabFactoryInterface {
@@ -126,6 +128,19 @@ public final class NavigationBarEditorPatch {
         return navigationScreenRef.get() instanceof NavigationScreenInterface
                 && profileTabModel != null
                 && navigationParams != null;
+    }
+
+    public static void openProfileScreen() {
+        try {
+            Object screen = navigationScreenRef.get();
+            if (screen instanceof NavigationScreenInterface
+                    && ((NavigationScreenInterface) screen).bin0_openProfileScreen()) {
+                return;
+            }
+        } catch (Exception ex) {
+            Log.e(TAG, "openProfileScreen failure", ex);
+        }
+        openProfileTab();
     }
 
     public static void openProfileTab() {
