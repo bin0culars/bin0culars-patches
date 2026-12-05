@@ -2,8 +2,10 @@ package app.bin0culars.patches.reddit.layout.glassnav
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
+import app.morphe.patcher.checkCast
 import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
+import app.morphe.patcher.newInstance
 import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.string
@@ -100,6 +102,14 @@ object NavScreenContentStateToStringFingerprint : Fingerprint(
     returnType = "Ljava/lang/String;",
     filters = listOf(
         string("NavScreenContentState(showBottomNav="),
+    ),
+)
+
+object NavScreenContentFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(
+        checkCast("Lcom/reddit/screen/BaseScreen;"),
+        newInstance({ NavScreenContentStateToStringFingerprint.originalClassDef.type }),
     ),
 )
 
