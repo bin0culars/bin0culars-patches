@@ -71,7 +71,8 @@ public final class SnapFeedScrollPatch {
             int vpStart = VolumeKeyCommentNavPatch.feedViewportStart(state);
             int bar = vpStart + Math.round(entry.offsetTopDp * density);
             int shownLine = bar - Math.round(GlassTopTabs.headerTabsReductionDp() * density);
-            int hiddenLine = vpStart;
+            // With see-through status bar the feed is drawn under the status bar, so posts stop below it.
+            int hiddenLine = vpStart + SeeThroughStatusBarPatch.feedTopInsetPx();
             int spacing = VolumeKeyCommentNavPatch.feedItemSpacing(state);
             SparseIntArray sizeCache = getSizeCache(state);
 
