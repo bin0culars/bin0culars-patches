@@ -27,7 +27,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 val seeThroughStatusBarPatch =
     patch(
         name = "See-through status bar",
-        description = "Lets the home feed scroll up under the status bar, fading into it. Turn it on in Settings → bin0culars mods.",
+        description = "Lets the home feed scroll up under the status bar, with an optional fade. Turn it on in Settings → bin0culars mods.",
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)
@@ -43,6 +43,16 @@ val seeThroughStatusBarPatch =
                     title = "See-through status bar",
                     summary = "The home feed scrolls up under the status bar and fades into it. Phone layout only; other screens keep the solid bar.",
                     default = false,
+                ),
+            )
+            addBinocularsModsSetting(
+                BinocularsModsSetting(
+                    key = "see_through_status_bar_fade",
+                    section = APPEARANCE,
+                    title = "Status bar fade",
+                    summary = "Shades the top of the feed under the status bar so the clock and icons stay readable. Turn off for a fully clear status bar.",
+                    parentKey = "see_through_status_bar",
+                    default = true,
                 ),
             )
 
