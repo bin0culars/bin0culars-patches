@@ -1,3 +1,9 @@
+## [1.22.0-dev.18](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.17...v1.22.0-dev.18) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **reddit:** snap scrolling stops below a see-through status bar ([#168](https://github.com/bin0culars/bin0culars-patches/issues/168)) ([0ff8d5b](https://github.com/bin0culars/bin0culars-patches/commit/0ff8d5b7ecbaac47887e461b526e850ff9877098))
+
 ## [1.22.0-dev.17](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.16...v1.22.0-dev.17) (2026-12-05)
 
 ### 🐛 Bug Fixes
