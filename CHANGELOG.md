@@ -1,3 +1,9 @@
+## [1.22.0-dev.14](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.13...v1.22.0-dev.14) (2026-12-05)
+
+### ✨ New Features
+
+* **reddit:** glass Shine, Readability and Grain options for the navigation bar ([#164](https://github.com/bin0culars/bin0culars-patches/issues/164)) ([0c0f50e](https://github.com/bin0culars/bin0culars-patches/commit/0c0f50e4ad56cbbb6c14671e5701d4e556214e0c))
+
 ## [1.22.0-dev.13](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.12...v1.22.0-dev.13) (2026-12-04)
 
 ### ✨ New Features
