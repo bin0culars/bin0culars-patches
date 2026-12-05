@@ -939,7 +939,7 @@ final class SettingsAssistant {
             return;
         }
         setLoading(ui, false);
-        renderOffTopic(ui, query, "");
+        renderOffTopic(ui, query, pickCannedQuip(ui.state.context, query));
     }
 
     private static GenerateContentRequest buildSteadyRequest(String prompt) {
