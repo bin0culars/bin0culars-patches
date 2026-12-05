@@ -1,3 +1,9 @@
+## [1.22.0-dev.15](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.14...v1.22.0-dev.15) (2026-12-05)
+
+### ✨ New Features
+
+* **reddit:** snap feed scrolling, one post per flick ([#165](https://github.com/bin0culars/bin0culars-patches/issues/165)) ([0bcd79b](https://github.com/bin0culars/bin0culars-patches/commit/0bcd79b65c8dc973d65f7e6f4cdfcb7803ad9053))
+
 ## [1.22.0-dev.14](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.13...v1.22.0-dev.14) (2026-12-05)
 
 ### ✨ New Features
