@@ -62,7 +62,7 @@ public final class BinocularsMods {
     private static final String TAG = "bin0culars";
     private static final String PREFS_NAME = "bin0culars_mods";
     private static final String[] SECTION_ORDER = {
-        "feed", "posts", "media", "navigation", "appearance", "links", "privacy", "misc"
+        "feed", "posts", "media", "navigation", "appearance", "links", "privacy", "misc", "about"
     };
 
     private static Context appContext;
@@ -88,6 +88,7 @@ public final class BinocularsMods {
         final String sliderUnit;
         final int defaultInt;
         final String customRowClass;
+        final boolean restartRequired;
 
         SettingEntry(
                 String key,
@@ -105,7 +106,8 @@ public final class BinocularsMods {
                 int sliderStep,
                 String sliderUnit,
                 int defaultInt,
-                String customRowClass) {
+                String customRowClass,
+                boolean restartRequired) {
             this.key = key;
             this.sectionId = sectionId;
             this.parentKey = parentKey != null && !parentKey.isEmpty() ? parentKey : null;
@@ -122,6 +124,7 @@ public final class BinocularsMods {
             this.sliderUnit = sliderUnit;
             this.defaultInt = defaultInt;
             this.customRowClass = customRowClass;
+            this.restartRequired = restartRequired;
         }
     }
 
@@ -178,6 +181,7 @@ public final class BinocularsMods {
             String parentKey = parts[2].isEmpty() ? null : parts[2];
             String groupId = parts.length > 6 && !parts[6].isEmpty() ? parts[6] : null;
             String textChoice = parts.length > 7 && !parts[7].isEmpty() ? parts[7] : null;
+            boolean restartRequired = parts.length <= 8 || !"0".equals(parts[8]);
             String type = parts[3];
             boolean isSlider = "N".equalsIgnoreCase(type);
             boolean isSwitch = "S".equalsIgnoreCase(type);
@@ -241,7 +245,8 @@ public final class BinocularsMods {
                             sliderStep,
                             sliderUnit,
                             defaultInt,
-                            customRowClass));
+                            customRowClass,
+                            restartRequired));
         }
         registryEntries = Collections.unmodifiableList(entries);
         return registryEntries;
@@ -1008,7 +1013,8 @@ public final class BinocularsMods {
 
         state.viewHolders.clear();
         state.contentLayout.removeAllViews();
-        if (!getString(state.context, "bin0culars_assistant_enabled").isEmpty()) {
+        if (!getString(state.context, "bin0culars_assistant_enabled").isEmpty()
+                && isEnabled("settings_assistant")) {
             state.contentLayout.addView(SettingsAssistant.buildEntryCard(state));
         }
         for (String sectionId : getOrderedSections(state.context, getEntries())) {
@@ -1488,7 +1494,7 @@ public final class BinocularsMods {
             CustomRow customRow = getCustomRow(entry);
             if (customRow != null) {
                 try {
-                    customRow.open(state.context, () -> markChanged(state));
+                    customRow.open(state.context, () -> markChanged(state, entry));
                 } catch (Throwable t) {
                     Log.e(TAG, "CustomRow.open failure for " + entry.key, t);
                 }
@@ -1526,7 +1532,7 @@ public final class BinocularsMods {
             if (GlassTemplates.isControlled(entry.key)) {
                 switchTemplateToCustom(context, state.prefs, state.viewHolders);
             }
-            markChanged(state);
+            markChanged(state, entry);
         });
     }
 
@@ -1591,7 +1597,7 @@ public final class BinocularsMods {
                 if (GlassTemplates.isControlled(entry.key)) {
                     switchTemplateToCustom(context, state.prefs, state.viewHolders);
                 }
-                markChanged(state);
+                markChanged(state, entry);
             }
         });
 
@@ -1661,7 +1667,7 @@ public final class BinocularsMods {
                             } else if (GlassTemplates.isControlled(entry.key)) {
                                 switchTemplateToCustom(context, state.prefs, state.viewHolders);
                             }
-                            markChanged(state);
+                            markChanged(state, entry);
                         }
                         d.dismiss();
                     })
@@ -1730,7 +1736,7 @@ public final class BinocularsMods {
                     if (GlassTemplates.isControlled(entry.key)) {
                         switchTemplateToCustom(context, state.prefs, state.viewHolders);
                     }
-                    markChanged(state);
+                    markChanged(state, entry);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -1761,9 +1767,11 @@ public final class BinocularsMods {
         return nonEmpty;
     }
 
-    private static void markChanged(DialogState state) {
-        state.changed = true;
-        state.restartBanner.setVisibility(View.VISIBLE);
+    private static void markChanged(DialogState state, SettingEntry entry) {
+        if (entry == null || entry.restartRequired) {
+            state.changed = true;
+            state.restartBanner.setVisibility(View.VISIBLE);
+        }
         refreshVisibleRows(state);
     }
 
@@ -2053,7 +2061,7 @@ public final class BinocularsMods {
         return choiceRowLabel(context, prefs, entry, getChoice(entry.key));
     }
 
-    private static String sanitizeCatalogField(String value) {
+    static String sanitizeCatalogField(String value) {
         if (value == null || value.isEmpty()) {
             return "";
         }

@@ -269,7 +269,8 @@ val binocularsModsSettingsPatch =
                     setting.slider != null -> "${setting.slider.min},${setting.slider.max},${setting.slider.step},${setting.slider.unit}"
                     else -> setting.choices.joinToString(",") { it.value }
                 }
-                "${setting.key}|${setting.section.id}|${setting.parentKey ?: ""}|$type|$defaultValue|$choices|${setting.group?.id ?: ""}|${setting.textChoice?.value ?: ""}"
+                val restartFlag = if (setting.restartRequired) "1" else "0"
+                "${setting.key}|${setting.section.id}|${setting.parentKey ?: ""}|$type|$defaultValue|$choices|${setting.group?.id ?: ""}|${setting.textChoice?.value ?: ""}|$restartFlag"
             }
 
             val escaped = encoded
