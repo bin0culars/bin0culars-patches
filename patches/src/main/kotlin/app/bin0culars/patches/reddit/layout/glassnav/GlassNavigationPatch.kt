@@ -118,6 +118,57 @@ val glassNavigationPatch =
             )
             addBinocularsModsSetting(
                 BinocularsModsSetting(
+                    key = "glass_navigation_shine",
+                    section = NAVIGATION,
+                    parentKey = "glass_navigation",
+                    title = "Shine",
+                    summary = "Light catching the edge of the glass, brighter at the corners, with a soft glow along the top. 0 turns it off.",
+                    slider = BinocularsModsSlider(
+                        min = 0,
+                        max = 100,
+                        step = 10,
+                        unit = "%",
+                        default = 0,
+                    ),
+                    group = NAV_LOOK,
+                ),
+            )
+            addBinocularsModsSetting(
+                BinocularsModsSetting(
+                    key = "glass_navigation_readability",
+                    section = NAVIGATION,
+                    parentKey = "glass_navigation",
+                    title = "Readability",
+                    summary = "Frosted only. Evens out very bright or very dark content behind the glass so icons and labels stay clear.",
+                    slider = BinocularsModsSlider(
+                        min = 0,
+                        max = 100,
+                        step = 10,
+                        unit = "%",
+                        default = 0,
+                    ),
+                    group = NAV_LOOK,
+                ),
+            )
+            addBinocularsModsSetting(
+                BinocularsModsSetting(
+                    key = "glass_navigation_grain",
+                    section = NAVIGATION,
+                    parentKey = "glass_navigation",
+                    title = "Grain",
+                    summary = "Fine grain over the glass, like frosted acrylic. Also hides colour banding in strong blur.",
+                    slider = BinocularsModsSlider(
+                        min = 0,
+                        max = 100,
+                        step = 10,
+                        unit = "%",
+                        default = 0,
+                    ),
+                    group = NAV_LOOK,
+                ),
+            )
+            addBinocularsModsSetting(
+                BinocularsModsSetting(
                     key = "glass_navigation_strength",
                     section = NAVIGATION,
                     parentKey = "glass_navigation",

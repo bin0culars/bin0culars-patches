@@ -46,6 +46,10 @@ public final class GlassBlur {
     private static float searchBlurNodeRadius = -1f;
     private static RenderEffect cachedBlurEffect;
     private static float cachedBlurRadius = -1f;
+    private static int cachedBlurReadability = -1;
+    private static boolean cachedBlurDark;
+    private static int blurEffectVersion;
+    private static final WeakHashMap<RenderNode, Integer> NODE_EFFECT_VERSIONS = new WeakHashMap<>();
 
     private static WeakReference<GlassSearchButton> searchButtonRef;
     private static float searchLeft;
@@ -306,14 +310,41 @@ public final class GlassBlur {
         return c | 0xFF000000;
     }
 
+    private static int readability() {
+        try {
+            return Math.max(0, Math.min(100, BinocularsMods.getInt("glass_navigation_readability")));
+        } catch (Throwable ignored) {
+            return 0;
+        }
+    }
+
     private static RenderEffect blurEffect(float r) {
-        if (cachedBlurEffect == null || cachedBlurRadius != r) {
+        int readability = readability();
+        boolean dark = GlassNavPatch.glassIsDark();
+        if (cachedBlurEffect == null
+                || cachedBlurRadius != r
+                || cachedBlurReadability != readability
+                || cachedBlurDark != dark) {
             ColorMatrix boost = new ColorMatrix();
             boost.setSaturation(1.4f);
+            if (readability > 0) {
+                float k = readability / 100f * 0.45f;
+                float s = 1f - k;
+                float offset = dark ? 0f : 255f * k;
+                boost.postConcat(new ColorMatrix(new float[] {
+                    s, 0f, 0f, 0f, offset,
+                    0f, s, 0f, 0f, offset,
+                    0f, 0f, s, 0f, offset,
+                    0f, 0f, 0f, 1f, 0f
+                }));
+            }
             cachedBlurEffect = RenderEffect.createChainEffect(
                     RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP),
                     RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(boost)));
             cachedBlurRadius = r;
+            cachedBlurReadability = readability;
+            cachedBlurDark = dark;
+            blurEffectVersion++;
         }
         return cachedBlurEffect;
     }
@@ -335,8 +366,11 @@ public final class GlassBlur {
                 return appliedRadius;
             }
             node.setPosition(0, 0, w, h);
-            if (appliedRadius != r) {
-                node.setRenderEffect(blurEffect(r));
+            RenderEffect effect = blurEffect(r);
+            Integer appliedVersion = NODE_EFFECT_VERSIONS.get(node);
+            if (appliedRadius != r || appliedVersion == null || appliedVersion != blurEffectVersion) {
+                node.setRenderEffect(effect);
+                NODE_EFFECT_VERSIONS.put(node, blurEffectVersion);
                 appliedRadius = r;
             }
             RecordingCanvas rec = node.beginRecording(w, h);
@@ -388,8 +422,14 @@ public final class GlassBlur {
             if (!blurActive() || recording != null) {
                 return;
             }
-            Canvas real = nativeCanvas(composeCanvas(scope));
-            if (real == null) {
+            drawEdge(nativeCanvas(composeCanvas(scope)), left, top, cw, ch, radius);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static void drawEdge(Canvas canvas, float left, float top, float cw, float ch, float radius) {
+        try {
+            if (!blurActive() || recording != null || canvas == null) {
                 return;
             }
             float density = GlassNavPatch.getDensity();
@@ -417,7 +457,7 @@ public final class GlassBlur {
             float rRight = left + cw - halfStroke;
             float rBottom = top + ch - halfStroke;
             float rRadius = Math.max(0f, radius - halfStroke);
-            real.drawRoundRect(rLeft, rTop, rRight, rBottom, rRadius, rRadius, edgePaint);
+            canvas.drawRoundRect(rLeft, rTop, rRight, rBottom, rRadius, rRadius, edgePaint);
         } catch (Throwable ignored) {
         }
     }
