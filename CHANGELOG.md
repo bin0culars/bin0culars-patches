@@ -1,3 +1,9 @@
+## [1.22.0-dev.16](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.15...v1.22.0-dev.16) (2026-12-05)
+
+### ✨ New Features
+
+* **reddit:** glass Refraction and Sliding selection options for the navigation bar ([#166](https://github.com/bin0culars/bin0culars-patches/issues/166)) ([88053f6](https://github.com/bin0culars/bin0culars-patches/commit/88053f66d5954d2843f39000ae7e7fc4bafb6183))
+
 ## [1.22.0-dev.15](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.14...v1.22.0-dev.15) (2026-12-05)
 
 ### ✨ New Features
