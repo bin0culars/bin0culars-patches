@@ -1,3 +1,9 @@
+## [1.22.0-dev.19](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.18...v1.22.0-dev.19) (2026-12-05)
+
+### ✨ New Features
+
+* **reddit:** Saved navigation bar shortcut that opens your profile's Saved tab ([#169](https://github.com/bin0culars/bin0culars-patches/issues/169)) ([30c82b0](https://github.com/bin0culars/bin0culars-patches/commit/30c82b0bcb3436d75a265434ebbc4fed53e0af42))
+
 ## [1.22.0-dev.18](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.17...v1.22.0-dev.18) (2026-12-05)
 
 ### 🐛 Bug Fixes
