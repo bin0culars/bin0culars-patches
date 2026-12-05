@@ -1,3 +1,9 @@
+## [1.22.0-dev.17](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.16...v1.22.0-dev.17) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **reddit:** glass Search button no longer disappears after opening links or moving between screens ([#167](https://github.com/bin0culars/bin0culars-patches/issues/167)) ([e606499](https://github.com/bin0culars/bin0culars-patches/commit/e606499a8e957acfc4a9097c50a90fa455c958e8))
+
 ## [1.22.0-dev.16](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0-dev.15...v1.22.0-dev.16) (2026-12-05)
 
 ### ✨ New Features
