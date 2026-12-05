@@ -33,8 +33,8 @@ public final class GlassNavPatch {
     static volatile float railCapsuleWidthPx;
     static volatile long lastPageColor;
     private static volatile Object navState;
-    private static volatile Method navStateGetValue;
-    private static volatile Method navStateSetValue;
+    static volatile Method navStateGetValue;
+    static volatile Method navStateSetValue;
     private static volatile boolean navStateInitialized;
     private static volatile Object cachedRowPolicy;
     private static volatile int[] itemWidths;
@@ -231,6 +231,19 @@ public final class GlassNavPatch {
         }
     }
 
+    static void cacheNavStateMethods(Object state) throws NoSuchMethodException {
+        if (state == null || (navStateGetValue != null && navStateSetValue != null)) {
+            return;
+        }
+        Class<?> cls = state.getClass();
+        Method getter = cls.getMethod("getValue");
+        Method setter = cls.getMethod("setValue", Object.class);
+        getter.setAccessible(true);
+        setter.setAccessible(true);
+        navStateGetValue = getter;
+        navStateSetValue = setter;
+    }
+
     private static Object ensureNavState() {
         if (navStateInitialized) {
             return navState;
@@ -240,13 +253,7 @@ public final class GlassNavPatch {
                 try {
                     Object state = createNavState(null);
                     if (state != null) {
-                        Class<?> cls = state.getClass();
-                        Method getter = cls.getMethod("getValue");
-                        Method setter = cls.getMethod("setValue", Object.class);
-                        getter.setAccessible(true);
-                        setter.setAccessible(true);
-                        navStateGetValue = getter;
-                        navStateSetValue = setter;
+                        cacheNavStateMethods(state);
                         navState = state;
                     }
                 } catch (Throwable ignored) {
@@ -339,6 +346,9 @@ public final class GlassNavPatch {
 
     public static void onNavButton(Object item, boolean selected) {
         try {
+            if (selected && item != null) {
+                GlassSlidingPill.onSelected(navItemLabel(item));
+            }
             if (!labelBesideIcon() || item == null) {
                 return;
             }
@@ -439,6 +449,21 @@ public final class GlassNavPatch {
             widths[selectedIndex] = total - unit * (n - 1);
             itemWidths = widths;
         } catch (Throwable ignored) {
+        }
+    }
+
+    public static void navRowLayout(int[] widths, int[] positions, List<?> items) {
+        try {
+            GlassSlidingPill.onRowLayout(widths, positions, items);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static Object navRowModifier(Object modifier) {
+        try {
+            return GlassSlidingPill.rowModifier(modifier);
+        } catch (Throwable ignored) {
+            return modifier;
         }
     }
 

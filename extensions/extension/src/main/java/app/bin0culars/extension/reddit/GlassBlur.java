@@ -38,6 +38,7 @@ public final class GlassBlur {
     static float barTop;
     private static float barW;
     private static float barH;
+    private static float barRadius;
     private static float barSlide;
 
     private static RenderNode blurNode;
@@ -48,8 +49,7 @@ public final class GlassBlur {
     private static float cachedBlurRadius = -1f;
     private static int cachedBlurReadability = -1;
     private static boolean cachedBlurDark;
-    private static int blurEffectVersion;
-    private static final WeakHashMap<RenderNode, Integer> NODE_EFFECT_VERSIONS = new WeakHashMap<>();
+    private static final WeakHashMap<RenderNode, RenderEffect> NODE_EFFECTS = new WeakHashMap<>();
 
     private static WeakReference<GlassSearchButton> searchButtonRef;
     private static float searchLeft;
@@ -78,6 +78,10 @@ public final class GlassBlur {
         } catch (Throwable ignored) {
             return 0f;
         }
+    }
+
+    static int marginPx() {
+        return (int) Math.ceil(blurRadiusPx()) + GlassRefraction.shiftPx();
     }
 
     static boolean blurActive() {
@@ -284,10 +288,11 @@ public final class GlassBlur {
             barTop = barBaseTop + barSlide;
             barW = cw;
             barH = ch;
+            barRadius = radius;
 
             recordBlur();
 
-            int m = (int) Math.ceil(blurRadiusPx());
+            int m = marginPx();
             real.save();
             try {
                 CLIP_PATH.reset();
@@ -344,13 +349,18 @@ public final class GlassBlur {
             cachedBlurRadius = r;
             cachedBlurReadability = readability;
             cachedBlurDark = dark;
-            blurEffectVersion++;
         }
         return cachedBlurEffect;
     }
 
     static float recordBlurInto(
-            RenderNode node, float appliedRadius, float left, float top, float bw, float bh) {
+            RenderNode node,
+            float appliedRadius,
+            float left,
+            float top,
+            float bw,
+            float bh,
+            float shapeRadius) {
         try {
             if (current == null || node == null) {
                 return appliedRadius;
@@ -359,18 +369,17 @@ public final class GlassBlur {
             if (r <= 0f) {
                 return appliedRadius;
             }
-            int m = (int) Math.ceil(r);
+            int m = marginPx();
             int w = (int) Math.ceil(bw) + 2 * m;
             int h = (int) Math.ceil(bh) + 2 * m;
             if (w <= 0 || h <= 0) {
                 return appliedRadius;
             }
             node.setPosition(0, 0, w, h);
-            RenderEffect effect = blurEffect(r);
-            Integer appliedVersion = NODE_EFFECT_VERSIONS.get(node);
-            if (appliedRadius != r || appliedVersion == null || appliedVersion != blurEffectVersion) {
+            RenderEffect effect = GlassRefraction.effect(node, blurEffect(r), m, bw, bh, shapeRadius);
+            if (appliedRadius != r || NODE_EFFECTS.get(node) != effect) {
                 node.setRenderEffect(effect);
-                NODE_EFFECT_VERSIONS.put(node, blurEffectVersion);
+                NODE_EFFECTS.put(node, effect);
                 appliedRadius = r;
             }
             RecordingCanvas rec = node.beginRecording(w, h);
@@ -395,7 +404,7 @@ public final class GlassBlur {
             if (blurNode == null) {
                 blurNode = new RenderNode("bin0culars_glass_blur");
             }
-            blurNodeRadius = recordBlurInto(blurNode, blurNodeRadius, barLeft, barTop, barW, barH);
+            blurNodeRadius = recordBlurInto(blurNode, blurNodeRadius, barLeft, barTop, barW, barH, barRadius);
         } catch (Throwable ignored) {
         }
     }
@@ -412,7 +421,7 @@ public final class GlassBlur {
                 searchBlurNode = new RenderNode("bin0culars_glass_search_blur");
             }
             searchBlurNodeRadius = recordBlurInto(
-                    searchBlurNode, searchBlurNodeRadius, leftInContent, topInContent, size, size);
+                    searchBlurNode, searchBlurNodeRadius, leftInContent, topInContent, size, size, size / 2f);
         } catch (Throwable ignored) {
         }
     }

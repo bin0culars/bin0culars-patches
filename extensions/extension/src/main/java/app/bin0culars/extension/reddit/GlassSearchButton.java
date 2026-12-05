@@ -231,7 +231,7 @@ public final class GlassSearchButton extends View {
                 GlassBlur.recordSearchBlur(leftInContent, topInContent, diameter);
                 RenderNode blur = GlassBlur.searchBlurNode;
                 if (blur != null && blur.hasDisplayList()) {
-                    int m = (int) Math.ceil(GlassBlur.blurRadiusPx());
+                    int m = GlassBlur.marginPx();
                     canvas.save();
                     try {
                         clipPath.reset();

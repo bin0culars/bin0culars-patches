@@ -169,6 +169,34 @@ val glassNavigationPatch =
             )
             addBinocularsModsSetting(
                 BinocularsModsSetting(
+                    key = "glass_navigation_refraction",
+                    section = NAVIGATION,
+                    parentKey = "glass_navigation",
+                    title = "Refraction",
+                    summary = "Frosted only. The glass bends what's behind its edges like a lens. 0 turns it off.",
+                    slider = BinocularsModsSlider(
+                        min = 0,
+                        max = 100,
+                        step = 10,
+                        unit = "%",
+                        default = 0,
+                    ),
+                    group = NAV_LOOK,
+                ),
+            )
+            addBinocularsModsSetting(
+                BinocularsModsSetting(
+                    key = "glass_navigation_sliding_pill",
+                    section = NAVIGATION,
+                    parentKey = "glass_navigation",
+                    title = "Sliding selection",
+                    summary = "The selected-tab highlight slides to the new tab. Phone bar only.",
+                    default = false,
+                    group = NAV_LOOK,
+                ),
+            )
+            addBinocularsModsSetting(
+                BinocularsModsSetting(
                     key = "glass_navigation_strength",
                     section = NAVIGATION,
                     parentKey = "glass_navigation",
@@ -325,6 +353,7 @@ val glassNavigationPatch =
             )
             hookBarModifier(bottomNavBarMethod, bottomNavIndex)
             hookBarRowHeight(BottomNavRowHeightFingerprint, 1)
+            hookNavRowModifier(BottomNavRowHeightFingerprint)
             hookBarRowHeight(BottomNavBarHeightFingerprint, 0)
             hookBarDraw(
                 bottomNavBarMethod,
