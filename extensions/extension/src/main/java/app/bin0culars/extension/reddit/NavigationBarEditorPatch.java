@@ -29,7 +29,7 @@ public final class NavigationBarEditorPatch {
     public interface NavigationScreenInterface {
         void bin0_openTab(Object tabModel, Object params);
 
-        boolean bin0_openProfileScreen();
+        boolean bin0_openProfileScreen(String destination);
     }
 
     public interface NavigationTabFactoryInterface {
@@ -131,16 +131,25 @@ public final class NavigationBarEditorPatch {
     }
 
     public static void openProfileScreen() {
+        openProfileScreen("POSTS");
+    }
+
+    public static boolean openSavedScreen() {
+        return openProfileScreen("SAVED");
+    }
+
+    static boolean openProfileScreen(String destination) {
         try {
             Object screen = navigationScreenRef.get();
             if (screen instanceof NavigationScreenInterface
-                    && ((NavigationScreenInterface) screen).bin0_openProfileScreen()) {
-                return;
+                    && ((NavigationScreenInterface) screen).bin0_openProfileScreen(destination)) {
+                return true;
             }
         } catch (Exception ex) {
             Log.e(TAG, "openProfileScreen failure", ex);
         }
         openProfileTab();
+        return false;
     }
 
     public static void openProfileTab() {

@@ -208,11 +208,6 @@ internal object ProfileScreenNavigatorFingerprint : Fingerprint(
             opcode = Opcode.INVOKE_DIRECT,
             definingClass = "Lcom/reddit/profile/ui/screens/detail/ProfileDetailsScreen;",
             name = "<init>",
-            parameters = listOf(
-                "Ljava/lang/String;",
-                "Lcom/reddit/profile/navigation/UserProfileDestination;",
-                "Lcom/reddit/analytics/goodvisits/screenreferrer/AnalyticsScreenReferrer;",
-            ),
         ),
         methodCall(
             opcode = Opcode.INVOKE_STATIC,

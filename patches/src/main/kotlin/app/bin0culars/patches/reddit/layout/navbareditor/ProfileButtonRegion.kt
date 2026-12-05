@@ -134,9 +134,15 @@ private fun findNoArgMethod(classDef: ClassDef, returnType: String): Method? =
 private fun openProfileScreenSmali(
     sessionRef: String,
     activityRef: String,
+    profileCtor: MethodReference,
     navigateMethod: MethodReference,
-): String =
-    """
+): String {
+    val ctorCall = if (profileCtor.parameterTypes.size == 4) {
+        "const/4 v5, 0x0\n        invoke-direct { v2, v0, v3, v4, v5 }, $profileCtor"
+    } else {
+        "invoke-direct { v2, v0, v3, v4 }, $profileCtor"
+    }
+    return """
         invoke-virtual { p0 }, $sessionRef
         move-result-object v0
         invoke-interface { v0 }, Lcom/reddit/session/Session;->getMode()Lcom/reddit/session/mode/common/SessionMode;
@@ -150,9 +156,10 @@ private fun openProfileScreenSmali(
         move-result-object v1
         if-eqz v1, :fail
         new-instance v2, Lcom/reddit/profile/ui/screens/detail/ProfileDetailsScreen;
-        sget-object v3, Lcom/reddit/profile/navigation/UserProfileDestination;->POSTS:Lcom/reddit/profile/navigation/UserProfileDestination;
+        invoke-static { p1 }, Lcom/reddit/profile/navigation/UserProfileDestination;->valueOf(Ljava/lang/String;)Lcom/reddit/profile/navigation/UserProfileDestination;
+        move-result-object v3
         const/4 v4, 0x0
-        invoke-direct { v2, v0, v3, v4 }, Lcom/reddit/profile/ui/screens/detail/ProfileDetailsScreen;-><init>(Ljava/lang/String;Lcom/reddit/profile/navigation/UserProfileDestination;Lcom/reddit/analytics/goodvisits/screenreferrer/AnalyticsScreenReferrer;)V
+        $ctorCall
         invoke-static { v2 }, Lapp/bin0culars/extension/reddit/PostSidePanelPatch;->requestPanel(Ljava/lang/Object;)V
         invoke-static { v1, v2, v4 }, $navigateMethod
         const/4 v0, 0x1
@@ -161,31 +168,43 @@ private fun openProfileScreenSmali(
         const/4 v0, 0x0
         return v0
     """
+}
 
 private fun addOpenProfileScreenMethod(bottomNavClass: MutableClass) {
     val sessionGetter = findNoArgMethod(bottomNavClass, "Lcom/reddit/session/Session;")
     val activityGetter = generateSequence(bottomNavClass.superclass?.let(::classDefByOrNull)) { def ->
         def.superclass?.let(::classDefByOrNull)
     }.firstNotNullOfOrNull { findNoArgMethod(it, "Landroid/app/Activity;") }
-    val navigateMethod = ProfileScreenNavigatorFingerprint.matchOrNull()
+    val navigatorMatch = ProfileScreenNavigatorFingerprint.matchOrNull()
+    val profileCtor = navigatorMatch
+        ?.instructionMatches
+        ?.get(1)
+        ?.methodReference
+        ?.takeIf { it.parameterTypes.size in 3..4 }
+    val navigateMethod = navigatorMatch
         ?.instructionMatches
         ?.get(2)
         ?.methodReference
 
+    val navigatorRefs = profileCtor?.let { ctor -> navigateMethod?.let { ctor to it } }
+
     ImmutableMethod(
         bottomNavClass.type,
         "bin0_openProfileScreen",
-        emptyList(),
+        listOf(ImmutableMethodParameter("Ljava/lang/String;", null, null)),
         "Z",
         AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
         null,
         null,
-        MutableMethodImplementation(6),
+        MutableMethodImplementation(8),
     ).toMutable().apply {
-        if (sessionGetter != null && activityGetter != null && navigateMethod != null) {
+        if (sessionGetter != null && activityGetter != null && navigatorRefs != null) {
             val sessionRef = "${sessionGetter.definingClass}->${sessionGetter.name}()${sessionGetter.returnType}"
             val activityRef = "${activityGetter.definingClass}->${activityGetter.name}()${activityGetter.returnType}"
-            addInstructionsWithLabels(0, openProfileScreenSmali(sessionRef, activityRef, navigateMethod))
+            addInstructionsWithLabels(
+                0,
+                openProfileScreenSmali(sessionRef, activityRef, navigatorRefs.first, navigatorRefs.second),
+            )
         } else {
             addInstructions(
                 0,
