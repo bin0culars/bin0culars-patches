@@ -658,11 +658,7 @@ public final class GlassNavPatch {
         GlassStyle.drawShadow(scope, left, top, capsuleWidth, capsuleHeight, radius);
         GlassBlur.drawBar(scope, left, top, capsuleWidth, capsuleHeight, radius);
         drawRoundRect(scope, color, topLeft, capsuleSize, cornerRadius, null, 1.0f, 0xF0);
-        if (GlassStyle.isClear()) {
-            GlassBlur.drawEdge(scope, left, top, capsuleWidth, capsuleHeight, radius);
-        } else {
-            GlassStyle.drawOutline(scope, left, top, capsuleWidth, capsuleHeight, radius);
-        }
+        GlassShine.drawFinish(scope, left, top, capsuleWidth, capsuleHeight, radius);
     }
 
     private static void drawRailCapsule(Object scope) {
@@ -710,11 +706,7 @@ public final class GlassNavPatch {
 
         GlassStyle.drawShadow(scope, left, top, capsuleWidth, capsuleHeight, radius);
         drawRoundRect(scope, color, topLeft, capsuleSize, cornerRadius, null, 1.0f, 0xF0);
-        if (GlassStyle.isClear()) {
-            GlassBlur.drawEdge(scope, left, top, capsuleWidth, capsuleHeight, radius);
-        } else {
-            GlassStyle.drawOutline(scope, left, top, capsuleWidth, capsuleHeight, radius);
-        }
+        GlassShine.drawFinish(scope, left, top, capsuleWidth, capsuleHeight, radius);
     }
 
     static Object padding(

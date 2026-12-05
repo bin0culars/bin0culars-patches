@@ -658,11 +658,7 @@ public final class GlassSearch {
         GlassStyle.drawShadow(scope, left, top, width, height, radius);
         GlassHeaderBlur.drawShapeBlur(scope, left, top, width, height, radius);
         GlassNavPatch.drawRoundRect(scope, color, topLeft, rectSize, cornerRadius, null, 1.0f, 0xF0);
-        if (GlassStyle.isClear()) {
-            GlassBlur.drawEdge(scope, left, top, width, height, radius);
-        } else {
-            GlassStyle.drawOutline(scope, left, top, width, height, radius);
-        }
+        GlassShine.drawFinish(scope, left, top, width, height, radius);
     }
 
     private static long packFloats(float x, float y) {
