@@ -139,9 +139,15 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - Choose whether the account switcher offers Anonymous Browsing or Incognito (Reddit 2026.47.0 and older; 2026.48.0 removed Anonymous Browsing, so it always uses Incognito).
   - Tracker removal: AppsFlyer is never started and Firebase Crashlytics, Analytics and Sessions stop collecting data. No setting: it's on whenever the Disable trackers patch is included.
 
+- **Settings assistant**
+  - "Describe what you want to do" at the top of bin0culars mods: type what you want in your own words ("make the bottom bar see-through", "put Search between Inbox and Home") and get the matching settings, ready to change in place. Tap the page line above a result to jump to it; Back returns to your results. More loosely related settings are listed under "Other settings that might help".
+  - On phones that support Gemini Nano, on-device Gemini picks the settings and says what to do with each. Nothing leaves the phone. Other phones use a keyword search instead.
+  - If nothing fits, a button opens a pre-filled feature request on GitHub. Requests that have nothing to do with Reddit get a playful reply instead.
+  - On by default. Adds about 1 MB to the patch bundle (Google's on-device AI library).
+
 ### Settings
 
-All Reddit patches are controlled from Reddit Settings → **bin0culars mods** (this row replaces the "Reddit rules" link). Settings are grouped into pages: Feed, Posts and comments, Media viewer, Navigation bar (with Look, Size and position, Search and tabs, Buttons (incl. Edit navigation bar and Profile button in top bar) and Behaviour headings), Appearance (Collapsed page headers, Wallpaper colors, See-through status bar, Text size), Links and sharing, Privacy, and Other. Tap the search icon to find any setting by name and change it straight from the results; press and hold a result to jump to it on its page. Some changes need a restart; Reddit offers one when you leave the screen. To give the entry another name (sidebar, Reddit Settings and page titles), use Appearance → Settings name.
+All Reddit patches are controlled from Reddit Settings → **bin0culars mods** (this row replaces the "Reddit rules" link). Settings are grouped into pages: Feed, Posts and comments, Media viewer, Navigation bar (with Look, Size and position, Search and tabs, Buttons (incl. Edit navigation bar and Profile button in top bar) and Behaviour headings), Appearance (Collapsed page headers, Wallpaper colors, See-through status bar, Text size), Links and sharing, Privacy, and Other. Tap the search icon to find any setting by name, or the "Describe what you want to do" card to find settings by describing what you want; change them straight from the results, or tap the page line above a result to jump to it. Some changes need a restart; Reddit offers one when you leave the screen. To give the entry another name (sidebar, Reddit Settings and page titles), use Appearance → Settings name.
 
 In Morphe Manager the patch list is grouped into the same sections (Feed, Posts and comments, Media viewer, Navigation bar, Appearance, Links and sharing, Privacy), so you can fold away the ones you don't need. Download all from gallery is under Media viewer.
 
