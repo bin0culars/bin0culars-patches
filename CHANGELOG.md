@@ -1,3 +1,9 @@
+## [1.23.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.1...v1.23.0-dev.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **reddit:** Settings assistant shows a canned reply when Gemini can't write one for an off-topic request ([#173](https://github.com/bin0culars/bin0culars-patches/issues/173)) ([9829d69](https://github.com/bin0culars/bin0culars-patches/commit/9829d691b4be5ee7dace987d4fe03084b0dde97b))
+
 ## [1.23.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0...v1.23.0-dev.1) (2026-12-05)
 
 ### ✨ New Features
