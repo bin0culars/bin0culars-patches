@@ -1,3 +1,9 @@
+## [1.23.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0...v1.23.0-dev.1) (2026-12-05)
+
+### ✨ New Features
+
+* **reddit:** Status bar fade switch for See-through status bar ([#171](https://github.com/bin0culars/bin0culars-patches/issues/171)) ([06f419e](https://github.com/bin0culars/bin0culars-patches/commit/06f419e51614a12dfcc544242fc5e51ac4e3ef97))
+
 ## [1.22.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.21.0...v1.22.0) (2026-12-05)
 
 ### ✨ New Features
