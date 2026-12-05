@@ -86,6 +86,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 - **Feed**
   - Swipeable For You / Following / Popular tabs and a content-type filter.
   - Hands-free auto-scroll.
+  - Snap scrolling: each flick glides to the top of the next or previous post and settles there, lined up under the top bar whether it's shown or hidden. Slow drags scroll as usual. Not in the tablet grid feed. Off by default (Feed → Snap scrolling: one post per flick).
   - Double-tap a post (title, text, image, gallery or video) to upvote it with a small arrow animation. A single tap opens the post a moment later; not on the post page yet.
   - Hide always available in the post menu.
   - Hide the banner Reddit shows while your account is suspended or permanently banned (cosmetic only: the suspension still applies).
