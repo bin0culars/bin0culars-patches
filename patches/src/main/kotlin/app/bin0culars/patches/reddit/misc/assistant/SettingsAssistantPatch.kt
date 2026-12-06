@@ -22,6 +22,20 @@ private val ASSISTANT_STRINGS = listOf(
     "bin0culars_ai_search_guide_close" to "Close",
     "bin0culars_assistant_downloading" to "Getting Gemini ready… %d%%",
     "bin0culars_assistant_downloading_starting" to "Getting Gemini ready…",
+    "bin0culars_ai_model_downloading" to "Downloading smart search… %d%%",
+    "bin0culars_ai_model_verifying" to "Checking download…",
+    "bin0culars_ai_model_preparing" to "Preparing smart search… %d%%",
+    "bin0culars_ai_model_failed" to "Smart search download failed. It will try again on Wi-Fi.",
+    "bin0culars_ai_model_no_space" to "Not enough space for smart search. It needs %s free.",
+    "bin0culars_ai_model_download_button" to "Download (%s)",
+    "bin0culars_ai_model_download_title" to "Download smart search?",
+    "bin0culars_ai_model_download_message" to "AI search needs a one-time %s download from Hugging Face and Google. You're not on Wi-Fi, so this may use mobile data.",
+    "bin0culars_ai_model_download" to "Download",
+    "bin0culars_ai_model_cancel" to "Cancel",
+    "bin0culars_ai_model_remove_title" to "Remove the AI search download?",
+    "bin0culars_ai_model_remove_message" to "Frees %s. You can download it again by turning AI search back on.",
+    "bin0culars_ai_model_remove" to "Remove",
+    "bin0culars_ai_model_keep" to "Keep",
     "bin0culars_assistant_looking" to "Looking in %1\$s…",
     "bin0culars_assistant_request_other" to "Not what you meant? Request a feature on GitHub",
     "bin0culars_assistant_no_match" to "bin0culars mods can't do that yet",
@@ -214,7 +228,7 @@ private val settingsAssistantManifestPatch =
 val settingsAssistantPatch =
     patch(
         name = "Mods AI search",
-        description = "AI search in the bin0culars mods search bar: describe what you want and on-device Gemini Nano (or smart search on other phones) finds the settings, including Reddit's own. Can open a pre-filled GitHub feature request.",
+        description = "AI search in the bin0culars mods search bar: describe what you want and on-device Gemini Nano, or a downloaded AI model on other phones, finds the settings, including Reddit's own. Can open a pre-filled GitHub feature request.",
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)
@@ -227,7 +241,7 @@ val settingsAssistantPatch =
                     key = "settings_assistant",
                     section = ABOUT,
                     title = "AI search",
-                    summary = "Adds AI results to the bin0culars mods search. Uses Gemini Nano on phones that have it, smart search on others.",
+                    summary = "Adds AI results to the bin0culars mods search. Gemini Nano on phones that have it; on other 64-bit phones a one-time 186 MB download from Hugging Face and Google (Wi-Fi only) finds settings by meaning.",
                     default = true,
                     restartRequired = false,
                 ),

@@ -1,6 +1,7 @@
 package app.bin0culars.extension.reddit.settings;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
@@ -22,6 +23,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -54,6 +56,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -65,6 +68,14 @@ final class SettingsAssistant {
 
     private static final String PREF_LAST_STATUS = "assistant_last_status";
     private static final String PREF_GUIDE_DISMISSED = "assistant_guide_dismissed";
+    private static final String PREF_DOWNLOAD_DECLINED = "assistant_download_declined";
+    private static final String PREF_DOWNLOAD_FAILURES = "assistant_download_failures";
+    private static final String PREF_LAST_DOWNLOAD_FAILURE = "assistant_last_download_failure";
+    private static final int MAX_QUICK_DOWNLOAD_RETRIES = 3;
+    private static final long DOWNLOAD_RETRY_INTERVAL_MS = 24 * 60 * 60 * 1000L;
+    private static final float LOCAL_SEARCH_MIN_SCORE = 0.68f;
+    private static final float LOCAL_SEARCH_GOOD_SCORE = 0.77f;
+    private static final int LOCAL_SEARCH_MORE_RESULTS = 5;
     private static final String STATUS_AVAILABLE = "available";
     private static final String STATUS_DOWNLOADABLE = "downloadable";
     private static final String STATUS_DOWNLOADING = "downloading";
@@ -146,10 +157,15 @@ final class SettingsAssistant {
             "layout", "colour", "color"
     };
 
+    // Excluded from embedding synonyms so video settings aren't all treated as autoplay settings.
+    private static final String[] AUTOPLAY_GROUP = {
+            "autoplay", "auto play", "plays automatically", "playback", "video", "videos"
+    };
+
     private static final String[][] CONCEPT_GROUPS = {
             {"transparent", "transparency", "see through", "seethrough", "translucent", "clear", "opacity", "opaque", "solid"},
             {"bottom bar", "toolbar", "tab bar", "navbar", "nav", "navigation", "dock", "navigation bar"},
-            {"autoplay", "auto play", "plays automatically", "playback", "video", "videos"},
+            AUTOPLAY_GROUP,
             {"blur", "blurry", "frosted", "glass"},
             {"hide", "remove", "disable", "turn off", "get rid"},
             {"bigger", "larger", "smaller", "size", "height", "width", "font", "text size"},
@@ -180,6 +196,7 @@ final class SettingsAssistant {
     private static List<BuiltInResult> lastBuiltInResults;
     private static final List<String> recentQuips = new ArrayList<>();
     private static String lastOffTopicQuip;
+    private static String downloadError;
 
     private SettingsAssistant() {
     }
@@ -209,6 +226,7 @@ final class SettingsAssistant {
         final DialogState state;
         final TextView statusView;
         final ProgressBar progressBar;
+        Button guideDownloadButton;
 
         AssistantUi(
                 DialogState state,
@@ -371,7 +389,21 @@ final class SettingsAssistant {
     }
 
     static boolean isGuideDismissed() {
-        return BinocularsMods.getStoredBoolean(PREF_GUIDE_DISMISSED, false);
+        if (!BinocularsMods.getStoredBoolean(PREF_GUIDE_DISMISSED, false)) {
+            return false;
+        }
+        AssistantUi ui = currentUi;
+        if (ui == null || !ui.isActive()) {
+            return true;
+        }
+        Context context = ui.state.context;
+        if (!modelUnavailable || !AssistantLocalModel.isSupported()) {
+            return true;
+        }
+        return !shouldShowDownloadButton(context)
+                && !AssistantLocalModel.isDownloading()
+                && !AssistantLocalModel.isSearchPreparing()
+                && AssistantLocalModel.getSearchPreparePercent() < 0;
     }
 
     static View buildGuideCard(DialogState state) {
@@ -444,6 +476,32 @@ final class SettingsAssistant {
             bodyView.setTextColor(state.textColorSecondary);
         }
         textContainer.addView(bodyView);
+
+        Button downloadButton = new Button(context, null, android.R.attr.borderlessButtonStyle);
+        LinearLayout.LayoutParams downloadParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        downloadParams.topMargin = BinocularsMods.dp(context, 4);
+        downloadButton.setLayoutParams(downloadParams);
+        downloadButton.setAllCaps(false);
+        downloadButton.setMinimumHeight(0);
+        downloadButton.setMinimumWidth(0);
+        downloadButton.setPaddingRelative(
+                0, BinocularsMods.dp(context, 4), BinocularsMods.dp(context, 8), BinocularsMods.dp(context, 4));
+        downloadButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        if (state.colorAccent != 0) {
+            downloadButton.setTextColor(state.colorAccent);
+        } else if (state.textColorPrimary != 0) {
+            downloadButton.setTextColor(state.textColorPrimary);
+        }
+        downloadButton.setOnClickListener(v -> showDownloadDialog(state.context));
+        updateGuideButtonView(context, downloadButton);
+        textContainer.addView(downloadButton);
+        if (currentUi != null && currentUi.state == state) {
+            currentUi.guideDownloadButton = downloadButton;
+        }
+
         card.addView(textContainer);
 
         int closeSize = BinocularsMods.dp(context, 48);
@@ -530,6 +588,8 @@ final class SettingsAssistant {
         }
         if (modelUnavailable) {
             showUnavailable(ui);
+            prepareLocalSearch(state.context);
+            refreshLocalUi(ui);
         } else if (!modelReady) {
             if (state.aiStatusView != null) {
                 state.aiStatusView.setVisibility(View.GONE);
@@ -543,6 +603,7 @@ final class SettingsAssistant {
     static void detachSearch(DialogState state) {
         cancelPendingRun();
         activeRequestId++;
+        downloadError = null;
         currentUi = null;
         hideSearchStatusViews(state);
     }
@@ -551,12 +612,16 @@ final class SettingsAssistant {
         cancelPendingRun();
         activeRequestId++;
         clearLastResults();
+        if (rawQuery != null && !rawQuery.trim().isEmpty()) {
+            downloadError = null;
+        }
         if (state.aiProgressBar != null) {
             state.aiProgressBar.setVisibility(View.GONE);
         }
         AssistantUi ui = currentUi;
         if (ui != null) {
             hideLookingStatus(ui);
+            updateLocalStatus(ui);
         }
         if (!isEnabled(state.context)) {
             return;
@@ -582,7 +647,11 @@ final class SettingsAssistant {
             if (!trimmed.equals(currentTrimmedQuery(state))) {
                 return;
             }
-            renderKeywordResults(targetUi, trimmed, reqId, false);
+            if (modelUnavailable && AssistantLocalModel.isSearchReady()) {
+                runLocalSearch(targetUi, trimmed, reqId);
+            } else {
+                renderKeywordResults(targetUi, trimmed, reqId, false);
+            }
         };
         pendingKeywordRun = task;
         MAIN_HANDLER.postDelayed(task, TYPING_DELAY_MS);
@@ -608,6 +677,8 @@ final class SettingsAssistant {
         if (modelReady && !modelUnavailable && modelFutures != null) {
             setLoading(ui, true);
             runModelQuery(ui, query, reqId);
+        } else if (modelUnavailable && AssistantLocalModel.isSearchReady()) {
+            runLocalSearch(ui, query, reqId);
         } else {
             renderKeywordResults(ui, query, reqId, false);
         }
@@ -615,10 +686,20 @@ final class SettingsAssistant {
 
     static void onToggleChanged(DialogState state) {
         if (!isEnabled(state.context)) {
+            boolean showDeletePrompt = AssistantLocalModel.isModelInstalled(state.context);
             detachSearch(state);
             clearLastResults();
-        } else if (state.searching) {
-            attachSearch(state);
+            AssistantLocalModel.cancelDownload();
+            AssistantLocalModel.resetSearch();
+            AssistantLocalModel.closeEngine();
+            if (showDeletePrompt) {
+                showDeleteDialog(state.context);
+            }
+        } else {
+            BinocularsMods.putStoredBoolean(PREF_DOWNLOAD_DECLINED, false);
+            if (state.searching) {
+                attachSearch(state);
+            }
         }
     }
 
@@ -655,6 +736,7 @@ final class SettingsAssistant {
     static void onDialogDismissed() {
         cancelPendingRun();
         activeRequestId++;
+        downloadError = null;
         currentUi = null;
         clearLastResults();
         downloadInProgress = false;
@@ -662,6 +744,8 @@ final class SettingsAssistant {
         modelReady = false;
         modelUnavailable = false;
         closeQuietly();
+        AssistantLocalModel.resetSearch();
+        AssistantLocalModel.closeEngine();
     }
 
     private static void closeQuietly() {
@@ -828,12 +912,507 @@ final class SettingsAssistant {
         modelUnavailable = true;
         BinocularsMods.putStoredString(PREF_LAST_STATUS, STATUS_UNAVAILABLE);
         showUnavailable(ui);
+        prepareLocalSearch(ui.state.context);
+        refreshLocalUi(ui);
     }
 
     private static void showUnavailable(AssistantUi ui) {
         if (ui.isActive() && ui.statusView != null) {
             ui.statusView.setVisibility(View.GONE);
         }
+    }
+
+    private static void refreshLocalUi(AssistantUi ui) {
+        if (ui == null || !ui.isActive()) {
+            return;
+        }
+        updateLocalStatus(ui);
+        if (ui.guideDownloadButton != null) {
+            updateGuideButtonView(ui.state.context, ui.guideDownloadButton);
+        } else if (currentTrimmedQuery(ui.state).isEmpty() && !isGuideDismissed()) {
+            BinocularsMods.renderSearchResults(ui.state, "");
+        }
+    }
+
+    private static void updateLocalStatus(AssistantUi ui) {
+        if (ui == null || !ui.isActive() || ui.statusView == null) {
+            return;
+        }
+        if (!modelUnavailable || !AssistantLocalModel.isSupported()) {
+            return;
+        }
+        Context context = ui.state.context;
+        if (AssistantLocalModel.isDownloading()) {
+            String msg;
+            if (AssistantLocalModel.isDownloadVerifying()) {
+                msg = BinocularsMods.getString(context, "bin0culars_ai_model_verifying");
+            } else {
+                String template = BinocularsMods.getString(context, "bin0culars_ai_model_downloading");
+                msg = !template.isEmpty()
+                        ? String.format(Locale.getDefault(), template,
+                                Math.max(0, AssistantLocalModel.getDownloadPercent()))
+                        : "";
+            }
+            if (!msg.isEmpty()) {
+                showStatusText(ui, msg);
+            } else {
+                ui.statusView.setVisibility(View.GONE);
+            }
+            return;
+        }
+        if (AssistantLocalModel.isSearchPreparing() || AssistantLocalModel.getSearchPreparePercent() >= 0) {
+            String template = BinocularsMods.getString(context, "bin0culars_ai_model_preparing");
+            int percent = Math.max(0, AssistantLocalModel.getSearchPreparePercent());
+            String msg = !template.isEmpty()
+                    ? String.format(Locale.getDefault(), template, percent)
+                    : "";
+            if (!msg.isEmpty()) {
+                showStatusText(ui, msg);
+            } else {
+                ui.statusView.setVisibility(View.GONE);
+            }
+            return;
+        }
+        if (downloadError != null && !downloadError.isEmpty()) {
+            showStatusText(ui, downloadError);
+            return;
+        }
+        ui.statusView.setVisibility(View.GONE);
+    }
+
+    private static void updateGuideButtonView(Context context, Button button) {
+        if (shouldShowDownloadButton(context)) {
+            String template = BinocularsMods.getString(context, "bin0culars_ai_model_download_button");
+            String size = AssistantLocalModel.formatSize(
+                    context, AssistantLocalModel.getDownloadSizeBytes());
+            button.setText(!template.isEmpty()
+                    ? String.format(Locale.getDefault(), template, size)
+                    : size);
+            button.setVisibility(View.VISIBLE);
+        } else {
+            button.setVisibility(View.GONE);
+        }
+    }
+
+    private static boolean shouldShowDownloadButton(Context context) {
+        return modelUnavailable
+                && AssistantLocalModel.isSupported()
+                && !AssistantLocalModel.isModelInstalled(context)
+                && !AssistantLocalModel.isDownloading()
+                && (!canStartAutomaticDownload(context) || downloadError != null);
+    }
+
+    private static boolean canStartAutomaticDownload(Context context) {
+        if (!isEnabled(context)
+                || !AssistantLocalModel.isSupported()
+                || BinocularsMods.getStoredBoolean(PREF_DOWNLOAD_DECLINED, false)
+                || AssistantLocalModel.isModelInstalled(context)) {
+            return false;
+        }
+        int failures = BinocularsMods.getStoredInt(PREF_DOWNLOAD_FAILURES, 0);
+        long lastFailure = BinocularsMods.getStoredLong(PREF_LAST_DOWNLOAD_FAILURE, 0L);
+        if (failures >= MAX_QUICK_DOWNLOAD_RETRIES
+                && System.currentTimeMillis() - lastFailure < DOWNLOAD_RETRY_INTERVAL_MS) {
+            return false;
+        }
+        if (!AssistantLocalModel.isOnUnmeteredNetwork(context)) {
+            return false;
+        }
+        PowerManager powerManager = context.getSystemService(PowerManager.class);
+        return powerManager == null || !powerManager.isPowerSaveMode();
+    }
+
+    private static void prepareLocalSearch(Context context) {
+        if (!isEnabled(context)
+                || !modelUnavailable
+                || !AssistantLocalModel.isSupported()
+                || AssistantLocalModel.isSearchFailed()) {
+            return;
+        }
+        Context appContext = context.getApplicationContext();
+        if (!AssistantLocalModel.isModelInstalled(appContext)) {
+            if (AssistantLocalModel.hasExistingFiles(appContext)) {
+                if (!AssistantLocalModel.isDownloading()) {
+                    AssistantLocalModel.adoptExistingDownload(
+                            appContext,
+                            new LocalDownloadListener(appContext),
+                            () -> {
+                                startAutomaticDownloadIfAllowed(appContext);
+                                refreshLocalUi(currentUi);
+                            });
+                }
+                return;
+            }
+            startAutomaticDownloadIfAllowed(appContext);
+            return;
+        }
+        if (AssistantLocalModel.isSearchReady() || AssistantLocalModel.isSearchPreparing()) {
+            return;
+        }
+        List<AssistantLocalModel.SearchDocument> documents = buildDocuments(appContext);
+        if (!documents.isEmpty()) {
+            AssistantLocalModel.prepareSearch(appContext, documents, PREPARE_LISTENER);
+        }
+    }
+
+    private static void startAutomaticDownloadIfAllowed(Context context) {
+        if (AssistantLocalModel.isDownloading() || !canStartAutomaticDownload(context)) {
+            return;
+        }
+        startLocalDownload(context, true);
+    }
+
+    private static void startManualDownload(Context context) {
+        BinocularsMods.putStoredBoolean(PREF_DOWNLOAD_DECLINED, false);
+        startLocalDownload(context, false);
+    }
+
+    private static void startLocalDownload(Context context, boolean automatic) {
+        downloadError = null;
+        AssistantLocalModel.resetSearch();
+        Context appContext = context.getApplicationContext();
+        AssistantLocalModel.startDownload(appContext, automatic, new LocalDownloadListener(appContext));
+        refreshLocalUi(currentUi);
+    }
+
+    private static void removeDownload(Context context) {
+        BinocularsMods.putStoredBoolean(PREF_DOWNLOAD_DECLINED, true);
+        AssistantLocalModel.cancelDownload();
+        AssistantLocalModel.deleteModel(context);
+        refreshLocalUi(currentUi);
+    }
+
+    private static void showDownloadDialog(Context context) {
+        if (context == null) {
+            return;
+        }
+        String size = AssistantLocalModel.formatSize(
+                context, AssistantLocalModel.getDownloadSizeBytes());
+        new AlertDialog.Builder(context)
+                .setTitle(BinocularsMods.getString(context, "bin0culars_ai_model_download_title"))
+                .setMessage(String.format(Locale.getDefault(),
+                        BinocularsMods.getString(context, "bin0culars_ai_model_download_message"),
+                        size))
+                .setPositiveButton(BinocularsMods.getString(context, "bin0culars_ai_model_download"),
+                        (d, w) -> startManualDownload(context))
+                .setNegativeButton(BinocularsMods.getString(context, "bin0culars_ai_model_cancel"), null)
+                .show();
+    }
+
+    private static void showDeleteDialog(Context context) {
+        if (context == null) {
+            return;
+        }
+        String size = AssistantLocalModel.formatSize(
+                context, AssistantLocalModel.getDownloadSizeBytes());
+        new AlertDialog.Builder(context)
+                .setTitle(BinocularsMods.getString(context, "bin0culars_ai_model_remove_title"))
+                .setMessage(String.format(Locale.getDefault(),
+                        BinocularsMods.getString(context, "bin0culars_ai_model_remove_message"),
+                        size))
+                .setPositiveButton(BinocularsMods.getString(context, "bin0culars_ai_model_remove"),
+                        (d, w) -> removeDownload(context))
+                .setNegativeButton(BinocularsMods.getString(context, "bin0culars_ai_model_keep"), null)
+                .show();
+    }
+
+    private static final class LocalDownloadListener implements AssistantLocalModel.DownloadListener {
+        private final Context context;
+
+        LocalDownloadListener(Context context) {
+            this.context = context.getApplicationContext();
+        }
+
+        @Override
+        public void onProgress(int percent) {
+            refreshLocalUi(currentUi);
+        }
+
+        @Override
+        public void onVerifying() {
+            refreshLocalUi(currentUi);
+        }
+
+        @Override
+        public void onCompleted() {
+            BinocularsMods.putStoredInt(PREF_DOWNLOAD_FAILURES, 0);
+            BinocularsMods.putStoredLong(PREF_LAST_DOWNLOAD_FAILURE, 0L);
+            downloadError = null;
+            AssistantUi ui = currentUi;
+            if (ui != null && ui.isActive() && modelUnavailable) {
+                prepareLocalSearch(context);
+            } else {
+                List<AssistantLocalModel.SearchDocument> documents = buildDocuments(context);
+                if (!documents.isEmpty()) {
+                    AssistantLocalModel.indexInBackground(context, documents, INDEX_LISTENER);
+                }
+            }
+            refreshLocalUi(ui);
+        }
+
+        @Override
+        public void onFailed(String message) {
+            if (message != null && !message.isEmpty()) {
+                downloadError = message;
+                BinocularsMods.putStoredInt(
+                        PREF_DOWNLOAD_FAILURES,
+                        BinocularsMods.getStoredInt(PREF_DOWNLOAD_FAILURES, 0) + 1);
+                BinocularsMods.putStoredLong(
+                        PREF_LAST_DOWNLOAD_FAILURE, System.currentTimeMillis());
+            }
+            refreshLocalUi(currentUi);
+        }
+
+        @Override
+        public void onPaused() {
+            refreshLocalUi(currentUi);
+        }
+    }
+
+    private static final AssistantLocalModel.PrepareListener INDEX_LISTENER =
+            new AssistantLocalModel.PrepareListener() {
+                @Override
+                public void onProgress(int percent) {
+                    refreshLocalUi(currentUi);
+                }
+
+                @Override
+                public void onReady() {
+                    AssistantUi ui = currentUi;
+                    if (ui != null && ui.isActive() && modelUnavailable) {
+                        prepareLocalSearch(ui.state.context);
+                    }
+                    refreshLocalUi(ui);
+                }
+
+                @Override
+                public void onFailed() {
+                    refreshLocalUi(currentUi);
+                }
+            };
+
+    private static final AssistantLocalModel.PrepareListener PREPARE_LISTENER =
+            new AssistantLocalModel.PrepareListener() {
+                @Override
+                public void onProgress(int percent) {
+                    refreshLocalUi(currentUi);
+                }
+
+                @Override
+                public void onReady() {
+                    refreshLocalUi(currentUi);
+                }
+
+                @Override
+                public void onFailed() {
+                    refreshLocalUi(currentUi);
+                }
+            };
+
+    private static List<AssistantLocalModel.SearchDocument> buildDocuments(Context context) {
+        List<SettingEntry> entries = BinocularsMods.getEntries();
+        List<AssistantLocalModel.SearchDocument> documents =
+                new ArrayList<>(entries.size() + BuiltInSettings.ENTRIES.size());
+        for (SettingEntry entry : entries) {
+            String title = BinocularsMods.getString(context, "bin0culars_" + entry.key + "_title");
+            if (title.isEmpty()) {
+                continue;
+            }
+            String text = buildModSearchText(context, entry, title);
+            documents.add(new AssistantLocalModel.SearchDocument(
+                    entry.key, AssistantLocalModel.buildDocumentText(title, text)));
+        }
+        for (BuiltInSettings.Entry builtIn : BuiltInSettings.ENTRIES) {
+            String title = BuiltInSettings.getTitle(context, builtIn);
+            if (title.isEmpty()) {
+                continue;
+            }
+            String text = buildBuiltInSearchText(context, builtIn);
+            documents.add(new AssistantLocalModel.SearchDocument(
+                    BuiltInSettings.KEY_PREFIX + builtIn.id,
+                    AssistantLocalModel.buildDocumentText(title, text)));
+        }
+        return documents;
+    }
+
+    private static String buildModSearchText(Context context, SettingEntry entry, String title) {
+        List<String> parts = new ArrayList<>();
+        String summary = BinocularsMods.getString(context, "bin0culars_" + entry.key + "_summary");
+        if (!summary.isEmpty()) {
+            parts.add(summary);
+        }
+        if (entry.customRowClass != null) {
+            String customSummary = BinocularsMods.getCustomRowSummary(context, entry);
+            if (!customSummary.isEmpty() && !customSummary.equals(summary)) {
+                parts.add(customSummary);
+            }
+        }
+        for (String choiceVal : entry.choiceValues) {
+            String label = BinocularsMods.getString(
+                    context, "bin0culars_" + entry.key + "_choice_" + choiceVal);
+            String effective = !label.isEmpty() ? label : choiceVal;
+            if (!effective.isEmpty()) {
+                parts.add(effective);
+            }
+        }
+        String keyWords = entry.key.replace('_', ' ').trim();
+        if (!keyWords.isEmpty()) {
+            parts.add(keyWords);
+        }
+        String aiHint = BinocularsMods.getString(context, "bin0culars_" + entry.key + "_ai_hint");
+        if (!aiHint.isEmpty()) {
+            parts.add(aiHint);
+        }
+        String sectionTitle = BinocularsMods.getString(context, "bin0culars_section_" + entry.sectionId);
+        String pagePath = !sectionTitle.isEmpty() ? sectionTitle : entry.sectionId;
+        if (entry.groupId != null) {
+            String groupTitle = BinocularsMods.getString(context, "bin0culars_group_" + entry.groupId);
+            if (!groupTitle.isEmpty()) {
+                pagePath = pagePath + " \u203A " + groupTitle;
+            }
+        }
+        if (!pagePath.isEmpty()) {
+            parts.add(pagePath);
+        }
+        String text = String.join(". ", parts);
+        String synonyms = buildSynonymText(title + " " + text);
+        return synonyms.isEmpty() ? text : text + ". " + synonyms;
+    }
+
+    private static String buildBuiltInSearchText(Context context, BuiltInSettings.Entry builtIn) {
+        List<String> parts = new ArrayList<>();
+        String path = BuiltInSettings.getPath(context, builtIn);
+        if (!path.isEmpty()) {
+            parts.add(path);
+        }
+        String does = BuiltInSettings.getDoes(context, builtIn);
+        if (!does.isEmpty()) {
+            parts.add(does);
+        }
+        if (builtIn.keywords.length > 0) {
+            String keywordText = String.join(", ", builtIn.keywords);
+            if (!keywordText.isEmpty()) {
+                parts.add(keywordText);
+            }
+        }
+        return String.join(". ", parts);
+    }
+
+    private static String buildSynonymText(String text) {
+        String normalized = normalizeText(text);
+        Set<String> extra = new LinkedHashSet<>();
+        for (String[] group : CONCEPT_GROUPS) {
+            if (group == AUTOPLAY_GROUP) {
+                continue;
+            }
+            boolean mentioned = false;
+            for (String term : group) {
+                if (matchesWholeTerm(normalized, term)) {
+                    mentioned = true;
+                    break;
+                }
+            }
+            if (!mentioned) {
+                continue;
+            }
+            for (String term : group) {
+                if (!matchesWholeTerm(normalized, term)) {
+                    extra.add(term);
+                }
+            }
+        }
+        return String.join(", ", extra);
+    }
+
+    private static void runLocalSearch(AssistantUi ui, String query, int reqId) {
+        Context context = ui.state.context;
+        AssistantLocalModel.search(query, new AssistantLocalModel.SearchListener() {
+            @Override
+            public void onResults(List<AssistantLocalModel.SearchHit> hits) {
+                if (reqId != activeRequestId || !ui.isActive()
+                        || !query.equals(currentTrimmedQuery(ui.state))) {
+                    return;
+                }
+                List<MatchResult> goodHits = new ArrayList<>();
+                List<MatchResult> looseHits = new ArrayList<>();
+                List<BuiltInResult> builtInMatches = new ArrayList<>();
+                Set<String> seenBuiltInKeys = new HashSet<>();
+
+                for (AssistantLocalModel.SearchHit hit : hits) {
+                    if (hit.key.startsWith(BuiltInSettings.KEY_PREFIX)) {
+                        BuiltInSettings.Entry builtIn = BuiltInSettings.findByKey(hit.key);
+                        if (builtIn != null
+                                && !BuiltInSettings.getTitle(context, builtIn).isEmpty()
+                                && hit.score >= LOCAL_SEARCH_MIN_SCORE
+                                && builtInMatches.size() < MAX_BUILTIN_RESULTS
+                                && seenBuiltInKeys.add(hit.key)) {
+                            builtInMatches.add(new BuiltInResult(builtIn, null));
+                        }
+                        continue;
+                    }
+                    SettingEntry entry = BinocularsMods.findEntry(hit.key);
+                    if (entry == null
+                            || BinocularsMods.getString(context, "bin0culars_" + entry.key + "_title").isEmpty()) {
+                        continue;
+                    }
+                    if (hit.score >= LOCAL_SEARCH_GOOD_SCORE) {
+                        goodHits.add(new MatchResult(entry, null));
+                    } else if (hit.score >= LOCAL_SEARCH_MIN_SCORE) {
+                        looseHits.add(new MatchResult(entry, null));
+                    }
+                }
+                for (BuiltInResult kw : scoreBuiltIns(context, query)) {
+                    if (builtInMatches.size() >= MAX_BUILTIN_RESULTS) {
+                        break;
+                    }
+                    if (seenBuiltInKeys.add(BuiltInSettings.KEY_PREFIX + kw.entry.id)) {
+                        builtInMatches.add(kw);
+                    }
+                }
+
+                List<KeywordCandidate> scored = scoreKeywordCandidates(context, query);
+                // Every query has a closest setting, so a weak match with no keyword or app word
+                // is treated as unrelated to the app.
+                AssistantLocalModel.SearchHit bestModHit = null;
+                for (AssistantLocalModel.SearchHit hit : hits) {
+                    if (!hit.key.startsWith(BuiltInSettings.KEY_PREFIX)) {
+                        bestModHit = hit;
+                        break;
+                    }
+                }
+                boolean weak = bestModHit == null || bestModHit.score < LOCAL_SEARCH_MIN_SCORE;
+                if ((bestModHit == null || (weak && scored.isEmpty() && !hasAppWord(query)))
+                        && builtInMatches.isEmpty()) {
+                    renderOffTopic(ui, query, pickCannedQuip(context, query));
+                    return;
+                }
+
+                int split = Math.min(MAX_RESULTS, goodHits.size());
+                List<MatchResult> exact = split > 0
+                        ? addLinkedSettings(context, new ArrayList<>(goodHits.subList(0, split)))
+                        : Collections.emptyList();
+                List<MatchResult> more = new ArrayList<>();
+                for (int i = split; i < goodHits.size() && more.size() < LOCAL_SEARCH_MORE_RESULTS; i++) {
+                    more.add(goodHits.get(i));
+                }
+                for (int i = 0; i < looseHits.size() && more.size() < LOCAL_SEARCH_MORE_RESULTS; i++) {
+                    more.add(looseHits.get(i));
+                }
+                boolean weakOnly = exact.isEmpty() && more.isEmpty()
+                        && selectTopKeywords(context, scored).isEmpty()
+                        && !scored.isEmpty();
+                more.addAll(selectMoreKeywords(context, query, scored, weakOnly));
+                renderResults(ui, query, exact, filterOutSeen(exact, more), builtInMatches);
+            }
+
+            @Override
+            public void onError() {
+                if (reqId == activeRequestId && ui.isActive()
+                        && query.equals(currentTrimmedQuery(ui.state))) {
+                    renderKeywordResults(ui, query, reqId, false);
+                }
+            }
+        });
     }
 
     private static void showStatusText(AssistantUi ui, String text) {
@@ -1981,40 +2560,40 @@ final class SettingsAssistant {
         }
 
         if (matches.isEmpty()) {
-            container.addView(buildNoMatchBanner(state, query));
-            if (!orderedBuiltIns.isEmpty()) {
+            if (orderedBuiltIns.isEmpty()) {
+                container.addView(buildNoMatchBanner(state, query));
+            } else {
                 renderBuiltInSection(state, container, orderedBuiltIns);
             }
-            return shownKeys;
-        }
-
-        if (hasBuiltInTitleMatch) {
-            renderBuiltInSection(state, container, orderedBuiltIns);
-        }
-
-        int rowStartPad = BinocularsMods.dp(context, 16);
-        int reasonBottomPad = BinocularsMods.dp(context, 8);
-        for (MatchResult match : matches) {
-            shownKeys.add(match.entry.key);
-            container.addView(BinocularsMods.buildSettingRow(state, match.entry, true));
-            if (match.reason != null && !match.reason.isEmpty()) {
-                TextView reasonView = new TextView(context);
-                reasonView.setLayoutParams(new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
-                ));
-                reasonView.setPaddingRelative(rowStartPad, 0, rowStartPad, reasonBottomPad);
-                reasonView.setText(match.reason);
-                reasonView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-                if (state.textColorSecondary != 0) {
-                    reasonView.setTextColor(state.textColorSecondary);
-                }
-                container.addView(reasonView);
+        } else {
+            if (hasBuiltInTitleMatch) {
+                renderBuiltInSection(state, container, orderedBuiltIns);
             }
-        }
 
-        if (!hasBuiltInTitleMatch && !orderedBuiltIns.isEmpty()) {
-            renderBuiltInSection(state, container, orderedBuiltIns);
+            int rowStartPad = BinocularsMods.dp(context, 16);
+            int reasonBottomPad = BinocularsMods.dp(context, 8);
+            for (MatchResult match : matches) {
+                shownKeys.add(match.entry.key);
+                container.addView(BinocularsMods.buildSettingRow(state, match.entry, true));
+                if (match.reason != null && !match.reason.isEmpty()) {
+                    TextView reasonView = new TextView(context);
+                    reasonView.setLayoutParams(new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                    ));
+                    reasonView.setPaddingRelative(rowStartPad, 0, rowStartPad, reasonBottomPad);
+                    reasonView.setText(match.reason);
+                    reasonView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+                    if (state.textColorSecondary != 0) {
+                        reasonView.setTextColor(state.textColorSecondary);
+                    }
+                    container.addView(reasonView);
+                }
+            }
+
+            if (!hasBuiltInTitleMatch && !orderedBuiltIns.isEmpty()) {
+                renderBuiltInSection(state, container, orderedBuiltIns);
+            }
         }
 
         if (!moreMatches.isEmpty()) {

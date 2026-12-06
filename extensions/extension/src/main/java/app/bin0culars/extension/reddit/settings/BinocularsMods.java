@@ -410,6 +410,50 @@ public final class BinocularsMods {
         }
     }
 
+    static int getStoredInt(String key, int def) {
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs == null) {
+                return def;
+            }
+            return prefs.getInt(key, def);
+        } catch (Throwable ignored) {
+            return def;
+        }
+    }
+
+    static void putStoredInt(String key, int value) {
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs != null) {
+                prefs.edit().putInt(key, value).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static long getStoredLong(String key, long def) {
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs == null) {
+                return def;
+            }
+            return prefs.getLong(key, def);
+        } catch (Throwable ignored) {
+            return def;
+        }
+    }
+
+    static void putStoredLong(String key, long value) {
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs != null) {
+                prefs.edit().putLong(key, value).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     public static String getStoredString(String key, String def) {
         try {
             SharedPreferences prefs = getPrefs();
