@@ -39,6 +39,7 @@ data class BinocularsModsSetting(
     val section: BinocularsModsSection,
     val title: String,
     val summary: String,
+    val aiHint: String? = null,
     val default: Boolean = false,
     val parentKey: String? = null,
     val choices: List<BinocularsModsChoice> = emptyList(),
