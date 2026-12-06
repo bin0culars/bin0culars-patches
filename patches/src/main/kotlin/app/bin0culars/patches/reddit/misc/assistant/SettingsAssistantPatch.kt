@@ -14,15 +14,15 @@ private const val PERMISSION_AICORE_BIND_SERVICE =
 
 private val ASSISTANT_STRINGS = listOf(
     "bin0culars_assistant_enabled" to "1",
-    "bin0culars_assistant_title" to "Describe what you want to do",
-    "bin0culars_assistant_summary_gemini" to "Gemini finds the right settings for you",
-    "bin0culars_assistant_summary_search" to "Find the right settings by describing them",
-    "bin0culars_assistant_hint" to "e.g. make the bottom bar see-through, stop videos autoplaying",
-    "bin0culars_assistant_send" to "Send",
+    "bin0culars_ai_search" to "AI search",
+    "bin0culars_search_more_results" to "More results",
+    "bin0culars_ai_search_guide_title" to "Search by describing what you want",
+    "bin0culars_ai_search_guide_gemini" to "Press search on the keyboard and Gemini finds the right settings, including Reddit's own.",
+    "bin0culars_ai_search_guide_search" to "Describe what you want, like \"stop videos autoplaying\", and AI search finds the settings, including Reddit's own.",
+    "bin0culars_ai_search_guide_close" to "Close",
     "bin0culars_assistant_downloading" to "Getting Gemini ready… %d%%",
     "bin0culars_assistant_downloading_starting" to "Getting Gemini ready…",
     "bin0culars_assistant_looking" to "Looking in %1\$s…",
-    "bin0culars_assistant_unavailable" to "Smart answers need a phone with Gemini Nano. Using search instead.",
     "bin0culars_assistant_request_other" to "Not what you meant? Request a feature on GitHub",
     "bin0culars_assistant_no_match" to "bin0culars mods can't do that yet",
     "bin0culars_assistant_request_cta" to "Request it on GitHub",
@@ -213,8 +213,8 @@ private val settingsAssistantManifestPatch =
 @Suppress("unused")
 val settingsAssistantPatch =
     patch(
-        name = "Settings assistant",
-        description = "Adds \"Describe what you want to do\" to the top of bin0culars mods: type what you want and on-device Gemini Nano (or search on other phones) finds the settings. Can open a pre-filled GitHub feature request.",
+        name = "Mods AI search",
+        description = "AI search in the bin0culars mods search bar: describe what you want and on-device Gemini Nano (or smart search on other phones) finds the settings, including Reddit's own. Can open a pre-filled GitHub feature request.",
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)
@@ -226,8 +226,8 @@ val settingsAssistantPatch =
                 BinocularsModsSetting(
                     key = "settings_assistant",
                     section = ABOUT,
-                    title = "Settings assistant",
-                    summary = "Shows \"Describe what you want to do\" at the top of bin0culars mods. Uses Gemini Nano on phones that have it, search on others.",
+                    title = "AI search",
+                    summary = "Adds AI results to the bin0culars mods search. Uses Gemini Nano on phones that have it, smart search on others.",
                     default = true,
                     restartRequired = false,
                 ),
