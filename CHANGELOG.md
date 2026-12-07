@@ -1,3 +1,9 @@
+## [1.23.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.2...v1.23.0-dev.3) (2026-12-07)
+
+### ✨ New Features
+
+* **reddit:** Settings assistant points to Reddit's own settings, plus an About page with an assistant switch ([#175](https://github.com/bin0culars/bin0culars-patches/issues/175)) ([2a837e8](https://github.com/bin0culars/bin0culars-patches/commit/2a837e8f5d2550c4f8b0fcf7f0e9df9cd0f5c967))
+
 ## [1.23.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.1...v1.23.0-dev.2) (2026-12-05)
 
 ### 🐛 Bug Fixes
