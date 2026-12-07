@@ -346,6 +346,22 @@ val glassNavigationPatch =
                     group = NAV_SEARCH_TABS,
                 ),
             )
+            addBinocularsModsSetting(
+                BinocularsModsSetting(
+                    key = "glass_navigation_search_side",
+                    section = NAVIGATION,
+                    parentKey = "glass_navigation_search",
+                    title = "Search button side",
+                    summary = "Which side of the bar the round search button sits on. Phones only; on tablets it stays under the side rail.",
+                    aiHint = "Put the floating search button on the left or right of the navigation bar",
+                    choices = listOf(
+                        BinocularsModsChoice("right", "Right"),
+                        BinocularsModsChoice("left", "Left"),
+                    ),
+                    defaultChoice = "right",
+                    group = NAV_SEARCH_TABS,
+                ),
+            )
 
             val bottomNavBarMethod = BottomNavBarFingerprint.method
             val bottomNavIndex = BottomNavBarFingerprint.instructionMatches.first().index
