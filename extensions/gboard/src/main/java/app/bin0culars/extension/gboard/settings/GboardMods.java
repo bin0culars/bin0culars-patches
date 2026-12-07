@@ -17,7 +17,7 @@ public final class GboardMods {
 
     private static final String PREFS_NAME = "bin0culars_mods";
     private static final String[] SECTION_ORDER = {
-        "voice", "typing", "layout", "privacy", "appearance", "misc"
+        "voice", "typing", "layout", "clipboard", "privacy", "appearance", "misc"
     };
 
     private static volatile Context appContext;

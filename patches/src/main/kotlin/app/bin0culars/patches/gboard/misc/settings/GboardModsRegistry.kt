@@ -6,6 +6,7 @@ enum class GboardModsSection(val id: String, val title: String, val summary: Str
     VOICE("voice", "Voice typing", "Rambler and voice typing"),
     TYPING("typing", "Typing", "Keys, correction and gestures"),
     LAYOUT("layout", "Layout", "Keyboard size and position"),
+    CLIPBOARD("clipboard", "Clipboard", "Clipboard history and pasting"),
     PRIVACY("privacy", "Privacy", "Telemetry and data Gboard keeps"),
     APPEARANCE("appearance", "Appearance", "How the keyboard looks"),
     MISC("misc", "Other", "Everything else"),
