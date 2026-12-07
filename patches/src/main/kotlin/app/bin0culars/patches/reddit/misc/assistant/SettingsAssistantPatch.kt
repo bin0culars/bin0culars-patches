@@ -17,7 +17,7 @@ private val ASSISTANT_STRINGS = listOf(
     "bin0culars_ai_search" to "AI search",
     "bin0culars_search_more_results" to "More results",
     "bin0culars_ai_search_guide_title" to "Search by describing what you want",
-    "bin0culars_ai_search_guide_gemini" to "Press search on the keyboard and Gemini finds the right settings, including Reddit's own.",
+    "bin0culars_ai_search_guide_gemini" to "Describe what you want, like \"stop videos autoplaying\", and Gemini finds the right settings, including Reddit's own.",
     "bin0culars_ai_search_guide_search" to "Describe what you want, like \"stop videos autoplaying\", and AI search finds the settings, including Reddit's own.",
     "bin0culars_ai_search_guide_close" to "Close",
     "bin0culars_assistant_downloading" to "Getting Gemini ready… %d%%",
