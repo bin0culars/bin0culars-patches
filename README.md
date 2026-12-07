@@ -215,6 +215,10 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
   - Free cursor: hold the space bar, then slide to move the cursor up, down and sideways like a trackpad.
   - Keep my capitals: autocorrect won't change capital letters you typed on purpose.
   - No Emoji Kitchen suggestions: Gboard won't pop up Emoji Kitchen stickers while you type. Emoji Kitchen itself still works.
+- **Layout** (sliders: turn the switch on, then pick the size)
+  - Narrower keyboard in landscape: space on both sides of the keyboard when the screen is sideways, 0–400 dp per side. Made for tablets.
+  - Keyboard height in landscape and in portrait: 50–150%, on top of Gboard's own height setting.
+  - Split keyboard width: total width of the split keyboard on tablets and foldables, 400–1000 dp.
 - **Other**
   - Hide tips and promos: no layout, handwriting, language, font size or autofill tips and banners.
 - **Privacy**
@@ -222,7 +226,7 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
 
 ### Settings
 
-All Gboard patches are controlled from Gboard settings → **bin0culars mods**: a search bar on top (finds settings by name or by related words) and one page per category: Voice typing, Typing, Privacy and Other. Changes apply after a restart: tap **Restart** in the banner that appears.
+All Gboard patches are controlled from Gboard settings → **bin0culars mods**: a search bar on top (finds settings by name or by related words) and one page per category: Voice typing, Typing, Layout, Privacy and Other. Changes apply after a restart: tap **Restart** in the banner that appears.
 
 Gboard comes preinstalled on most phones, so a patched copy can't replace it. Add Morphe's **Clone app** patch (Morphe Patches, Expert mode) to install it next to the original, then choose it in Android Settings → Keyboard.
 
