@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.24.0-dev.3",
+  "version": "1.24.0-dev.4",
   "patches": [
     {
       "name": "Account switcher private mode",
@@ -143,6 +143,33 @@
             },
             {
               "version": "2026.45.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Beep when voice typing stops",
+      "description": "Plays a short sound when Gboard stops listening.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.inputmethod.latin",
+          "name": "Gboard",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.8.3.1022711984-release-arm64-v8a",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -445,6 +472,33 @@
             },
             {
               "version": "2026.45.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Compact Rambler toolbar",
+      "description": "Uses Rambler's smaller toolbar with an overflow menu.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.inputmethod.latin",
+          "name": "Gboard",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.8.3.1022711984-release-arm64-v8a",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1077,6 +1131,33 @@
             },
             {
               "version": "2026.45.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Enter key on the voice toolbar",
+      "description": "Adds the Enter/action key to the voice typing toolbar.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.inputmethod.latin",
+          "name": "Gboard",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.8.3.1022711984-release-arm64-v8a",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1747,6 +1828,60 @@
       "options": []
     },
     {
+      "name": "Rambler custom instructions",
+      "description": "Give Rambler standing instructions, such as British spelling or no emoji.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.inputmethod.latin",
+          "name": "Gboard",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.8.3.1022711984-release-arm64-v8a",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Rambler toolbar at the cursor",
+      "description": "Shows Rambler's toolbar next to where you're typing instead of at the top of the keyboard.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.inputmethod.latin",
+          "name": "Gboard",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.8.3.1022711984-release-arm64-v8a",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Rambler voice correction list",
       "description": "Shows Rambler's hidden voice correction list setting, with import and export.",
       "default": true,
@@ -2340,6 +2475,33 @@
             },
             {
               "version": "2026.45.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Voice typing auto-punctuation",
+      "description": "Turns on automatic punctuation from Google's voice typing server.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.inputmethod.latin",
+          "name": "Gboard",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#4285F4",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "18.8.3.1022711984-release-arm64-v8a",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

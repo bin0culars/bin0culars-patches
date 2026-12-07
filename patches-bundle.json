@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-07T18:35:19",
-  "description": "## [1.24.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.2...v1.24.0-dev.3) (2026-12-07)\n\n### ✨ New Features\n\n* **gboard:** bin0culars mods for Gboard with Rambler settings ([#184](https://github.com/bin0culars/bin0culars-patches/issues/184)) ([bce51e6](https://github.com/bin0culars/bin0culars-patches/commit/bce51e6859e126ebaa8b4983bf94a1f9f57da7ee))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.24.0-dev.3/patches-1.24.0-dev.3.mpp",
+  "created_at": "2026-12-07T19:51:47",
+  "description": "## [1.24.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.3...v1.24.0-dev.4) (2026-12-07)\n\n### ✨ New Features\n\n* **gboard:** Rambler custom instructions and more voice typing settings ([#185](https://github.com/bin0culars/bin0culars-patches/issues/185)) ([6cd09e2](https://github.com/bin0culars/bin0culars-patches/commit/6cd09e2b715bd7e041f8a90039876074dd7c1b33))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.24.0-dev.4/patches-1.24.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.24.0-dev.3",
+  "version": "1.24.0-dev.4",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }

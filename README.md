@@ -17,7 +17,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.24.0-dev.3](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.24.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;48 patches total
+> **[v1.24.0-dev.4](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.24.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;54 patches total
 <details open>
 <summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;42 patches</summary>
 <br>
@@ -77,7 +77,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 </details>
 
 <details open>
-<summary>📦 Gboard&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
+<summary>📦 Gboard&nbsp;&nbsp;•&nbsp;&nbsp;12 patches</summary>
 <br>
 
 **Package name:** `com.google.android.inputmethod.latin`
@@ -89,12 +89,18 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
+| [Beep when voice typing stops](#beep-when-voice-typing-stops) | Plays a short sound when Gboard stops listening. |  |
 | [Calmer Rambler animations](#calmer-rambler-animations) | Turns off Rambler's moving dots, colour glow and toolbar animations. |  |
+| [Compact Rambler toolbar](#compact-rambler-toolbar) | Uses Rambler's smaller toolbar with an overflow menu. |  |
 | [Don't keep Rambler voice clips](#don-t-keep-rambler-voice-clips) | Stops Gboard keeping Rambler voice recordings on the device for model training. |  |
+| [Enter key on the voice toolbar](#enter-key-on-the-voice-toolbar) | Adds the Enter/action key to the voice typing toolbar. |  |
 | [Hide Rambler promos](#hide-rambler-promos) | Hides Rambler voice typing promo banners, surveys and tooltips. |  |
 | [Keep Rambler clean-up on undo](#keep-rambler-clean-up-on-undo) | Undoing Rambler's clean-up keeps it available so you can switch back. |  |
+| [Rambler custom instructions](#rambler-custom-instructions) | Give Rambler standing instructions, such as British spelling or no emoji. |  |
+| [Rambler toolbar at the cursor](#rambler-toolbar-at-the-cursor) | Shows Rambler's toolbar next to where you're typing instead of at the top of the keyboard. |  |
 | [Rambler voice correction list](#rambler-voice-correction-list) | Shows Rambler's hidden voice correction list setting, with import and export. |  |
 | [Turn on Rambler](#turn-on-rambler) | Turns on Rambler, Gboard's Gemini-powered voice typing, on phones that don't get it yet. Google's server may still refuse it. |  |
+| [Voice typing auto-punctuation](#voice-typing-auto-punctuation) | Turns on automatic punctuation from Google's voice typing server. |  |
 
 </details>
 

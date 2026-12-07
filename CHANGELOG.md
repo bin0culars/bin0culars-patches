@@ -1,3 +1,9 @@
+## [1.24.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.3...v1.24.0-dev.4) (2026-12-07)
+
+### ✨ New Features
+
+* **gboard:** Rambler custom instructions and more voice typing settings ([#185](https://github.com/bin0culars/bin0culars-patches/issues/185)) ([6cd09e2](https://github.com/bin0culars/bin0culars-patches/commit/6cd09e2b715bd7e041f8a90039876074dd7c1b33))
+
 ## [1.24.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.2...v1.24.0-dev.3) (2026-12-07)
 
 ### ✨ New Features
