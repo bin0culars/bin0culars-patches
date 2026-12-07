@@ -80,8 +80,8 @@ final class SettingsAssistant {
     private static final String STATUS_DOWNLOADABLE = "downloadable";
     private static final String STATUS_DOWNLOADING = "downloading";
     private static final String STATUS_UNAVAILABLE = "unavailable";
-    private static final long TYPING_DELAY_MS = 600L;
-    private static final int MIN_TYPING_AI_WORDS = 3;
+    private static final long TYPING_DELAY_MS = 250L;
+    private static final int MIN_TYPING_AI_WORDS = 2;
 
     static final String REPO_URL = "https://github.com/bin0culars/bin0culars-patches";
     private static final String GITHUB_NEW_ISSUE_URL = REPO_URL + "/issues/new";
@@ -188,7 +188,12 @@ final class SettingsAssistant {
     private static boolean modelReady;
     private static boolean modelUnavailable;
     private static int activeRequestId;
-    private static Runnable pendingKeywordRun;
+    private static Runnable pendingSearchRun;
+    private static int geminiCallSeq;
+    private static int inFlightGeminiCallId;
+    private static AssistantUi pendingGeminiUi;
+    private static String pendingGeminiQuery;
+    private static int pendingGeminiReqId;
     private static AssistantUi currentUi;
     private static String lastQuery;
     private static List<MatchResult> lastResults;
@@ -603,6 +608,7 @@ final class SettingsAssistant {
     static void detachSearch(DialogState state) {
         cancelPendingRun();
         activeRequestId++;
+        clearPendingGemini();
         downloadError = null;
         currentUi = null;
         hideSearchStatusViews(state);
@@ -611,6 +617,7 @@ final class SettingsAssistant {
     static void onSearchQueryChanged(DialogState state, String rawQuery) {
         cancelPendingRun();
         activeRequestId++;
+        clearPendingGemini();
         clearLastResults();
         if (rawQuery != null && !rawQuery.trim().isEmpty()) {
             downloadError = null;
@@ -640,20 +647,16 @@ final class SettingsAssistant {
         final int reqId = activeRequestId;
         final AssistantUi targetUi = ui;
         Runnable task = () -> {
-            pendingKeywordRun = null;
+            pendingSearchRun = null;
             if (reqId != activeRequestId || !targetUi.isActive()) {
                 return;
             }
             if (!trimmed.equals(currentTrimmedQuery(state))) {
                 return;
             }
-            if (modelUnavailable && AssistantLocalModel.isSearchReady()) {
-                runLocalSearch(targetUi, trimmed, reqId);
-            } else {
-                renderKeywordResults(targetUi, trimmed, reqId, false);
-            }
+            runSearch(targetUi, trimmed, reqId);
         };
-        pendingKeywordRun = task;
+        pendingSearchRun = task;
         MAIN_HANDLER.postDelayed(task, TYPING_DELAY_MS);
     }
 
@@ -666,6 +669,7 @@ final class SettingsAssistant {
             return;
         }
         cancelPendingRun();
+        clearPendingGemini();
         if (currentUi == null || currentUi.state != state) {
             attachSearch(state);
         }
@@ -673,9 +677,19 @@ final class SettingsAssistant {
         if (ui == null || !ui.isActive()) {
             return;
         }
-        final int reqId = ++activeRequestId;
+        hideLookingStatus(ui);
+        runSearch(ui, query, ++activeRequestId);
+    }
+
+    private static void runSearch(AssistantUi ui, String query, int reqId) {
         if (modelReady && !modelUnavailable && modelFutures != null) {
             setLoading(ui, true);
+            if (inFlightGeminiCallId != 0) {
+                pendingGeminiUi = ui;
+                pendingGeminiQuery = query;
+                pendingGeminiReqId = reqId;
+                return;
+            }
             runModelQuery(ui, query, reqId);
         } else if (modelUnavailable && AssistantLocalModel.isSearchReady()) {
             runLocalSearch(ui, query, reqId);
@@ -704,10 +718,37 @@ final class SettingsAssistant {
     }
 
     private static void cancelPendingRun() {
-        if (pendingKeywordRun != null) {
-            MAIN_HANDLER.removeCallbacks(pendingKeywordRun);
-            pendingKeywordRun = null;
+        if (pendingSearchRun != null) {
+            MAIN_HANDLER.removeCallbacks(pendingSearchRun);
+            pendingSearchRun = null;
         }
+    }
+
+    private static void clearPendingGemini() {
+        pendingGeminiUi = null;
+        pendingGeminiQuery = null;
+        pendingGeminiReqId = 0;
+    }
+
+    private static void runPendingGemini() {
+        if (inFlightGeminiCallId != 0) {
+            return;
+        }
+        AssistantUi ui = pendingGeminiUi;
+        String query = pendingGeminiQuery;
+        int reqId = pendingGeminiReqId;
+        clearPendingGemini();
+        if (ui == null || query == null) {
+            return;
+        }
+        if (reqId != activeRequestId || !ui.isActive()) {
+            return;
+        }
+        if (!query.equals(currentTrimmedQuery(ui.state))) {
+            setLoading(ui, false);
+            return;
+        }
+        runSearch(ui, query, reqId);
     }
 
     private static int countWords(String trimmed) {
@@ -736,6 +777,8 @@ final class SettingsAssistant {
     static void onDialogDismissed() {
         cancelPendingRun();
         activeRequestId++;
+        clearPendingGemini();
+        inFlightGeminiCallId = 0;
         downloadError = null;
         currentUi = null;
         clearLastResults();
@@ -1441,25 +1484,62 @@ final class SettingsAssistant {
         }
     }
 
-    private static void runModelQuery(AssistantUi ui, String query, int reqId) {
-        DialogState state = ui.state;
-        String pageMap = buildAssistantPageMap(state.context);
-        Map<String, String> pageTitles = parsePageTitles(pageMap);
-        String routePrompt = buildRoutePrompt(pageMap, query);
+    private interface GeminiResponseHandler {
+        void onSuccess(GenerateContentResponse response);
+
+        void onFailure();
+    }
+
+    private static void executeGeminiRequest(
+            AssistantUi ui,
+            int reqId,
+            GenerateContentRequest request,
+            GeminiResponseHandler handler) {
+        final int callId = ++geminiCallSeq;
+        inFlightGeminiCallId = callId;
         try {
             ListenableFuture<GenerateContentResponse> future =
-                    modelFutures.generateContent(buildSteadyRequest(routePrompt));
+                    modelFutures.generateContent(request);
             future.addListener(() -> {
+                if (inFlightGeminiCallId == callId) {
+                    inFlightGeminiCallId = 0;
+                }
                 if (reqId != activeRequestId || !ui.isActive()) {
+                    runPendingGemini();
                     return;
                 }
                 GenerateContentResponse response;
                 try {
                     response = future.get();
                 } catch (Throwable ignored) {
-                    renderKeywordResults(ui, query, reqId, false);
+                    handler.onFailure();
+                    runPendingGemini();
                     return;
                 }
+                handler.onSuccess(response);
+                runPendingGemini();
+            }, mainExecutor(ui.state.context));
+        } catch (Throwable ignored) {
+            if (inFlightGeminiCallId == callId) {
+                inFlightGeminiCallId = 0;
+            }
+            if (reqId != activeRequestId || !ui.isActive()) {
+                runPendingGemini();
+                return;
+            }
+            handler.onFailure();
+            runPendingGemini();
+        }
+    }
+
+    private static void runModelQuery(AssistantUi ui, String query, int reqId) {
+        DialogState state = ui.state;
+        String pageMap = buildAssistantPageMap(state.context);
+        Map<String, String> pageTitles = parsePageTitles(pageMap);
+        String routePrompt = buildRoutePrompt(pageMap, query);
+        executeGeminiRequest(ui, reqId, buildSteadyRequest(routePrompt), new GeminiResponseHandler() {
+            @Override
+            public void onSuccess(GenerateContentResponse response) {
                 String replyText = extractResponseText(response);
                 if (isOffTopicReply(replyText)) {
                     runQuipQuery(ui, query, reqId, 0);
@@ -1482,33 +1562,22 @@ final class SettingsAssistant {
                     return;
                 }
                 runDetailQuery(ui, query, reqId, bundle);
-            }, mainExecutor(state.context));
-        } catch (Throwable ignored) {
-            if (reqId != activeRequestId || !ui.isActive()) {
-                return;
             }
-            renderKeywordResults(ui, query, reqId, false);
-        }
+
+            @Override
+            public void onFailure() {
+                renderKeywordResults(ui, query, reqId, false);
+            }
+        });
     }
 
     private static void runDetailQuery(
             AssistantUi ui, String query, int reqId, CandidateBundle bundle) {
         DialogState state = ui.state;
         String detailPrompt = buildDetailPrompt(bundle.details, query);
-        try {
-            ListenableFuture<GenerateContentResponse> future =
-                    modelFutures.generateContent(buildSteadyRequest(detailPrompt));
-            future.addListener(() -> {
-                if (reqId != activeRequestId || !ui.isActive()) {
-                    return;
-                }
-                GenerateContentResponse response;
-                try {
-                    response = future.get();
-                } catch (Throwable ignored) {
-                    renderKeywordResults(ui, query, reqId, true);
-                    return;
-                }
+        executeGeminiRequest(ui, reqId, buildSteadyRequest(detailPrompt), new GeminiResponseHandler() {
+            @Override
+            public void onSuccess(GenerateContentResponse response) {
                 String replyText = extractResponseText(response);
                 if (isOffTopicReply(replyText)) {
                     runQuipQuery(ui, query, reqId, 0);
@@ -1532,39 +1601,39 @@ final class SettingsAssistant {
                     builtIns = scoreBuiltIns(state.context, query);
                 }
                 renderResults(ui, query, matches, more, builtIns);
-            }, mainExecutor(state.context));
-        } catch (Throwable ignored) {
-            if (reqId != activeRequestId || !ui.isActive()) {
-                return;
             }
-            renderKeywordResults(ui, query, reqId, true);
-        }
+
+            @Override
+            public void onFailure() {
+                renderKeywordResults(ui, query, reqId, true);
+            }
+        });
     }
 
     private static void runQuipQuery(
             AssistantUi ui, String query, int reqId, int attempt) {
-        DialogState state = ui.state;
         boolean includeRecent = attempt < 2;
         String quipPrompt = buildQuipPrompt(query, includeRecent);
+        GenerateContentRequest request;
         try {
-            GenerateContentRequest.Builder builder = GenerateContentRequest.Companion.builder(new TextPart(quipPrompt));
+            GenerateContentRequest.Builder builder =
+                    GenerateContentRequest.Companion.builder(new TextPart(quipPrompt));
             builder.setTemperature(QUIP_TEMPERATURE);
             builder.setTopK(QUIP_TOP_K);
             builder.setSeed(QUIP_RANDOM.nextInt(Integer.MAX_VALUE));
             builder.setMaxOutputTokens(QUIP_MAX_OUTPUT_TOKENS);
-            GenerateContentRequest request = builder.build();
-            ListenableFuture<GenerateContentResponse> future = modelFutures.generateContent(request);
-            future.addListener(() -> {
-                if (reqId != activeRequestId || !ui.isActive()) {
-                    return;
-                }
-                GenerateContentResponse response;
-                try {
-                    response = future.get();
-                } catch (Throwable ignored) {
-                    handleQuipFailure(ui, query, reqId, attempt);
-                    return;
-                }
+            request = builder.build();
+        } catch (Throwable ignored) {
+            if (reqId != activeRequestId || !ui.isActive()) {
+                runPendingGemini();
+                return;
+            }
+            handleQuipFailure(ui, query, reqId, attempt);
+            return;
+        }
+        executeGeminiRequest(ui, reqId, request, new GeminiResponseHandler() {
+            @Override
+            public void onSuccess(GenerateContentResponse response) {
                 String quip = parseQuipReply(extractResponseText(response), includeRecent);
                 if (quip.isEmpty()) {
                     handleQuipFailure(ui, query, reqId, attempt);
@@ -1573,13 +1642,13 @@ final class SettingsAssistant {
                 recordRecentQuip(quip);
                 setLoading(ui, false);
                 renderOffTopic(ui, query, quip);
-            }, mainExecutor(state.context));
-        } catch (Throwable ignored) {
-            if (reqId != activeRequestId || !ui.isActive()) {
-                return;
             }
-            handleQuipFailure(ui, query, reqId, attempt);
-        }
+
+            @Override
+            public void onFailure() {
+                handleQuipFailure(ui, query, reqId, attempt);
+            }
+        });
     }
 
     private static void handleQuipFailure(
