@@ -198,6 +198,13 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
   - Keep clean-up on undo: after you undo Rambler's tidied-up text, you can switch back to it.
   - Calmer animations: no moving dots, colour glow or toolbar animations while Rambler listens.
   - Hide Rambler promos: no promo banners, surveys or tooltips for Rambler.
+  - Custom instructions: standing instructions Rambler follows every time you dictate, such as "Use British spelling". Tap the line under the setting to write them.
+  - Toolbar at the cursor: Rambler's toolbar sits next to where you're typing.
+  - Compact toolbar: a smaller Rambler toolbar with the extra buttons in a menu.
+- **Voice typing**
+  - Enter key while dictating: send or start a new line without leaving voice typing.
+  - Beep when listening stops. It plays at your system (ring) volume.
+  - Automatic punctuation from Google's voice typing server.
 - **Privacy**
   - Don't keep Rambler voice clips: Gboard stops saving your Rambler recordings on the device for training.
 
