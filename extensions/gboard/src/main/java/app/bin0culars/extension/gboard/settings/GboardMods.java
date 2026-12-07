@@ -3,6 +3,8 @@ package app.bin0culars.extension.gboard.settings;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -22,6 +24,8 @@ public final class GboardMods {
     private static volatile SharedPreferences cachedPrefs;
     private static volatile Registry cachedRegistry;
 
+    private static final String SLIDER_PREF_SUFFIX = "__slider";
+
     public static final class FlagOverride {
         public final String name;
         public final Object value;
@@ -32,24 +36,51 @@ public final class GboardMods {
         }
     }
 
+    public static final class Slider {
+        public final int min;
+        public final int max;
+        public final int step;
+        public final int def;
+
+        Slider(int min, int max, int step, int def) {
+            this.min = min;
+            this.max = max;
+            this.step = step;
+            this.def = def;
+        }
+    }
+
+    private static final class SliderValue {
+        final char type;
+        final double scale;
+
+        SliderValue(char type, double scale) {
+            this.type = type;
+            this.scale = scale;
+        }
+    }
+
     public static final class SettingEntry {
         public final String key;
         public final String sectionId;
         public final boolean defaultBoolean;
         public final List<FlagOverride> flags;
         public final String textPref;
+        public final Slider slider;
 
         SettingEntry(
                 String key,
                 String sectionId,
                 boolean defaultBoolean,
                 List<FlagOverride> flags,
-                String textPref) {
+                String textPref,
+                Slider slider) {
             this.key = key;
             this.sectionId = sectionId;
             this.defaultBoolean = defaultBoolean;
             this.flags = Collections.unmodifiableList(flags);
             this.textPref = textPref;
+            this.slider = slider;
         }
     }
 
@@ -128,7 +159,8 @@ public final class GboardMods {
                 continue;
             }
             String textPref = parts.length > 4 && !parts[4].isEmpty() ? parts[4] : null;
-            SettingEntry entry = new SettingEntry(key, sectionId, defaultBoolean, flags, textPref);
+            Slider slider = parts.length > 5 ? parseSlider(parts[5]) : null;
+            SettingEntry entry = new SettingEntry(key, sectionId, defaultBoolean, flags, textPref, slider);
             entries.add(entry);
             entryByKey.put(key, entry);
             for (FlagOverride flag : flags) {
@@ -166,6 +198,31 @@ public final class GboardMods {
         return flags;
     }
 
+    private static Slider parseSlider(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return null;
+        }
+        String[] parts = raw.split(",", -1);
+        if (parts.length != 4) {
+            return null;
+        }
+        try {
+            int min = Integer.parseInt(parts[0]);
+            int max = Integer.parseInt(parts[1]);
+            int step = Integer.parseInt(parts[2]);
+            int def = Integer.parseInt(parts[3]);
+            if (min >= max || step <= 0 || (max - min) % step != 0) {
+                return null;
+            }
+            if (def < min || def > max || (def - min) % step != 0) {
+                return null;
+            }
+            return new Slider(min, max, step, def);
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
     private static Object parseTypedValue(String type, String rawValue) {
         try {
             switch (type) {
@@ -177,6 +234,15 @@ public final class GboardMods {
                     return Double.valueOf(rawValue);
                 case "s":
                     return rawValue;
+                case "vs":
+                case "vl":
+                case "vd": {
+                    double scale = Double.parseDouble(rawValue);
+                    if (Double.isNaN(scale) || Double.isInfinite(scale) || scale <= 0d) {
+                        return null;
+                    }
+                    return new SliderValue(type.charAt(1), scale);
+                }
                 default:
                     return null;
             }
@@ -243,20 +309,50 @@ public final class GboardMods {
     }
 
     public static Object resolveFlagOverride(String flagName) {
-        if (flagName == null) {
+        if (flagName == null || getPrefs() == null) {
             return null;
         }
         List<FlagBinding> bindings = getRegistry().flagBindings.get(flagName);
         if (bindings == null) {
             return null;
         }
-        Object winner = null;
+        FlagBinding winner = null;
         for (FlagBinding binding : bindings) {
             if (isEnabled(binding.settingKey)) {
-                winner = binding.value;
+                winner = binding;
             }
         }
-        return winner;
+        if (winner == null) {
+            return null;
+        }
+        if (winner.value instanceof SliderValue) {
+            return resolveSliderFlag(winner.settingKey, (SliderValue) winner.value);
+        }
+        return winner.value;
+    }
+
+    private static Object resolveSliderFlag(String key, SliderValue sliderValue) {
+        SettingEntry entry = getRegistry().entryByKey.get(key);
+        if (entry == null || entry.slider == null) {
+            return null;
+        }
+        double n = getSliderValue(key) * sliderValue.scale;
+        switch (sliderValue.type) {
+            case 's':
+                if (Math.abs(n - Math.round(n)) < 1e-9) {
+                    return Long.toString(Math.round(n));
+                }
+                return BigDecimal.valueOf(n)
+                        .setScale(2, RoundingMode.HALF_UP)
+                        .stripTrailingZeros()
+                        .toPlainString();
+            case 'l':
+                return Long.valueOf(Math.round(n));
+            case 'd':
+                return Double.valueOf(n);
+            default:
+                return null;
+        }
     }
 
     public static List<SettingEntry> getEntries() {
@@ -306,6 +402,43 @@ public final class GboardMods {
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    public static int getSliderValue(String key) {
+        SettingEntry entry = getRegistry().entryByKey.get(key);
+        if (entry == null || entry.slider == null) {
+            return 0;
+        }
+        Slider slider = entry.slider;
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs == null) {
+                return slider.def;
+            }
+            int value = prefs.getInt(entry.key + SLIDER_PREF_SUFFIX, slider.def);
+            return clampSlider(slider, value);
+        } catch (Throwable ignored) {
+            return slider.def;
+        }
+    }
+
+    public static void setSliderValue(String key, int value) {
+        SettingEntry entry = getRegistry().entryByKey.get(key);
+        if (entry == null || entry.slider == null) {
+            return;
+        }
+        int clamped = clampSlider(entry.slider, value);
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs != null) {
+                prefs.edit().putInt(entry.key + SLIDER_PREF_SUFFIX, clamped).commit();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static int clampSlider(Slider slider, int value) {
+        return Math.max(slider.min, Math.min(slider.max, value));
     }
 
     private static SharedPreferences getGboardDefaultPrefs(Context context) {

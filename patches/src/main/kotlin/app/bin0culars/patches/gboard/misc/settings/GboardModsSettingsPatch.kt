@@ -36,9 +36,22 @@ private val BINOCULARS_ICON_XML = """
 private fun encodeFlag(flag: GboardFlagOverride): String {
     val typedValue = when (val value = flag.value) {
         is Boolean -> "b:${if (value) "1" else "0"}"
+
         is Long -> "l:$value"
+
         is Double -> "d:$value"
+
         is String -> "s:$value"
+
+        is GboardSliderValue -> {
+            val typeChar = when (value.type) {
+                GboardSliderType.STRING -> 's'
+                GboardSliderType.LONG -> 'l'
+                GboardSliderType.DOUBLE -> 'd'
+            }
+            "v$typeChar:${value.scale}"
+        }
+
         else -> throw PatchException("Unsupported flag value type for '${flag.name}'")
     }
     return "${flag.name}=$typedValue"
@@ -191,6 +204,13 @@ val gboardModsSettingsPatch =
                             text = setting.textHint
                         }
                     }
+                    if (setting.slider != null) {
+                        strings.root.appendChild("string") {
+                            setAttribute("name", "bin0culars_gboard_${setting.key}_slider_format")
+                            setAttribute("formatted", "false")
+                            text = setting.slider.format
+                        }
+                    }
                 }
 
                 val usedSections = orderedSettings.map { it.section }.distinct()
@@ -210,7 +230,8 @@ val gboardModsSettingsPatch =
                 val defaultFlag = if (setting.default) "1" else "0"
                 val flags = setting.flags.joinToString(";", transform = ::encodeFlag)
                 val textPref = setting.textPref.orEmpty()
-                "${setting.key}|${setting.section.id}|$defaultFlag|$flags|$textPref"
+                val slider = setting.slider?.let { "${it.min},${it.max},${it.step},${it.default}" }.orEmpty()
+                "${setting.key}|${setting.section.id}|$defaultFlag|$flags|$textPref|$slider"
             }
 
             val escaped = encoded

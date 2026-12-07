@@ -8,6 +8,7 @@ import android.app.ActionBar;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -43,11 +44,13 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import app.bin0culars.extension.gboard.settings.GboardMods.SettingEntry;
+import app.bin0culars.extension.gboard.settings.GboardMods.Slider;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -686,6 +689,10 @@ public class GboardModsActivity extends Activity {
         if (textLine != null) {
             textColumn.addView(textLine);
         }
+        View sliderRow = entry.slider != null ? buildSliderRow(entry, enabled) : null;
+        if (sliderRow != null) {
+            textColumn.addView(sliderRow);
+        }
 
         row.addView(textColumn);
 
@@ -701,7 +708,7 @@ public class GboardModsActivity extends Activity {
             switchView.setMinimumHeight(dp(48));
             switchView.setMinimumWidth(dp(48));
             switchView.setOnCheckedChangeListener((buttonView, isChecked) ->
-                    applySwitchToggle(entry, isChecked, textLine));
+                    applySwitchToggle(entry, isChecked, textLine, sliderRow));
             row.addView(switchView);
             row.setOnClickListener(v -> showSection(entry.sectionId, entry.key));
         } else {
@@ -711,14 +718,14 @@ public class GboardModsActivity extends Activity {
             row.setOnClickListener(v -> {
                 boolean next = !switchView.isChecked();
                 switchView.setChecked(next);
-                applySwitchToggle(entry, next, textLine);
+                applySwitchToggle(entry, next, textLine, sliderRow);
             });
         }
 
         return row;
     }
 
-    private void applySwitchToggle(SettingEntry entry, boolean next, TextView textLine) {
+    private void applySwitchToggle(SettingEntry entry, boolean next, TextView textLine, View sliderRow) {
         GboardMods.setEnabled(entry.key, next);
         if (textLine != null) {
             textLine.setVisibility(next ? View.VISIBLE : View.GONE);
@@ -726,8 +733,89 @@ public class GboardModsActivity extends Activity {
                 updateTextPreview(textLine, entry.textPref);
             }
         }
+        if (sliderRow != null) {
+            sliderRow.setVisibility(next ? View.VISIBLE : View.GONE);
+        }
         changed = true;
         showRestartBanner();
+    }
+
+    private View buildSliderRow(SettingEntry entry, boolean visible) {
+        Slider slider = entry.slider;
+        int steps = (slider.max - slider.min) / slider.step;
+        int currentValue = GboardMods.getSliderValue(entry.key);
+        int initialProgress = Math.max(0, Math.min(steps, (currentValue - slider.min + slider.step / 2) / slider.step));
+        int displayValue = slider.min + initialProgress * slider.step;
+        String format = GboardMods.getString(this, "bin0culars_gboard_" + entry.key + "_slider_format");
+
+        LinearLayout sliderRow = new LinearLayout(this);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowParams.topMargin = dp(8);
+        sliderRow.setLayoutParams(rowParams);
+        sliderRow.setOrientation(LinearLayout.HORIZONTAL);
+        sliderRow.setGravity(Gravity.CENTER_VERTICAL);
+        sliderRow.setVisibility(visible ? View.VISIBLE : View.GONE);
+
+        SeekBar seekBar = new SeekBar(this);
+        seekBar.setLayoutParams(new LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f));
+        seekBar.setPaddingRelative(seekBar.getPaddingStart(), dp(6), seekBar.getPaddingEnd(), dp(6));
+        ColorStateList accentTint = ColorStateList.valueOf(accentColor);
+        seekBar.setThumbTintList(accentTint);
+        seekBar.setProgressTintList(accentTint);
+        seekBar.setMax(steps);
+        seekBar.setProgress(initialProgress);
+        sliderRow.addView(seekBar);
+
+        TextView valueLabel = new TextView(this);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        labelParams.setMarginStart(dp(8));
+        valueLabel.setLayoutParams(labelParams);
+        valueLabel.setMinWidth(dp(64));
+        valueLabel.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        valueLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        valueLabel.setTextColor(secondaryTextColor);
+        valueLabel.setText(formatSliderValue(format, displayValue));
+        sliderRow.addView(valueLabel);
+
+        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                int value = slider.min + progress * slider.step;
+                valueLabel.setText(formatSliderValue(format, value));
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {
+                int value = slider.min + bar.getProgress() * slider.step;
+                GboardMods.setSliderValue(entry.key, value);
+                changed = true;
+                showRestartBanner();
+            }
+        });
+
+        return sliderRow;
+    }
+
+    private String formatSliderValue(String format, int value) {
+        if (format == null || format.isEmpty()) {
+            return String.valueOf(value);
+        }
+        try {
+            return String.format(format, value);
+        } catch (RuntimeException ignored) {
+            return String.valueOf(value);
+        }
     }
 
     private TextView buildTextPreview(SettingEntry entry, boolean visible) {
