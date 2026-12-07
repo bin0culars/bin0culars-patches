@@ -21,6 +21,7 @@ data class GboardModsSetting(
     val section: GboardModsSection,
     val title: String,
     val summary: String,
+    val aiHint: String = "",
     val default: Boolean = false,
     val order: Int = 100,
     val textPref: String? = null,
@@ -55,6 +56,9 @@ private fun settingError(setting: GboardModsSetting): String? = when {
 
     setting.textPref != null && !identifierRegex.matches(setting.textPref) ->
         "Text pref '${setting.textPref}' must match [a-z0-9_]+"
+
+    setting.aiHint.isNotEmpty() && setting.aiHint.any { it == '\n' || it == '\r' } ->
+        "AI hint for '${setting.key}' cannot contain newline characters"
 
     setting.flags.isEmpty() ->
         "Setting '${setting.key}' must declare at least one flag override"

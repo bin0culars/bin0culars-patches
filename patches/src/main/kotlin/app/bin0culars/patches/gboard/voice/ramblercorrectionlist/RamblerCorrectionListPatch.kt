@@ -25,6 +25,7 @@ val ramblerCorrectionListPatch =
                     section = GboardModsSection.VOICE,
                     title = "Voice correction list",
                     summary = "Teach Rambler words it keeps getting wrong, with import and export",
+                    aiHint = "dictionary, custom words, names, misheard words, vocabulary",
                     default = true,
                     flags = listOf(
                         GboardFlagOverride("enable_rambler_voice_correction_list_setting", true),

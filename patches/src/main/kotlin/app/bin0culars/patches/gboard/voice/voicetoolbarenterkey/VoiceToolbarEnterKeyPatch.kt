@@ -25,6 +25,7 @@ val voiceToolbarEnterKeyPatch =
                     section = GboardModsSection.VOICE,
                     title = "Enter key while dictating",
                     summary = "Send or start a new line without leaving voice typing",
+                    aiHint = "return, send, new line, submit while speaking",
                     default = false,
                     flags = listOf(
                         GboardFlagOverride("enable_action_key_on_voice_toolbar", true),

@@ -25,6 +25,7 @@ val calmRamblerAnimationsPatch =
                     section = GboardModsSection.VOICE,
                     title = "Calmer animations",
                     summary = "No moving dots, colour glow or toolbar animations while Rambler listens",
+                    aiHint = "motion, reduce animation, glow, dots, distracting",
                     default = false,
                     flags = listOf(
                         GboardFlagOverride("enable_rambler_motion_dots", false),

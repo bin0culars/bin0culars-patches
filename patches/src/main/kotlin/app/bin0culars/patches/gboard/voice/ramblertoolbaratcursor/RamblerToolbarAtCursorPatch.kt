@@ -25,6 +25,7 @@ val ramblerToolbarAtCursorPatch =
                     section = GboardModsSection.VOICE,
                     title = "Toolbar at the cursor",
                     summary = "Rambler's toolbar appears next to where you're typing",
+                    aiHint = "floating toolbar, position, near text, move toolbar",
                     default = false,
                     flags = listOf(
                         GboardFlagOverride("enable_rambler_toolbar_at_cursor_position", true),

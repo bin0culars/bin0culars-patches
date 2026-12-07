@@ -25,6 +25,7 @@ val noRamblerVoiceClipsPatch =
                     section = GboardModsSection.PRIVACY,
                     title = "Don't keep Rambler voice clips",
                     summary = "Gboard won't save your Rambler recordings on the device for training",
+                    aiHint = "recordings, audio, privacy, training data, delete voice",
                     default = true,
                     flags = listOf(
                         GboardFlagOverride("training_cache_rambler_max_audio_bytes", 0L),

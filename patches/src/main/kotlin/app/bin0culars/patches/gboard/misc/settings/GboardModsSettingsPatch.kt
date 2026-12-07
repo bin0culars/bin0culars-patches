@@ -106,6 +106,9 @@ val gboardModsSettingsPatch =
                     "bin0culars_gboard_text_save" to "Save",
                     "bin0culars_gboard_text_cancel" to "Cancel",
                     "bin0culars_gboard_text_clear" to "Clear",
+                    "bin0culars_gboard_search_hint" to "Search settings",
+                    "bin0culars_gboard_search_no_results" to "No settings match your search",
+                    "bin0culars_gboard_search_clear" to "Clear search",
                 )
                 for ((name, value) in baseStrings) {
                     strings.root.appendChild("string") {
@@ -171,6 +174,12 @@ val gboardModsSettingsPatch =
                     strings.root.appendChild("string") {
                         setAttribute("name", "bin0culars_gboard_${setting.key}_summary")
                         text = setting.summary
+                    }
+                    if (setting.aiHint.isNotEmpty()) {
+                        strings.root.appendChild("string") {
+                            setAttribute("name", "bin0culars_gboard_${setting.key}_ai_hint")
+                            text = setting.aiHint
+                        }
                     }
                     if (setting.textPref != null) {
                         strings.root.appendChild("string") {

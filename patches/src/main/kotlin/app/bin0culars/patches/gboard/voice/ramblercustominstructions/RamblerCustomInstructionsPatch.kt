@@ -25,6 +25,7 @@ val ramblerCustomInstructionsPatch =
                     section = GboardModsSection.VOICE,
                     title = "Custom instructions",
                     summary = "Standing instructions Rambler follows every time you dictate",
+                    aiHint = "prompt, style, tone, rules, always format",
                     default = false,
                     textPref = "pref_key_rambler_custom_instruction",
                     textTitle = "Custom instructions",

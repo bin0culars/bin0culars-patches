@@ -25,6 +25,7 @@ val keepRamblerCleanupPatch =
                     section = GboardModsSection.VOICE,
                     title = "Keep clean-up on undo",
                     summary = "After you undo Rambler's tidied-up text you can switch back to it",
+                    aiHint = "undo, redo, tidy text, rewrite, revert",
                     default = false,
                     flags = listOf(
                         GboardFlagOverride("rambler_preserve_rewritten_text_on_revert", true),
