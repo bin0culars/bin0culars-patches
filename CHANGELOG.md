@@ -1,3 +1,9 @@
+## [1.23.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.5...v1.23.0-dev.6) (2026-12-07)
+
+### ✨ New Features
+
+* **reddit:** AI search by meaning on phones without Gemini Nano (on-device EmbeddingGemma) ([#178](https://github.com/bin0culars/bin0culars-patches/issues/178)) ([5017ec7](https://github.com/bin0culars/bin0culars-patches/commit/5017ec71131b07a70e88af6b146e51ab0dbd14da))
+
 ## [1.23.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.4...v1.23.0-dev.5) (2026-12-07)
 
 ### ✨ New Features

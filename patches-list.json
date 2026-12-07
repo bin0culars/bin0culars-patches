@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.23.0-dev.5",
+  "version": "1.23.0-dev.6",
   "patches": [
     {
       "name": "Account switcher private mode",
@@ -1420,7 +1420,7 @@
     },
     {
       "name": "Mods AI search",
-      "description": "AI search in the bin0culars mods search bar: describe what you want and on-device Gemini Nano (or smart search on other phones) finds the settings, including Reddit's own. Can open a pre-filled GitHub feature request.",
+      "description": "AI search in the bin0culars mods search bar: describe what you want and on-device Gemini Nano, or a downloaded AI model on other phones, finds the settings, including Reddit's own. Can open a pre-filled GitHub feature request.",
       "default": true,
       "category": null,
       "compatiblePackages": [
