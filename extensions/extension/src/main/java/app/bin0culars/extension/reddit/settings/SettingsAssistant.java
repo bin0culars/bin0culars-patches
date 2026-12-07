@@ -2,6 +2,7 @@ package app.bin0culars.extension.reddit.settings;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -71,12 +72,13 @@ final class SettingsAssistant {
     private static final String STATUS_DOWNLOADING = "downloading";
     private static final String STATUS_UNAVAILABLE = "unavailable";
 
-    private static final String GITHUB_NEW_ISSUE_URL =
-            "https://github.com/bin0culars/bin0culars-patches/issues/new";
+    static final String REPO_URL = "https://github.com/bin0culars/bin0culars-patches";
+    private static final String GITHUB_NEW_ISSUE_URL = REPO_URL + "/issues/new";
     private static final String ISSUE_TEMPLATE = "feature_request.yml";
     private static final String ISSUE_TITLE_PREFIX = "feat(reddit): ";
     private static final int MAX_TITLE_LENGTH = 80;
     private static final int MAX_RESULTS = 5;
+    private static final int MAX_BUILTIN_RESULTS = 3;
     private static final int MAX_STEP1_PAGES = 4;
     private static final int MAX_DETAIL_CHARS = 10000;
     private static final int MAX_QUIP_LENGTH = 120;
@@ -120,6 +122,13 @@ final class SettingsAssistant {
     private static final Set<String> GENERIC_WORDS = new HashSet<>(Arrays.asList(
             "home", "button", "bar", "post", "feed", "search",
             "inbox", "page", "tab", "screen"
+    ));
+
+    private static final Set<String> BUILTIN_FILLER_WORDS = new HashSet<>(Arrays.asList(
+            "change", "set", "switch", "use", "show", "stop", "get", "add", "remove",
+            "enable", "disable", "off", "on", "see", "find", "where", "edit", "update",
+            "adjust", "let", "allow", "put", "my", "me",
+            "hide", "turn off", "get rid"
     ));
 
     private static final Set<String> ARRANGE_TRIGGERS = new HashSet<>(Arrays.asList(
@@ -167,6 +176,7 @@ final class SettingsAssistant {
     private static String lastQuery;
     private static List<MatchResult> lastResults;
     private static List<MatchResult> lastMoreResults;
+    private static List<BuiltInResult> lastBuiltInResults;
     private static final List<String> recentQuips = new ArrayList<>();
     private static String lastOffTopicQuip;
 
@@ -177,16 +187,19 @@ final class SettingsAssistant {
         final String query;
         final List<MatchResult> results;
         final List<MatchResult> moreResults;
+        final List<BuiltInResult> builtInResults;
         final String offTopicQuip;
 
         ReturnState(
                 String query,
                 List<MatchResult> results,
                 List<MatchResult> moreResults,
+                List<BuiltInResult> builtInResults,
                 String offTopicQuip) {
             this.query = query;
             this.results = results;
             this.moreResults = moreResults;
+            this.builtInResults = builtInResults;
             this.offTopicQuip = offTopicQuip;
         }
     }
@@ -229,6 +242,36 @@ final class SettingsAssistant {
         MatchResult(SettingEntry entry, String reason) {
             this.entry = entry;
             this.reason = reason;
+        }
+    }
+
+    private static final class BuiltInResult {
+        final BuiltInSettings.Entry entry;
+        final String reason;
+
+        BuiltInResult(BuiltInSettings.Entry entry, String reason) {
+            this.entry = entry;
+            this.reason = reason;
+        }
+    }
+
+    private static final class BuiltInCandidate {
+        final BuiltInSettings.Entry entry;
+        final int score;
+
+        BuiltInCandidate(BuiltInSettings.Entry entry, int score) {
+            this.entry = entry;
+            this.score = score;
+        }
+    }
+
+    private static final class ModelReply {
+        final List<MatchResult> mods;
+        final List<BuiltInResult> builtIns;
+
+        ModelReply(List<MatchResult> mods, List<BuiltInResult> builtIns) {
+            this.mods = mods;
+            this.builtIns = builtIns;
         }
     }
 
@@ -411,13 +454,15 @@ final class SettingsAssistant {
     }
 
     static ReturnState captureReturnState() {
-        if (lastQuery == null || (lastResults == null && lastOffTopicQuip == null)) {
+        if (lastQuery == null
+                || (lastResults == null && lastBuiltInResults == null && lastOffTopicQuip == null)) {
             return null;
         }
         return new ReturnState(
                 lastQuery,
                 lastResults != null ? lastResults : Collections.emptyList(),
                 lastMoreResults,
+                lastBuiltInResults != null ? lastBuiltInResults : Collections.emptyList(),
                 lastOffTopicQuip);
     }
 
@@ -541,12 +586,18 @@ final class SettingsAssistant {
             if (restoreState.offTopicQuip != null) {
                 renderOffTopic(ui, restoreState.query, restoreState.offTopicQuip);
             } else {
-                renderResults(ui, restoreState.query, restoreState.results, restoreState.moreResults);
+                renderResults(
+                        ui,
+                        restoreState.query,
+                        restoreState.results,
+                        restoreState.moreResults,
+                        restoreState.builtInResults);
             }
         } else {
             lastQuery = null;
             lastResults = null;
             lastMoreResults = null;
+            lastBuiltInResults = null;
             lastOffTopicQuip = null;
             input.requestFocus();
             input.post(() -> {
@@ -571,6 +622,7 @@ final class SettingsAssistant {
         lastQuery = null;
         lastResults = null;
         lastMoreResults = null;
+        lastBuiltInResults = null;
         lastOffTopicQuip = null;
         downloadInProgress = false;
         lastDownloadPercent = -1;
@@ -789,16 +841,18 @@ final class SettingsAssistant {
     private static final class CandidateBundle {
         final String details;
         final Set<String> keys;
+        final Set<String> builtInKeys;
 
-        CandidateBundle(String details, Set<String> keys) {
+        CandidateBundle(String details, Set<String> keys, Set<String> builtInKeys) {
             this.details = details;
             this.keys = keys;
+            this.builtInKeys = builtInKeys;
         }
     }
 
     private static void runModelQuery(AssistantUi ui, String query, int reqId) {
         DialogState state = ui.state;
-        String pageMap = BinocularsMods.getPageMap(state.context);
+        String pageMap = buildAssistantPageMap(state.context);
         Map<String, String> pageTitles = parsePageTitles(pageMap);
         String routePrompt = buildRoutePrompt(pageMap, query);
         try {
@@ -832,7 +886,7 @@ final class SettingsAssistant {
                     showStatusText(ui, String.format(Locale.getDefault(), lookingTpl, firstPageTitle));
                 }
                 CandidateBundle bundle = buildCandidateDetails(state.context, query, chosenPages);
-                if (bundle.details.isEmpty() || bundle.keys.isEmpty()) {
+                if (bundle.details.isEmpty() || (bundle.keys.isEmpty() && bundle.builtInKeys.isEmpty())) {
                     renderKeywordResults(ui, query, reqId, true);
                     return;
                 }
@@ -869,8 +923,10 @@ final class SettingsAssistant {
                     runQuipQuery(ui, query, reqId, 0);
                     return;
                 }
-                List<MatchResult> matches = parseModelReply(bundle.keys, replyText);
-                if (matches.isEmpty()) {
+                ModelReply parsed = parseModelReply(bundle, replyText);
+                List<MatchResult> matches = parsed.mods;
+                List<BuiltInResult> builtIns = parsed.builtIns;
+                if (matches.isEmpty() && builtIns.isEmpty()) {
                     renderKeywordResults(ui, query, reqId, true);
                     return;
                 }
@@ -881,7 +937,10 @@ final class SettingsAssistant {
                 matches = addLinkedSettings(state.context, matches);
                 List<MatchResult> more = filterOutSeen(
                         matches, selectMoreKeywords(state.context, query, null, false));
-                renderResults(ui, query, matches, more);
+                if (builtIns.isEmpty()) {
+                    builtIns = scoreBuiltIns(state.context, query);
+                }
+                renderResults(ui, query, matches, more, builtIns);
             }, mainExecutor(state.context));
         } catch (Throwable ignored) {
             if (reqId != activeRequestId || !ui.isActive()) {
@@ -900,7 +959,7 @@ final class SettingsAssistant {
             GenerateContentRequest.Builder builder = GenerateContentRequest.Companion.builder(new TextPart(quipPrompt));
             builder.setTemperature(QUIP_TEMPERATURE);
             builder.setTopK(QUIP_TOP_K);
-            builder.setSeed(QUIP_RANDOM.nextInt());
+            builder.setSeed(QUIP_RANDOM.nextInt(Integer.MAX_VALUE));
             builder.setMaxOutputTokens(QUIP_MAX_OUTPUT_TOKENS);
             GenerateContentRequest request = builder.build();
             ListenableFuture<GenerateContentResponse> future = modelFutures.generateContent(request);
@@ -948,6 +1007,18 @@ final class SettingsAssistant {
         return builder.build();
     }
 
+    private static String buildAssistantPageMap(Context context) {
+        String modPages = BinocularsMods.getPageMap(context);
+        String builtInTitles = BuiltInSettings.getCatalogTitles(context);
+        if (builtInTitles.isEmpty()) {
+            return modPages;
+        }
+        String redditLine = BuiltInSettings.PAGE_ID
+                + " | Reddit's own settings (not mods) | "
+                + builtInTitles;
+        return modPages.isEmpty() ? redditLine : modPages + "\n" + redditLine;
+    }
+
     private static CandidateBundle buildCandidateDetails(
             Context context, String query, List<String> chosenPages) {
         List<SettingEntry> allEntries = BinocularsMods.getEntries();
@@ -955,6 +1026,9 @@ final class SettingsAssistant {
         Set<String> seenKeys = new HashSet<>();
 
         for (String pageId : chosenPages) {
+            if (BuiltInSettings.PAGE_ID.equals(pageId)) {
+                continue;
+            }
             int slash = pageId.indexOf('/');
             String sectionId = slash >= 0 ? pageId.substring(0, slash) : pageId;
             String groupId = slash >= 0 ? pageId.substring(slash + 1) : null;
@@ -992,21 +1066,52 @@ final class SettingsAssistant {
         StringBuilder sb = new StringBuilder();
         Set<String> includedKeys = new HashSet<>();
         for (SettingEntry entry : ordered) {
-            String detail = BinocularsMods.getSettingDetail(context, entry);
-            if (detail.isEmpty()) {
-                continue;
-            }
-            int extra = sb.length() > 0 ? 2 + detail.length() : detail.length();
-            if (sb.length() > 0 && sb.length() + extra > MAX_DETAIL_CHARS) {
+            appendCandidateDetail(
+                    sb, BinocularsMods.getSettingDetail(context, entry), entry.key, includedKeys);
+        }
+
+        boolean redditRouted = chosenPages.contains(BuiltInSettings.PAGE_ID);
+        Set<String> includedBuiltInKeys = new HashSet<>();
+        for (BuiltInSettings.Entry entry : collectBuiltInCandidates(context, query, redditRouted)) {
+            if (!appendCandidateDetail(
+                    sb,
+                    BuiltInSettings.getDetail(context, entry),
+                    BuiltInSettings.KEY_PREFIX + entry.id,
+                    includedBuiltInKeys)) {
                 break;
             }
-            if (sb.length() > 0) {
-                sb.append("\n\n");
-            }
-            sb.append(detail);
-            includedKeys.add(entry.key);
         }
-        return new CandidateBundle(sb.toString(), includedKeys);
+        return new CandidateBundle(sb.toString(), includedKeys, includedBuiltInKeys);
+    }
+
+    private static boolean appendCandidateDetail(
+            StringBuilder sb, String detail, String key, Set<String> includedKeys) {
+        if (detail.isEmpty()) {
+            return true;
+        }
+        int extra = sb.length() > 0 ? 2 + detail.length() : detail.length();
+        if (sb.length() > 0 && sb.length() + extra > MAX_DETAIL_CHARS) {
+            return false;
+        }
+        if (sb.length() > 0) {
+            sb.append("\n\n");
+        }
+        sb.append(detail);
+        includedKeys.add(key);
+        return true;
+    }
+
+    private static List<BuiltInSettings.Entry> collectBuiltInCandidates(
+            Context context, String query, boolean redditRouted) {
+        if (redditRouted) {
+            return BuiltInSettings.ENTRIES;
+        }
+        List<BuiltInResult> matched = scoreBuiltIns(context, query);
+        List<BuiltInSettings.Entry> entries = new ArrayList<>(matched.size());
+        for (BuiltInResult item : matched) {
+            entries.add(item.entry);
+        }
+        return entries;
     }
 
     private static void renderKeywordResults(
@@ -1014,8 +1119,9 @@ final class SettingsAssistant {
         Context context = ui.state.context;
         List<KeywordCandidate> scored = scoreKeywordCandidates(context, query);
         List<MatchResult> top = selectTopKeywords(context, scored);
+        List<BuiltInResult> builtIns = scoreBuiltIns(context, query);
         boolean weakOnly = top.isEmpty() && !scored.isEmpty();
-        if (top.isEmpty() && scored.isEmpty() && !hasAppWord(query)) {
+        if (top.isEmpty() && scored.isEmpty() && builtIns.isEmpty() && !hasAppWord(query)) {
             if (modelPath) {
                 runQuipQuery(ui, query, reqId, 0);
             } else {
@@ -1032,7 +1138,7 @@ final class SettingsAssistant {
         top = addLinkedSettings(context, top);
         List<MatchResult> more = filterOutSeen(
                 top, selectMoreKeywords(context, query, scored, weakOnly));
-        renderResults(ui, query, top, more);
+        renderResults(ui, query, top, more, builtIns);
     }
 
     private static List<MatchResult> filterOutSeen(
@@ -1082,6 +1188,7 @@ final class SettingsAssistant {
                 + "Pages, one per line: id | page | settings on it\n" + pageMap + "\n"
                 + "Request: " + userQuery + "\n"
                 + "Reply with the ids of 1 to 4 pages that could hold the answer, best first, one per line. Include pages for every part of the request.\n"
+                + "Pick reddit only for things Reddit's own settings control; still list mod pages that could help.\n"
                 + "If the request is not about using or changing a Reddit app at all, reply exactly: offtopic\n"
                 + "If no page fits, reply exactly: none";
     }
@@ -1105,7 +1212,8 @@ final class SettingsAssistant {
                 + "Request: " + userQuery + "\n"
                 + "Some requests need two settings used together (one turns a feature on, another arranges or tunes it). List every setting that is part of the answer.\n"
                 + "Only pick a setting whose 'does' text does what the request asks. A different property of the same thing does not count.\n"
-                + "Reply with 0 to 5 lines, best first, each exactly:\n"
+                + "Settings whose key starts with builtin_ are in Reddit's own settings; for those, say what to pick there.\n"
+                + "Reply with 0 to 7 lines, best first, each exactly:\n"
                 + "key | what to do with it for this request, under 16 words: name the option to pick or the steps (for example: pick Never; add Search, then drag it between Home and Inbox). Say 'already on' if it is already set. Never just repeat the request.\n"
                 + "If none fit, reply exactly: none";
     }
@@ -1281,17 +1389,19 @@ final class SettingsAssistant {
         return ids;
     }
 
-    private static List<MatchResult> parseModelReply(Set<String> validKeys, String replyText) {
+    private static ModelReply parseModelReply(CandidateBundle bundle, String replyText) {
         if (replyText == null) {
-            return Collections.emptyList();
+            return new ModelReply(Collections.emptyList(), Collections.emptyList());
         }
         String trimmed = replyText.trim();
         String normalizedNone = trimmed.replaceAll("[\\p{Punct}\\s]+$", "");
         if (trimmed.isEmpty() || "none".equalsIgnoreCase(normalizedNone)) {
-            return Collections.emptyList();
+            return new ModelReply(Collections.emptyList(), Collections.emptyList());
         }
-        Set<String> seen = new HashSet<>();
-        List<MatchResult> results = new ArrayList<>();
+        Set<String> seenMods = new HashSet<>();
+        Set<String> seenBuiltIns = new HashSet<>();
+        List<MatchResult> mods = new ArrayList<>();
+        List<BuiltInResult> builtIns = new ArrayList<>();
         String[] lines = trimmed.split("\\r?\\n");
         for (String rawLine : lines) {
             String line = rawLine.trim();
@@ -1303,21 +1413,30 @@ final class SettingsAssistant {
                 continue;
             }
             String key = cleanReplyKey(line.substring(0, pipe));
-            if (!validKeys.contains(key) || seen.contains(key)) {
-                continue;
-            }
-            SettingEntry entry = BinocularsMods.findEntry(key);
-            if (entry == null) {
-                continue;
-            }
             String reason = line.substring(pipe + 1).trim();
-            seen.add(key);
-            results.add(new MatchResult(entry, reason));
-            if (results.size() >= MAX_RESULTS) {
-                break;
+            if (key.startsWith(BuiltInSettings.KEY_PREFIX)) {
+                if (builtIns.size() >= MAX_BUILTIN_RESULTS
+                        || !bundle.builtInKeys.contains(key)
+                        || !seenBuiltIns.add(key)) {
+                    continue;
+                }
+                BuiltInSettings.Entry entry = BuiltInSettings.findByKey(key);
+                if (entry != null) {
+                    builtIns.add(new BuiltInResult(entry, reason));
+                }
+            } else {
+                if (mods.size() >= MAX_RESULTS
+                        || !bundle.keys.contains(key)
+                        || !seenMods.add(key)) {
+                    continue;
+                }
+                SettingEntry entry = BinocularsMods.findEntry(key);
+                if (entry != null) {
+                    mods.add(new MatchResult(entry, reason));
+                }
             }
         }
-        return results;
+        return new ModelReply(mods, builtIns);
     }
 
     private static String cleanReplyKey(String rawKey) {
@@ -1487,6 +1606,101 @@ final class SettingsAssistant {
         }
         candidates.sort((a, b) -> Integer.compare(b.score, a.score));
         return candidates;
+    }
+
+    private static boolean isBuiltInFiller(QueryConcept concept) {
+        if (BUILTIN_FILLER_WORDS.contains(concept.displayTerm)) {
+            return true;
+        }
+        for (String term : concept.matchTerms) {
+            if (BUILTIN_FILLER_WORDS.contains(term)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isBuiltInTitleMatch(
+            Context context, String query, BuiltInSettings.Entry entry) {
+        String rawTitle = BuiltInSettings.getTitle(context, entry);
+        if (rawTitle.isEmpty()) {
+            return false;
+        }
+        String title = normalizeText(rawTitle);
+        boolean hasCounted = false;
+        for (QueryConcept concept : extractQueryConcepts(query)) {
+            if (concept.isArrange || concept.isGeneric || isBuiltInFiller(concept)) {
+                continue;
+            }
+            hasCounted = true;
+            if (!matchesAnyTerm(title, concept.matchTerms)) {
+                return false;
+            }
+        }
+        return hasCounted;
+    }
+
+    private static List<BuiltInResult> scoreBuiltIns(Context context, String query) {
+        List<QueryConcept> concepts = extractQueryConcepts(query);
+        if (concepts.isEmpty()) {
+            return Collections.emptyList();
+        }
+        int countedConcepts = 0;
+        for (QueryConcept concept : concepts) {
+            if (!concept.isArrange && !concept.isGeneric && !isBuiltInFiller(concept)) {
+                countedConcepts++;
+            }
+        }
+        int requiredCoverage = Math.min(countedConcepts, 2);
+        List<BuiltInCandidate> candidates = new ArrayList<>();
+        for (BuiltInSettings.Entry entry : BuiltInSettings.ENTRIES) {
+            String rawTitle = BuiltInSettings.getTitle(context, entry);
+            if (rawTitle.isEmpty()) {
+                continue;
+            }
+            String title = normalizeText(rawTitle);
+            String keywords = normalizeText(String.join("\n", entry.keywords));
+            int score = 0;
+            int genericScore = 0;
+            int coveredCount = 0;
+            for (QueryConcept concept : concepts) {
+                if (concept.isArrange) {
+                    continue;
+                }
+                int delta = 0;
+                boolean matchedTitle = matchesAnyTerm(title, concept.matchTerms);
+                if (matchedTitle) {
+                    delta = 3;
+                } else if (matchesAnyTerm(keywords, concept.matchTerms)) {
+                    delta = 2;
+                }
+                if (delta > 0) {
+                    if (concept.isGeneric) {
+                        if (matchedTitle) {
+                            score += delta;
+                        } else {
+                            genericScore = 1;
+                        }
+                    } else {
+                        score += delta;
+                        if (!isBuiltInFiller(concept)) {
+                            coveredCount++;
+                        }
+                    }
+                }
+            }
+            score += genericScore;
+            if (score >= 2 && coveredCount >= requiredCoverage) {
+                candidates.add(new BuiltInCandidate(entry, score));
+            }
+        }
+        candidates.sort((a, b) -> Integer.compare(b.score, a.score));
+        int count = Math.min(MAX_BUILTIN_RESULTS, candidates.size());
+        List<BuiltInResult> results = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            results.add(new BuiltInResult(candidates.get(i).entry, null));
+        }
+        return results;
     }
 
     private static List<MatchResult> selectTopKeywords(
@@ -1708,7 +1922,8 @@ final class SettingsAssistant {
             AssistantUi ui,
             String query,
             List<MatchResult> matches,
-            List<MatchResult> moreMatches) {
+            List<MatchResult> moreMatches,
+            List<BuiltInResult> builtIns) {
         if (!ui.isActive()) {
             return;
         }
@@ -1716,15 +1931,43 @@ final class SettingsAssistant {
         lastQuery = query;
         lastResults = new ArrayList<>(matches);
         lastMoreResults = moreMatches != null ? new ArrayList<>(moreMatches) : Collections.emptyList();
+        lastBuiltInResults = builtIns != null ? new ArrayList<>(builtIns) : Collections.emptyList();
         lastOffTopicQuip = null;
         DialogState state = ui.state;
         Context context = state.context;
         state.viewHolders.clear();
         ui.resultsContainer.removeAllViews();
 
+        boolean hasBuiltInTitleMatch = false;
+        List<BuiltInResult> orderedBuiltIns = builtIns;
+        if (builtIns != null && !builtIns.isEmpty()) {
+            List<BuiltInResult> titleBuiltIns = new ArrayList<>();
+            List<BuiltInResult> otherBuiltIns = new ArrayList<>();
+            for (BuiltInResult item : builtIns) {
+                if (isBuiltInTitleMatch(context, query, item.entry)) {
+                    titleBuiltIns.add(item);
+                } else {
+                    otherBuiltIns.add(item);
+                }
+            }
+            if (!titleBuiltIns.isEmpty()) {
+                hasBuiltInTitleMatch = true;
+                orderedBuiltIns = new ArrayList<>(builtIns.size());
+                orderedBuiltIns.addAll(titleBuiltIns);
+                orderedBuiltIns.addAll(otherBuiltIns);
+            }
+        }
+
         if (matches.isEmpty()) {
             ui.resultsContainer.addView(buildNoMatchBanner(state, query));
+            if (orderedBuiltIns != null && !orderedBuiltIns.isEmpty()) {
+                renderBuiltInSection(ui, orderedBuiltIns);
+            }
             return;
+        }
+
+        if (hasBuiltInTitleMatch) {
+            renderBuiltInSection(ui, orderedBuiltIns);
         }
 
         int rowStartPad = BinocularsMods.dp(context, 16);
@@ -1747,24 +1990,14 @@ final class SettingsAssistant {
             }
         }
 
+        if (!hasBuiltInTitleMatch && orderedBuiltIns != null && !orderedBuiltIns.isEmpty()) {
+            renderBuiltInSection(ui, orderedBuiltIns);
+        }
+
         if (moreMatches != null && !moreMatches.isEmpty()) {
             String moreTitle = BinocularsMods.getString(context, "bin0culars_assistant_more");
             if (!moreTitle.isEmpty()) {
-                TextView moreHeader = new TextView(context);
-                LinearLayout.LayoutParams headerParams = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
-                );
-                headerParams.topMargin = BinocularsMods.dp(context, 16);
-                moreHeader.setLayoutParams(headerParams);
-                moreHeader.setText(moreTitle);
-                moreHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-                if (state.colorAccent != 0) {
-                    moreHeader.setTextColor(state.colorAccent);
-                }
-                moreHeader.setPaddingRelative(
-                        rowStartPad, 0, rowStartPad, BinocularsMods.dp(context, 4));
-                ui.resultsContainer.addView(moreHeader);
+                ui.resultsContainer.addView(buildSectionHeader(state, moreTitle));
             }
             for (MatchResult extra : moreMatches) {
                 ui.resultsContainer.addView(BinocularsMods.buildSettingRow(state, extra.entry, true));
@@ -1792,6 +2025,112 @@ final class SettingsAssistant {
         ui.resultsContainer.addView(footer);
     }
 
+    private static TextView buildSectionHeader(DialogState state, String title) {
+        Context context = state.context;
+        int rowStartPad = BinocularsMods.dp(context, 16);
+        TextView header = new TextView(context);
+        LinearLayout.LayoutParams headerParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        headerParams.topMargin = rowStartPad;
+        header.setLayoutParams(headerParams);
+        header.setText(title);
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        if (state.colorAccent != 0) {
+            header.setTextColor(state.colorAccent);
+        }
+        header.setPaddingRelative(rowStartPad, 0, rowStartPad, BinocularsMods.dp(context, 4));
+        return header;
+    }
+
+    private static void renderBuiltInSection(AssistantUi ui, List<BuiltInResult> builtIns) {
+        DialogState state = ui.state;
+        Context context = state.context;
+        int rowStartPad = BinocularsMods.dp(context, 16);
+        String headerTitle = BinocularsMods.getString(context, "bin0culars_assistant_builtin_header");
+        if (!headerTitle.isEmpty()) {
+            ui.resultsContainer.addView(buildSectionHeader(state, headerTitle));
+        }
+        String cdFormat = BinocularsMods.getString(context, "bin0culars_assistant_builtin_open_cd");
+        for (BuiltInResult item : builtIns) {
+            String title = BuiltInSettings.getTitle(context, item.entry);
+            if (title.isEmpty()) {
+                continue;
+            }
+            LinearLayout row = new LinearLayout(context);
+            row.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            ));
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setMinimumHeight(BinocularsMods.dp(context, 56));
+            row.setPaddingRelative(
+                    rowStartPad,
+                    BinocularsMods.dp(context, 12),
+                    rowStartPad,
+                    BinocularsMods.dp(context, 12));
+            row.setClickable(true);
+            row.setFocusable(true);
+            BinocularsMods.applySelectableBackground(
+                    context, row, android.R.attr.selectableItemBackground);
+            row.setContentDescription(!cdFormat.isEmpty()
+                    ? String.format(Locale.getDefault(), cdFormat, title)
+                    : title);
+            row.setOnClickListener(v -> BuiltInSettings.open(state, item.entry));
+
+            TextView titleView = new TextView(context);
+            titleView.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            ));
+            titleView.setText(title);
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            if (state.textColorPrimary != 0) {
+                titleView.setTextColor(state.textColorPrimary);
+            }
+            row.addView(titleView);
+
+            String path = BuiltInSettings.getPath(context, item.entry);
+            if (!path.isEmpty()) {
+                row.addView(buildSecondaryLine(state, path, 2));
+            }
+            String does = BuiltInSettings.getDoes(context, item.entry);
+            if (!does.isEmpty()) {
+                row.addView(buildSecondaryLine(state, does, 2));
+            }
+            if (item.reason != null && !item.reason.isEmpty()) {
+                row.addView(buildSecondaryLine(state, item.reason, 4));
+            }
+            ui.resultsContainer.addView(row);
+        }
+        String helpText = BinocularsMods.getString(context, "bin0culars_assistant_builtin_help");
+        if (!helpText.isEmpty()) {
+            TextView helpView = buildSecondaryLine(state, helpText, 0);
+            helpView.setPaddingRelative(
+                    rowStartPad, BinocularsMods.dp(context, 4), rowStartPad, BinocularsMods.dp(context, 8));
+            ui.resultsContainer.addView(helpView);
+        }
+    }
+
+    private static TextView buildSecondaryLine(DialogState state, String text, int topMarginDp) {
+        TextView view = new TextView(state.context);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        if (topMarginDp > 0) {
+            params.topMargin = BinocularsMods.dp(state.context, topMarginDp);
+        }
+        view.setLayoutParams(params);
+        view.setText(text);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        if (state.textColorSecondary != 0) {
+            view.setTextColor(state.textColorSecondary);
+        }
+        return view;
+    }
+
     private static void renderOffTopic(AssistantUi ui, String query, String quip) {
         if (!ui.isActive()) {
             return;
@@ -1800,6 +2139,7 @@ final class SettingsAssistant {
         lastQuery = query;
         lastResults = Collections.emptyList();
         lastMoreResults = Collections.emptyList();
+        lastBuiltInResults = Collections.emptyList();
         lastOffTopicQuip = quip;
         DialogState state = ui.state;
         state.viewHolders.clear();
@@ -1950,17 +2290,38 @@ final class SettingsAssistant {
                 .appendQueryParameter("title", title)
                 .appendQueryParameter("description", description)
                 .build();
-        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-        Activity activity = state.activity;
+        startExternalIntent(context, state.activity, new Intent(Intent.ACTION_VIEW, uri));
+    }
+
+    static void startExternalIntent(Context context, Activity activity, Intent intent) {
+        if (context == null || intent == null) {
+            return;
+        }
+        Activity host = activity != null ? activity : findActivity(context);
         try {
-            if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
-                activity.startActivity(intent);
+            if (host != null && !host.isFinishing() && !host.isDestroyed()) {
+                host.startActivity(intent);
             } else {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(intent);
             }
         } catch (Exception ignored) {
         }
+    }
+
+    private static Activity findActivity(Context context) {
+        Context current = context;
+        while (current instanceof ContextWrapper) {
+            if (current instanceof Activity) {
+                return (Activity) current;
+            }
+            Context base = ((ContextWrapper) current).getBaseContext();
+            if (base == current) {
+                break;
+            }
+            current = base;
+        }
+        return null;
     }
 
     private static String buildIssueTitle(String query) {
