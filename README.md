@@ -17,7 +17,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.23.0-dev.3](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.23.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;42 patches total
+> **[v1.23.0-dev.4](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.23.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;42 patches total
 <details open>
 <summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;42 patches</summary>
 <br>
@@ -57,12 +57,12 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Hide suspension banner](#hide-suspension-banner) | Adds an option to hide the banner Reddit shows while your account is suspended or permanently banned. Turn it on in Settings → bin0culars mods. |  |
 | [High-contrast navigation buttons](#high-contrast-navigation-buttons) | Shows the unselected buttons of the navigation bar and the top tabs in black or white instead of grey. Turn it on in Settings → bin0culars mods. |  |
 | [Home feed tabs](#home-feed-tabs) | Adds swipeable For You, Following and Popular tabs to the home feed. Turn it on in Settings → bin0culars mods. |  |
+| [Mods AI search](#mods-ai-search) | AI search in the bin0culars mods search bar: describe what you want and on-device Gemini Nano (or smart search on other phones) finds the settings, including Reddit's own. Can open a pre-filled GitHub feature request. |  |
 | [Navigation bar editor](#navigation-bar-editor) | Adds an editor to reorder, remove and add back navigation bar buttons or add shortcuts, and an option to move You to the Home top bar. Turn it on in Settings → bin0culars mods. |  |
 | [Post quick buttons](#post-quick-buttons) | Adds options to choose the two buttons on the right of the bar under posts (Repost, Share, Download, Copy link, Copy text, Award, Save, Follow post, Hide) or hide them. Set them in Settings → bin0culars mods. |  |
 | [Post side panel](#post-side-panel) | Opens posts in a panel on the right on tablets in landscape, or in a bottom sheet on phones. Each can be turned on or off in Settings → bin0culars mods. |  |
 | [Same-subreddit full-screen media](#same-subreddit-full-screen-media) | Lets full-screen videos and images show only posts from the subreddit you opened. Turn it on in Settings → bin0culars mods. |  |
 | [See-through status bar](#see-through-status-bar) | Lets the home feed scroll up under the status bar, with an optional fade. Turn it on in Settings → bin0culars mods. |  |
-| [Settings assistant](#settings-assistant) | Adds "Describe what you want to do" to the top of bin0culars mods: type what you want and on-device Gemini Nano (or search on other phones) finds the settings. Can open a pre-filled GitHub feature request. |  |
 | [Share post content](#share-post-content) | App shortcuts and "Share via…" in the share sheet send the post's image, video or text instead of its link. |  |
 | [Skip mature post dialog](#skip-mature-post-dialog) | Adds an option to open 18+ posts without the "Mature post" confirmation when Mature content is on in your Reddit settings. Turn it on in Settings → bin0culars mods. |  |
 | [Snap feed scrolling](#snap-feed-scrolling) | Each flick on the feed glides to the next or previous post. Turn it on in Settings → bin0culars mods. |  |

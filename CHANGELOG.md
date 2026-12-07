@@ -1,3 +1,9 @@
+## [1.23.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.3...v1.23.0-dev.4) (2026-12-07)
+
+### ✨ New Features
+
+* **reddit:** AI search in the bin0culars mods search bar with a glowing Gemini search icon ([#176](https://github.com/bin0culars/bin0culars-patches/issues/176)) ([ff0763c](https://github.com/bin0culars/bin0culars-patches/commit/ff0763ca6952b238b92f004a66e82b716514bc39))
+
 ## [1.23.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.2...v1.23.0-dev.3) (2026-12-07)
 
 ### ✨ New Features
