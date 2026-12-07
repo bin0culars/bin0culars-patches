@@ -37,7 +37,7 @@ val landscapeKeyboardWidthPatch =
                         max = 400,
                         step = 10,
                         default = 160,
-                        format = "%d dp on each side",
+                        format = "%d dp",
                     ),
                     flags = listOf(
                         GboardFlagOverride("config_keyboard_left_padding_landscape", sliderValue),

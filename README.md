@@ -215,6 +215,7 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
   - Free cursor: hold the space bar, then slide to move the cursor up, down and sideways like a trackpad.
   - Keep my capitals: autocorrect won't change capital letters you typed on purpose.
   - No Emoji Kitchen suggestions: Gboard won't pop up Emoji Kitchen stickers while you type. Emoji Kitchen itself still works.
+  - Swipe down on space to hide: swipe down from the space bar to hide the keyboard. A patch with no settings row: turn it on in Morphe Manager (off by default).
 - **Layout** (sliders: turn the switch on, then pick the size)
   - Narrower keyboard in landscape: space on both sides of the keyboard when the screen is sideways, 0–400 dp per side. Made for tablets.
   - Keyboard height in landscape and in portrait: 50–150%, on top of Gboard's own height setting.
