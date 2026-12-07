@@ -42,6 +42,7 @@ val seeThroughStatusBarPatch =
                     section = APPEARANCE,
                     title = "See-through status bar",
                     summary = "The home feed scrolls up under the status bar and fades into it. Phone layout only; other screens keep the solid bar.",
+                    aiHint = "Make the top system bar transparent so posts glide behind the clock",
                     default = false,
                 ),
             )
@@ -51,6 +52,7 @@ val seeThroughStatusBarPatch =
                     section = APPEARANCE,
                     title = "Status bar fade",
                     summary = "Shades the top of the feed under the status bar so the clock and icons stay readable. Turn off for a fully clear status bar.",
+                    aiHint = "Add a soft gradient behind system icons for better legibility",
                     parentKey = "see_through_status_bar",
                     default = true,
                 ),

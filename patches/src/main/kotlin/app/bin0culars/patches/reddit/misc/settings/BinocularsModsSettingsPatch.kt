@@ -190,6 +190,12 @@ val binocularsModsSettingsPatch =
                         setAttribute("name", "bin0culars_${setting.key}_summary")
                         text = setting.summary
                     }
+                    setting.aiHint?.let { aiHint ->
+                        strings.root.appendChild("string") {
+                            setAttribute("name", "bin0culars_${setting.key}_ai_hint")
+                            text = aiHint
+                        }
+                    }
                     for (choice in setting.choices) {
                         strings.root.appendChild("string") {
                             setAttribute("name", "bin0culars_${setting.key}_choice_${choice.value}")
