@@ -1,3 +1,9 @@
+## [1.24.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-07)
+
+### ✨ New Features
+
+* **reddit:** choose Left or Right for the round search button beside the navigation bar ([#183](https://github.com/bin0culars/bin0culars-patches/issues/183)) ([10fc910](https://github.com/bin0culars/bin0culars-patches/commit/10fc910fed407b2ff303111742fac81cbeae3e1e))
+
 ## [1.24.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0...v1.24.0-dev.1) (2026-12-07)
 
 ### ✨ New Features
