@@ -3,13 +3,19 @@ package app.bin0culars.extension.gboard.settings;
 import android.R;
 import android.app.ActionBar;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Bundle;
 import android.os.Process;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MenuItem;
@@ -17,7 +23,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -30,6 +38,7 @@ import java.util.List;
 public class GboardModsActivity extends Activity {
 
     private static final String STATE_CHANGED = "bin0culars_changed";
+    private static final int MAX_TEXT_LENGTH = 500;
 
     private boolean changed;
     private View restartBanner;
@@ -304,6 +313,12 @@ public class GboardModsActivity extends Activity {
             textColumn.addView(summaryView);
         }
 
+        boolean enabled = GboardMods.isEnabled(entry.key);
+        TextView textLine = entry.textPref != null ? buildTextPreview(entry, enabled) : null;
+        if (textLine != null) {
+            textColumn.addView(textLine);
+        }
+
         row.addView(textColumn);
 
         Switch switchView = new Switch(this);
@@ -312,18 +327,148 @@ public class GboardModsActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         switchView.setClickable(false);
         switchView.setFocusable(false);
-        switchView.setChecked(GboardMods.isEnabled(entry.key));
+        switchView.setChecked(enabled);
         row.addView(switchView);
 
         row.setOnClickListener(v -> {
             boolean next = !switchView.isChecked();
             switchView.setChecked(next);
             GboardMods.setEnabled(entry.key, next);
+            if (textLine != null) {
+                textLine.setVisibility(next ? View.VISIBLE : View.GONE);
+                if (next) {
+                    updateTextPreview(textLine, entry.textPref);
+                }
+            }
             changed = true;
             showRestartBanner();
         });
 
         return row;
+    }
+
+    private TextView buildTextPreview(SettingEntry entry, boolean visible) {
+        TextView textLine = new TextView(this);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(2);
+        textLine.setLayoutParams(params);
+        textLine.setSingleLine(true);
+        textLine.setEllipsize(TextUtils.TruncateAt.END);
+        textLine.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        textLine.setMinimumHeight(dp(48));
+        textLine.setGravity(Gravity.CENTER_VERTICAL);
+        textLine.setPaddingRelative(0, dp(8), dp(8), dp(8));
+        textLine.setClickable(true);
+        textLine.setFocusable(true);
+        applySelectableBackground(textLine);
+        updateTextPreview(textLine, entry.textPref);
+        textLine.setVisibility(visible ? View.VISIBLE : View.GONE);
+        textLine.setOnClickListener(v -> showTextEditDialog(entry, textLine));
+        return textLine;
+    }
+
+    private void updateTextPreview(TextView textLine, String prefKey) {
+        String current = GboardMods.getGboardText(this, prefKey);
+        if (current.isEmpty()) {
+            textLine.setText(GboardMods.getString(this, "bin0culars_gboard_text_empty"));
+            textLine.setTextColor(secondaryTextColor);
+        } else {
+            textLine.setText(current);
+            textLine.setTextColor(accentColor);
+        }
+    }
+
+    private void showTextEditDialog(SettingEntry entry, TextView textLine) {
+        String title = GboardMods.getString(this, "bin0culars_gboard_" + entry.key + "_text_title");
+        if (title.isEmpty()) {
+            title = GboardMods.getString(this, "bin0culars_gboard_" + entry.key + "_title");
+        }
+        if (title.isEmpty()) {
+            title = entry.key;
+        }
+
+        TextView titleView = new TextView(this);
+        titleView.setText(title);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        titleView.setTypeface(Typeface.DEFAULT_BOLD);
+        titleView.setTextColor(primaryTextColor);
+        titleView.setPaddingRelative(dp(24), dp(20), dp(24), dp(8));
+
+        FrameLayout container = new FrameLayout(this);
+        container.setPaddingRelative(dp(24), dp(8), dp(24), dp(4));
+
+        EditText editText = new EditText(this);
+        editText.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        editText.setInputType(
+                InputType.TYPE_CLASS_TEXT
+                        | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                        | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        editText.setMinLines(2);
+        editText.setMaxLines(6);
+        editText.setGravity(Gravity.TOP | Gravity.START);
+        editText.setFilters(new InputFilter[] { new InputFilter.LengthFilter(MAX_TEXT_LENGTH) });
+        editText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        editText.setTextColor(primaryTextColor);
+        editText.setHintTextColor(secondaryTextColor);
+        editText.setPaddingRelative(dp(14), dp(12), dp(14), dp(12));
+
+        GradientDrawable inputBg = new GradientDrawable();
+        inputBg.setShape(GradientDrawable.RECTANGLE);
+        inputBg.setCornerRadius(dp(12));
+        inputBg.setColor(bgColor);
+        inputBg.setStroke(Math.max(1, dp(1)), dividerColor);
+        editText.setBackground(inputBg);
+
+        String hint = GboardMods.getString(this, "bin0culars_gboard_" + entry.key + "_text_hint");
+        if (!hint.isEmpty()) {
+            editText.setHint(hint);
+        }
+        editText.setText(GboardMods.getGboardText(this, entry.textPref));
+        editText.setSelection(editText.getText().length());
+        container.addView(editText);
+
+        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setCustomTitle(titleView)
+                .setView(container)
+                .setPositiveButton(GboardMods.getString(this, "bin0culars_gboard_text_save"), (d, which) -> {
+                    String value = editText.getText().toString().trim();
+                    GboardMods.setGboardText(this, entry.textPref, value);
+                    updateTextPreview(textLine, entry.textPref);
+                })
+                .setNegativeButton(GboardMods.getString(this, "bin0culars_gboard_text_cancel"), null)
+                .setNeutralButton(GboardMods.getString(this, "bin0culars_gboard_text_clear"), (d, which) -> {
+                    GboardMods.setGboardText(this, entry.textPref, "");
+                    updateTextPreview(textLine, entry.textPref);
+                })
+                .create();
+
+        Window dialogWindow = dialog.getWindow();
+        if (dialogWindow != null) {
+            GradientDrawable dialogBg = new GradientDrawable();
+            dialogBg.setShape(GradientDrawable.RECTANGLE);
+            dialogBg.setCornerRadius(dp(24));
+            dialogBg.setColor(cardColor);
+            dialogWindow.setBackgroundDrawable(new InsetDrawable(dialogBg, dp(16)));
+            dialogWindow.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        }
+
+        dialog.show();
+        editText.requestFocus();
+
+        for (int which : new int[] {
+                DialogInterface.BUTTON_POSITIVE,
+                DialogInterface.BUTTON_NEGATIVE,
+                DialogInterface.BUTTON_NEUTRAL
+        }) {
+            Button button = dialog.getButton(which);
+            if (button != null) {
+                button.setTextColor(accentColor);
+            }
+        }
     }
 
     private void showRestartBanner() {

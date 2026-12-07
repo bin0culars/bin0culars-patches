@@ -102,6 +102,10 @@ val gboardModsSettingsPatch =
                     "bin0culars_gboard_mods_title" to "bin0culars mods",
                     "bin0culars_gboard_restart_hint" to "Restart Gboard to apply your changes.",
                     "bin0culars_gboard_restart" to "Restart",
+                    "bin0culars_gboard_text_empty" to "Not set",
+                    "bin0culars_gboard_text_save" to "Save",
+                    "bin0culars_gboard_text_cancel" to "Cancel",
+                    "bin0culars_gboard_text_clear" to "Clear",
                 )
                 for ((name, value) in baseStrings) {
                     strings.root.appendChild("string") {
@@ -168,6 +172,16 @@ val gboardModsSettingsPatch =
                         setAttribute("name", "bin0culars_gboard_${setting.key}_summary")
                         text = setting.summary
                     }
+                    if (setting.textPref != null) {
+                        strings.root.appendChild("string") {
+                            setAttribute("name", "bin0culars_gboard_${setting.key}_text_title")
+                            text = setting.textTitle
+                        }
+                        strings.root.appendChild("string") {
+                            setAttribute("name", "bin0culars_gboard_${setting.key}_text_hint")
+                            text = setting.textHint
+                        }
+                    }
                 }
 
                 val usedSections = orderedSettings.map { it.section }.distinct()
@@ -186,7 +200,8 @@ val gboardModsSettingsPatch =
             val encoded = orderedSettings.joinToString("\n") { setting ->
                 val defaultFlag = if (setting.default) "1" else "0"
                 val flags = setting.flags.joinToString(";", transform = ::encodeFlag)
-                "${setting.key}|${setting.section.id}|$defaultFlag|$flags"
+                val textPref = setting.textPref.orEmpty()
+                "${setting.key}|${setting.section.id}|$defaultFlag|$flags|$textPref"
             }
 
             val escaped = encoded
