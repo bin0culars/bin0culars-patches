@@ -15,22 +15,19 @@ import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
+import android.view.ViewParent;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -67,10 +64,13 @@ import java.util.concurrent.Executor;
 final class SettingsAssistant {
 
     private static final String PREF_LAST_STATUS = "assistant_last_status";
+    private static final String PREF_GUIDE_DISMISSED = "assistant_guide_dismissed";
     private static final String STATUS_AVAILABLE = "available";
     private static final String STATUS_DOWNLOADABLE = "downloadable";
     private static final String STATUS_DOWNLOADING = "downloading";
     private static final String STATUS_UNAVAILABLE = "unavailable";
+    private static final long TYPING_DELAY_MS = 600L;
+    private static final int MIN_TYPING_AI_WORDS = 3;
 
     static final String REPO_URL = "https://github.com/bin0culars/bin0culars-patches";
     private static final String GITHUB_NEW_ISSUE_URL = REPO_URL + "/issues/new";
@@ -172,6 +172,7 @@ final class SettingsAssistant {
     private static boolean modelReady;
     private static boolean modelUnavailable;
     private static int activeRequestId;
+    private static Runnable pendingKeywordRun;
     private static AssistantUi currentUi;
     private static String lastQuery;
     private static List<MatchResult> lastResults;
@@ -206,30 +207,22 @@ final class SettingsAssistant {
 
     private static final class AssistantUi {
         final DialogState state;
-        final EditText input;
-        final ImageButton sendButton;
         final TextView statusView;
         final ProgressBar progressBar;
-        final LinearLayout resultsContainer;
 
         AssistantUi(
                 DialogState state,
-                EditText input,
-                ImageButton sendButton,
                 TextView statusView,
-                ProgressBar progressBar,
-                LinearLayout resultsContainer) {
+                ProgressBar progressBar) {
             this.state = state;
-            this.input = input;
-            this.sendButton = sendButton;
             this.statusView = statusView;
             this.progressBar = progressBar;
-            this.resultsContainer = resultsContainer;
         }
 
         boolean isActive() {
             return currentUi == this
-                    && state.assisting
+                    && state.searching
+                    && isEnabled(state.context)
                     && state.dialog != null
                     && state.dialog.isShowing();
         }
@@ -311,13 +304,19 @@ final class SettingsAssistant {
         }
     }
 
-    private static final class SparkleDrawable extends Drawable {
+    static final class SparkleDrawable extends Drawable {
         private static final int[] GRADIENT_COLORS = {0xFF4285F4, 0xFF9B72CB, 0xFFD96570};
 
+        private final int[] gradientColors;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
 
         SparkleDrawable() {
+            this(GRADIENT_COLORS);
+        }
+
+        SparkleDrawable(int... gradientColors) {
+            this.gradientColors = gradientColors;
             paint.setStyle(Paint.Style.FILL);
         }
 
@@ -341,7 +340,7 @@ final class SettingsAssistant {
             paint.setShader(new LinearGradient(
                     bounds.left, bounds.top,
                     bounds.right, bounds.bottom,
-                    GRADIENT_COLORS, null, Shader.TileMode.CLAMP));
+                    gradientColors, null, Shader.TileMode.CLAMP));
         }
 
         @Override
@@ -366,7 +365,16 @@ final class SettingsAssistant {
         }
     }
 
-    static View buildEntryCard(DialogState state) {
+    static boolean isEnabled(Context context) {
+        return !BinocularsMods.getString(context, "bin0culars_assistant_enabled").isEmpty()
+                && BinocularsMods.isEnabled("settings_assistant");
+    }
+
+    static boolean isGuideDismissed() {
+        return BinocularsMods.getStoredBoolean(PREF_GUIDE_DISMISSED, false);
+    }
+
+    static View buildGuideCard(DialogState state) {
         Context context = state.context;
         LinearLayout card = new LinearLayout(context);
         LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
@@ -380,20 +388,16 @@ final class SettingsAssistant {
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPaddingRelative(
-                BinocularsMods.dp(context, 16),
                 BinocularsMods.dp(context, 14),
-                BinocularsMods.dp(context, 16),
-                BinocularsMods.dp(context, 14));
-        card.setClickable(true);
-        card.setFocusable(true);
-        card.setBackground(buildTintedBackground(state, 16f, true, 26));
-        BinocularsMods.applySelectableForeground(
-                context, card, android.R.attr.selectableItemBackground);
+                BinocularsMods.dp(context, 12),
+                BinocularsMods.dp(context, 4),
+                BinocularsMods.dp(context, 12));
+        card.setBackground(buildTintedBackground(state, 16f, 26));
 
         int iconSize = BinocularsMods.dp(context, 24);
         ImageView sparkle = new ImageView(context);
         LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(iconSize, iconSize);
-        iconParams.setMarginEnd(BinocularsMods.dp(context, 14));
+        iconParams.setMarginEnd(BinocularsMods.dp(context, 12));
         sparkle.setLayoutParams(iconParams);
         sparkle.setScaleType(ImageView.ScaleType.FIT_CENTER);
         sparkle.setImageDrawable(new SparkleDrawable());
@@ -412,45 +416,63 @@ final class SettingsAssistant {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
-        titleView.setText(BinocularsMods.getString(context, "bin0culars_assistant_title"));
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        titleView.setText(BinocularsMods.getString(context, "bin0culars_ai_search_guide_title"));
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        titleView.setTypeface(Typeface.DEFAULT_BOLD);
         if (state.textColorPrimary != 0) {
             titleView.setTextColor(state.textColorPrimary);
         }
         textContainer.addView(titleView);
 
-        TextView summaryView = new TextView(context);
-        LinearLayout.LayoutParams summaryParams = new LinearLayout.LayoutParams(
+        TextView bodyView = new TextView(context);
+        LinearLayout.LayoutParams bodyParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         );
-        summaryParams.topMargin = BinocularsMods.dp(context, 2);
-        summaryView.setLayoutParams(summaryParams);
+        bodyParams.topMargin = BinocularsMods.dp(context, 2);
+        bodyView.setLayoutParams(bodyParams);
         String lastStatus = BinocularsMods.getStoredString(PREF_LAST_STATUS, "");
         boolean hasGemini = STATUS_AVAILABLE.equals(lastStatus)
                 || STATUS_DOWNLOADABLE.equals(lastStatus)
                 || STATUS_DOWNLOADING.equals(lastStatus);
-        String summaryKey = hasGemini
-                ? "bin0culars_assistant_summary_gemini"
-                : "bin0culars_assistant_summary_search";
-        summaryView.setText(BinocularsMods.getString(context, summaryKey));
-        summaryView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        String bodyKey = hasGemini
+                ? "bin0culars_ai_search_guide_gemini"
+                : "bin0culars_ai_search_guide_search";
+        bodyView.setText(BinocularsMods.getString(context, bodyKey));
+        bodyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         if (state.textColorSecondary != 0) {
-            summaryView.setTextColor(state.textColorSecondary);
+            bodyView.setTextColor(state.textColorSecondary);
         }
-        textContainer.addView(summaryView);
-
+        textContainer.addView(bodyView);
         card.addView(textContainer);
-        card.setOnClickListener(v -> showAssistant(state));
+
+        int closeSize = BinocularsMods.dp(context, 48);
+        int closePad = BinocularsMods.dp(context, 14);
+        ImageButton closeButton = new ImageButton(context);
+        closeButton.setLayoutParams(new LinearLayout.LayoutParams(closeSize, closeSize));
+        closeButton.setContentDescription(
+                BinocularsMods.getString(context, "bin0culars_ai_search_guide_close"));
+        closeButton.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        closeButton.setPadding(closePad, closePad, closePad, closePad);
+        int closeResId = BinocularsMods.appDrawable(context, "icon_close");
+        closeButton.setImageResource(
+                closeResId != 0 ? closeResId : android.R.drawable.ic_menu_close_clear_cancel);
+        int closeTint = state.textColorSecondary != 0
+                ? state.textColorSecondary : state.textColorPrimary;
+        if (closeTint != 0) {
+            closeButton.setColorFilter(closeTint);
+        }
+        BinocularsMods.applySelectableBackground(
+                context, closeButton, android.R.attr.selectableItemBackgroundBorderless);
+        closeButton.setOnClickListener(v -> {
+            BinocularsMods.putStoredBoolean(PREF_GUIDE_DISMISSED, true);
+            ViewParent parent = card.getParent();
+            if (parent instanceof ViewGroup) {
+                ((ViewGroup) parent).removeView(card);
+            }
+        });
+        card.addView(closeButton);
         return card;
-    }
-
-    static void showAssistant(DialogState state) {
-        showAssistant(state, null);
-    }
-
-    static void restoreAssistant(DialogState state, ReturnState saved) {
-        showAssistant(state, saved);
     }
 
     static ReturnState captureReturnState() {
@@ -466,164 +488,175 @@ final class SettingsAssistant {
                 lastOffTopicQuip);
     }
 
-    private static void showAssistant(DialogState state, ReturnState restoreState) {
-        Context context = state.context;
-        state.assisting = true;
-        state.searching = false;
-        state.currentSectionId = null;
-        state.searchContainer.setVisibility(View.GONE);
-        state.searchButton.setVisibility(View.GONE);
-        state.titleView.setVisibility(View.VISIBLE);
-        state.titleView.setText(BinocularsMods.getString(context, "bin0culars_assistant_title"));
-
-        state.viewHolders.clear();
-        state.contentLayout.removeAllViews();
-
-        LinearLayout inputRow = new LinearLayout(context);
-        inputRow.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
-        inputRow.setOrientation(LinearLayout.HORIZONTAL);
-        inputRow.setGravity(Gravity.BOTTOM);
-        int sidePad = BinocularsMods.dp(context, 16);
-        inputRow.setPaddingRelative(sidePad, BinocularsMods.dp(context, 8), sidePad, BinocularsMods.dp(context, 4));
-
-        EditText input = new EditText(context);
-        input.setLayoutParams(new LinearLayout.LayoutParams(
-                0,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                1f
-        ));
-        // Keep TYPE_TEXT_FLAG_MULTI_LINE off inputType so IME shows Send while still wrapping.
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        input.setHorizontallyScrolling(false);
-        input.setMinLines(2);
-        input.setMaxLines(4);
-        input.setGravity(Gravity.TOP | Gravity.START);
-        input.setImeOptions(EditorInfo.IME_ACTION_SEND);
-        input.setHint(BinocularsMods.getString(context, "bin0culars_assistant_hint"));
-        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        int inputPad = BinocularsMods.dp(context, 12);
-        input.setPaddingRelative(inputPad, inputPad, inputPad, inputPad);
-        input.setBackground(buildTintedBackground(state, 12f, false, 18));
-        if (state.textColorPrimary != 0) {
-            input.setTextColor(state.textColorPrimary);
+    static void restoreReturnState(ReturnState saved) {
+        if (saved == null) {
+            clearLastResults();
+            return;
         }
-        if (state.textColorSecondary != 0) {
-            input.setHintTextColor(state.textColorSecondary);
-        }
-        state.assistantInput = input;
-        inputRow.addView(input);
-
-        int sendSize = BinocularsMods.dp(context, 48);
-        int sendPad = BinocularsMods.dp(context, 14);
-        ImageButton sendButton = new ImageButton(context);
-        LinearLayout.LayoutParams sendParams = new LinearLayout.LayoutParams(sendSize, sendSize);
-        sendParams.setMarginStart(BinocularsMods.dp(context, 4));
-        sendButton.setLayoutParams(sendParams);
-        sendButton.setContentDescription(BinocularsMods.getString(context, "bin0culars_assistant_send"));
-        sendButton.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        sendButton.setPadding(sendPad, sendPad, sendPad, sendPad);
-        sendButton.setImageDrawable(new SparkleDrawable());
-        BinocularsMods.applySelectableBackground(
-                context, sendButton, android.R.attr.selectableItemBackgroundBorderless);
-        inputRow.addView(sendButton);
-
-        state.contentLayout.addView(inputRow);
-
-        TextView statusView = new TextView(context);
-        statusView.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
-        statusView.setPaddingRelative(sidePad, BinocularsMods.dp(context, 4), sidePad, BinocularsMods.dp(context, 4));
-        statusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        if (state.textColorSecondary != 0) {
-            statusView.setTextColor(state.textColorSecondary);
-        }
-        statusView.setVisibility(View.GONE);
-        state.contentLayout.addView(statusView);
-
-        ProgressBar progressBar = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
-        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        progressParams.setMargins(sidePad, BinocularsMods.dp(context, 2), sidePad, BinocularsMods.dp(context, 2));
-        progressBar.setLayoutParams(progressParams);
-        progressBar.setIndeterminate(true);
-        progressBar.setVisibility(View.GONE);
-        state.contentLayout.addView(progressBar);
-
-        LinearLayout resultsContainer = new LinearLayout(context);
-        resultsContainer.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
-        resultsContainer.setOrientation(LinearLayout.VERTICAL);
-        state.contentLayout.addView(resultsContainer);
-
-        AssistantUi ui = new AssistantUi(state, input, sendButton, statusView, progressBar, resultsContainer);
-        currentUi = ui;
-
-        Runnable submitAction = () -> submitQuery(ui);
-        sendButton.setOnClickListener(v -> submitAction.run());
-        input.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEND
-                    || (event != null
-                            && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
-                            && event.getAction() == KeyEvent.ACTION_DOWN)) {
-                submitAction.run();
-                return true;
-            }
-            return false;
-        });
-
-        state.scrollView.scrollTo(0, 0);
-        if (restoreState != null) {
-            input.setText(restoreState.query);
-            if (restoreState.offTopicQuip != null) {
-                renderOffTopic(ui, restoreState.query, restoreState.offTopicQuip);
-            } else {
-                renderResults(
-                        ui,
-                        restoreState.query,
-                        restoreState.results,
-                        restoreState.moreResults,
-                        restoreState.builtInResults);
-            }
-        } else {
-            lastQuery = null;
-            lastResults = null;
-            lastMoreResults = null;
-            lastBuiltInResults = null;
-            lastOffTopicQuip = null;
-            input.requestFocus();
-            input.post(() -> {
-                InputMethodManager imm =
-                        (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
-                if (imm != null) {
-                    imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
-                }
-            });
-        }
-
-        if (modelUnavailable) {
-            showUnavailable(ui);
-        } else if (!modelReady) {
-            checkModelStatus(ui);
-        }
+        lastQuery = saved.query;
+        lastResults = new ArrayList<>(saved.results);
+        lastMoreResults = saved.moreResults != null
+                ? new ArrayList<>(saved.moreResults) : Collections.emptyList();
+        lastBuiltInResults = saved.builtInResults != null
+                ? new ArrayList<>(saved.builtInResults) : Collections.emptyList();
+        lastOffTopicQuip = saved.offTopicQuip;
     }
 
-    static void onDialogDismissed() {
-        activeRequestId++;
-        currentUi = null;
+    static void clearLastResults() {
         lastQuery = null;
         lastResults = null;
         lastMoreResults = null;
         lastBuiltInResults = null;
         lastOffTopicQuip = null;
+    }
+
+    static boolean hasResultsFor(String trimmedQuery) {
+        return trimmedQuery != null
+                && !trimmedQuery.isEmpty()
+                && trimmedQuery.equals(lastQuery)
+                && (lastOffTopicQuip != null || lastResults != null || lastBuiltInResults != null);
+    }
+
+    static void attachSearch(DialogState state) {
+        if (!isEnabled(state.context)) {
+            currentUi = null;
+            hideSearchStatusViews(state);
+            return;
+        }
+        AssistantUi ui = new AssistantUi(state, state.aiStatusView, state.aiProgressBar);
+        currentUi = ui;
+        if (state.aiProgressBar != null) {
+            state.aiProgressBar.setVisibility(View.GONE);
+        }
+        if (modelUnavailable) {
+            showUnavailable(ui);
+        } else if (!modelReady) {
+            if (state.aiStatusView != null) {
+                state.aiStatusView.setVisibility(View.GONE);
+            }
+            checkModelStatus(ui);
+        } else if (state.aiStatusView != null) {
+            state.aiStatusView.setVisibility(View.GONE);
+        }
+    }
+
+    static void detachSearch(DialogState state) {
+        cancelPendingRun();
+        activeRequestId++;
+        currentUi = null;
+        hideSearchStatusViews(state);
+    }
+
+    static void onSearchQueryChanged(DialogState state, String rawQuery) {
+        cancelPendingRun();
+        activeRequestId++;
+        clearLastResults();
+        if (state.aiProgressBar != null) {
+            state.aiProgressBar.setVisibility(View.GONE);
+        }
+        AssistantUi ui = currentUi;
+        if (ui != null) {
+            hideLookingStatus(ui);
+        }
+        if (!isEnabled(state.context)) {
+            return;
+        }
+        String trimmed = rawQuery != null ? rawQuery.trim() : "";
+        if (countWords(trimmed) < MIN_TYPING_AI_WORDS) {
+            return;
+        }
+        if (ui == null || ui.state != state) {
+            attachSearch(state);
+            ui = currentUi;
+        }
+        if (ui == null || !ui.isActive()) {
+            return;
+        }
+        final int reqId = activeRequestId;
+        final AssistantUi targetUi = ui;
+        Runnable task = () -> {
+            pendingKeywordRun = null;
+            if (reqId != activeRequestId || !targetUi.isActive()) {
+                return;
+            }
+            if (!trimmed.equals(currentTrimmedQuery(state))) {
+                return;
+            }
+            renderKeywordResults(targetUi, trimmed, reqId, false);
+        };
+        pendingKeywordRun = task;
+        MAIN_HANDLER.postDelayed(task, TYPING_DELAY_MS);
+    }
+
+    static void submitSearch(DialogState state, String rawQuery) {
+        if (!isEnabled(state.context)) {
+            return;
+        }
+        String query = rawQuery != null ? rawQuery.trim() : "";
+        if (query.isEmpty()) {
+            return;
+        }
+        cancelPendingRun();
+        if (currentUi == null || currentUi.state != state) {
+            attachSearch(state);
+        }
+        AssistantUi ui = currentUi;
+        if (ui == null || !ui.isActive()) {
+            return;
+        }
+        final int reqId = ++activeRequestId;
+        if (modelReady && !modelUnavailable && modelFutures != null) {
+            setLoading(ui, true);
+            runModelQuery(ui, query, reqId);
+        } else {
+            renderKeywordResults(ui, query, reqId, false);
+        }
+    }
+
+    static void onToggleChanged(DialogState state) {
+        if (!isEnabled(state.context)) {
+            detachSearch(state);
+            clearLastResults();
+        } else if (state.searching) {
+            attachSearch(state);
+        }
+    }
+
+    private static void cancelPendingRun() {
+        if (pendingKeywordRun != null) {
+            MAIN_HANDLER.removeCallbacks(pendingKeywordRun);
+            pendingKeywordRun = null;
+        }
+    }
+
+    private static int countWords(String trimmed) {
+        if (trimmed.isEmpty()) {
+            return 0;
+        }
+        return trimmed.split("\\s+").length;
+    }
+
+    private static String currentTrimmedQuery(DialogState state) {
+        if (state.searchInput == null || state.searchInput.getText() == null) {
+            return "";
+        }
+        return state.searchInput.getText().toString().trim();
+    }
+
+    private static void hideSearchStatusViews(DialogState state) {
+        if (state.aiStatusView != null) {
+            state.aiStatusView.setVisibility(View.GONE);
+        }
+        if (state.aiProgressBar != null) {
+            state.aiProgressBar.setVisibility(View.GONE);
+        }
+    }
+
+    static void onDialogDismissed() {
+        cancelPendingRun();
+        activeRequestId++;
+        currentUi = null;
+        clearLastResults();
         downloadInProgress = false;
         lastDownloadPercent = -1;
         modelReady = false;
@@ -798,42 +831,21 @@ final class SettingsAssistant {
     }
 
     private static void showUnavailable(AssistantUi ui) {
-        if (!ui.isActive()) {
-            return;
+        if (ui.isActive() && ui.statusView != null) {
+            ui.statusView.setVisibility(View.GONE);
         }
-        showStatusText(ui, BinocularsMods.getString(ui.state.context, "bin0culars_assistant_unavailable"));
     }
 
     private static void showStatusText(AssistantUi ui, String text) {
-        if (!ui.isActive() || text == null || text.isEmpty()) {
+        if (!ui.isActive() || ui.statusView == null || text == null || text.isEmpty()) {
             return;
         }
         ui.statusView.setText(text);
         ui.statusView.setVisibility(View.VISIBLE);
     }
 
-    private static void submitQuery(AssistantUi ui) {
-        if (!ui.isActive()) {
-            return;
-        }
-        String query = ui.input.getText() != null ? ui.input.getText().toString().trim() : "";
-        if (query.isEmpty()) {
-            return;
-        }
-        DialogState state = ui.state;
-        BinocularsMods.hideKeyboard(state, ui.input);
-        final int reqId = ++activeRequestId;
-
-        if (modelReady && !modelUnavailable && modelFutures != null) {
-            setLoading(ui, true);
-            runModelQuery(ui, query, reqId);
-        } else {
-            renderKeywordResults(ui, query, reqId, false);
-        }
-    }
-
     private static void hideLookingStatus(AssistantUi ui) {
-        if (ui.isActive() && modelReady && !modelUnavailable) {
+        if (ui.isActive() && ui.statusView != null && modelReady && !modelUnavailable) {
             ui.statusView.setVisibility(View.GONE);
         }
     }
@@ -1160,9 +1172,9 @@ final class SettingsAssistant {
     }
 
     private static void setLoading(AssistantUi ui, boolean loading) {
-        ui.sendButton.setEnabled(!loading);
-        ui.sendButton.setAlpha(loading ? 0.4f : 1.0f);
-        ui.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
+        if (ui.progressBar != null) {
+            ui.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
+        }
     }
 
     private static List<MatchResult> mergeKeywordFallbacks(
@@ -1924,7 +1936,7 @@ final class SettingsAssistant {
             List<MatchResult> matches,
             List<MatchResult> moreMatches,
             List<BuiltInResult> builtIns) {
-        if (!ui.isActive()) {
+        if (!ui.isActive() || !query.equals(currentTrimmedQuery(ui.state))) {
             return;
         }
         hideLookingStatus(ui);
@@ -1933,14 +1945,24 @@ final class SettingsAssistant {
         lastMoreResults = moreMatches != null ? new ArrayList<>(moreMatches) : Collections.emptyList();
         lastBuiltInResults = builtIns != null ? new ArrayList<>(builtIns) : Collections.emptyList();
         lastOffTopicQuip = null;
-        DialogState state = ui.state;
+        BinocularsMods.renderSearchResults(ui.state, query);
+    }
+
+    static Set<String> renderAiResults(DialogState state, LinearLayout container, String query) {
+        Set<String> shownKeys = new HashSet<>();
+        if (lastOffTopicQuip != null) {
+            container.addView(buildOffTopicCard(state, lastOffTopicQuip));
+            return shownKeys;
+        }
+
         Context context = state.context;
-        state.viewHolders.clear();
-        ui.resultsContainer.removeAllViews();
+        List<MatchResult> matches = lastResults != null ? lastResults : Collections.emptyList();
+        List<MatchResult> moreMatches = lastMoreResults != null ? lastMoreResults : Collections.emptyList();
+        List<BuiltInResult> builtIns = lastBuiltInResults != null ? lastBuiltInResults : Collections.emptyList();
 
         boolean hasBuiltInTitleMatch = false;
         List<BuiltInResult> orderedBuiltIns = builtIns;
-        if (builtIns != null && !builtIns.isEmpty()) {
+        if (!builtIns.isEmpty()) {
             List<BuiltInResult> titleBuiltIns = new ArrayList<>();
             List<BuiltInResult> otherBuiltIns = new ArrayList<>();
             for (BuiltInResult item : builtIns) {
@@ -1959,21 +1981,22 @@ final class SettingsAssistant {
         }
 
         if (matches.isEmpty()) {
-            ui.resultsContainer.addView(buildNoMatchBanner(state, query));
-            if (orderedBuiltIns != null && !orderedBuiltIns.isEmpty()) {
-                renderBuiltInSection(ui, orderedBuiltIns);
+            container.addView(buildNoMatchBanner(state, query));
+            if (!orderedBuiltIns.isEmpty()) {
+                renderBuiltInSection(state, container, orderedBuiltIns);
             }
-            return;
+            return shownKeys;
         }
 
         if (hasBuiltInTitleMatch) {
-            renderBuiltInSection(ui, orderedBuiltIns);
+            renderBuiltInSection(state, container, orderedBuiltIns);
         }
 
         int rowStartPad = BinocularsMods.dp(context, 16);
         int reasonBottomPad = BinocularsMods.dp(context, 8);
         for (MatchResult match : matches) {
-            ui.resultsContainer.addView(BinocularsMods.buildSettingRow(state, match.entry, true));
+            shownKeys.add(match.entry.key);
+            container.addView(BinocularsMods.buildSettingRow(state, match.entry, true));
             if (match.reason != null && !match.reason.isEmpty()) {
                 TextView reasonView = new TextView(context);
                 reasonView.setLayoutParams(new LinearLayout.LayoutParams(
@@ -1986,25 +2009,50 @@ final class SettingsAssistant {
                 if (state.textColorSecondary != 0) {
                     reasonView.setTextColor(state.textColorSecondary);
                 }
-                ui.resultsContainer.addView(reasonView);
+                container.addView(reasonView);
             }
         }
 
-        if (!hasBuiltInTitleMatch && orderedBuiltIns != null && !orderedBuiltIns.isEmpty()) {
-            renderBuiltInSection(ui, orderedBuiltIns);
+        if (!hasBuiltInTitleMatch && !orderedBuiltIns.isEmpty()) {
+            renderBuiltInSection(state, container, orderedBuiltIns);
         }
 
-        if (moreMatches != null && !moreMatches.isEmpty()) {
+        if (!moreMatches.isEmpty()) {
             String moreTitle = BinocularsMods.getString(context, "bin0culars_assistant_more");
             if (!moreTitle.isEmpty()) {
-                ui.resultsContainer.addView(buildSectionHeader(state, moreTitle));
+                container.addView(buildSectionHeader(state, moreTitle));
             }
             for (MatchResult extra : moreMatches) {
-                ui.resultsContainer.addView(BinocularsMods.buildSettingRow(state, extra.entry, true));
+                shownKeys.add(extra.entry.key);
+                container.addView(BinocularsMods.buildSettingRow(state, extra.entry, true));
             }
         }
-        BinocularsMods.updateSubSwitches(state.viewHolders);
+        return shownKeys;
+    }
 
+    static void appendAiFooter(DialogState state, LinearLayout container, String query) {
+        if (lastOffTopicQuip != null) {
+            Button githubButton = buildGitHubTextButton(
+                    state,
+                    BinocularsMods.getString(state.context, "bin0culars_assistant_offtopic_github"),
+                    query);
+            githubButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            if (state.textColorSecondary != 0) {
+                githubButton.setTextColor(state.textColorSecondary);
+            }
+            int sideMargin = BinocularsMods.dp(state.context, 16);
+            LinearLayout.LayoutParams btnParams = (LinearLayout.LayoutParams) githubButton.getLayoutParams();
+            btnParams.setMarginStart(sideMargin);
+            btnParams.setMarginEnd(sideMargin);
+            githubButton.setLayoutParams(btnParams);
+            container.addView(githubButton);
+            return;
+        }
+        if (lastResults == null || lastResults.isEmpty()) {
+            return;
+        }
+        Context context = state.context;
+        int rowStartPad = BinocularsMods.dp(context, 16);
         LinearLayout footer = new LinearLayout(context);
         LinearLayout.LayoutParams footerParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -2022,7 +2070,7 @@ final class SettingsAssistant {
         footer.addView(requestButton);
         footer.addView(buildGitHubHelpText(state, 0));
 
-        ui.resultsContainer.addView(footer);
+        container.addView(footer);
     }
 
     private static TextView buildSectionHeader(DialogState state, String title) {
@@ -2044,13 +2092,13 @@ final class SettingsAssistant {
         return header;
     }
 
-    private static void renderBuiltInSection(AssistantUi ui, List<BuiltInResult> builtIns) {
-        DialogState state = ui.state;
+    private static void renderBuiltInSection(
+            DialogState state, LinearLayout container, List<BuiltInResult> builtIns) {
         Context context = state.context;
         int rowStartPad = BinocularsMods.dp(context, 16);
         String headerTitle = BinocularsMods.getString(context, "bin0culars_assistant_builtin_header");
         if (!headerTitle.isEmpty()) {
-            ui.resultsContainer.addView(buildSectionHeader(state, headerTitle));
+            container.addView(buildSectionHeader(state, headerTitle));
         }
         String cdFormat = BinocularsMods.getString(context, "bin0culars_assistant_builtin_open_cd");
         for (BuiltInResult item : builtIns) {
@@ -2102,14 +2150,14 @@ final class SettingsAssistant {
             if (item.reason != null && !item.reason.isEmpty()) {
                 row.addView(buildSecondaryLine(state, item.reason, 4));
             }
-            ui.resultsContainer.addView(row);
+            container.addView(row);
         }
         String helpText = BinocularsMods.getString(context, "bin0culars_assistant_builtin_help");
         if (!helpText.isEmpty()) {
             TextView helpView = buildSecondaryLine(state, helpText, 0);
             helpView.setPaddingRelative(
                     rowStartPad, BinocularsMods.dp(context, 4), rowStartPad, BinocularsMods.dp(context, 8));
-            ui.resultsContainer.addView(helpView);
+            container.addView(helpView);
         }
     }
 
@@ -2132,7 +2180,7 @@ final class SettingsAssistant {
     }
 
     private static void renderOffTopic(AssistantUi ui, String query, String quip) {
-        if (!ui.isActive()) {
+        if (!ui.isActive() || !query.equals(currentTrimmedQuery(ui.state))) {
             return;
         }
         hideLookingStatus(ui);
@@ -2141,10 +2189,7 @@ final class SettingsAssistant {
         lastMoreResults = Collections.emptyList();
         lastBuiltInResults = Collections.emptyList();
         lastOffTopicQuip = quip;
-        DialogState state = ui.state;
-        state.viewHolders.clear();
-        ui.resultsContainer.removeAllViews();
-        ui.resultsContainer.addView(buildOffTopicBanner(state, query, quip));
+        BinocularsMods.renderSearchResults(ui.state, query);
     }
 
     private static LinearLayout buildBannerCard(DialogState state, String titleText) {
@@ -2161,7 +2206,7 @@ final class SettingsAssistant {
         banner.setOrientation(LinearLayout.VERTICAL);
         int pad = BinocularsMods.dp(context, 16);
         banner.setPaddingRelative(pad, pad, pad, pad);
-        banner.setBackground(buildTintedBackground(state, 16f, true, 26));
+        banner.setBackground(buildTintedBackground(state, 16f, 26));
 
         if (titleText != null && !titleText.isEmpty()) {
             TextView titleView = new TextView(context);
@@ -2197,15 +2242,8 @@ final class SettingsAssistant {
         return banner;
     }
 
-    private static View buildOffTopicBanner(DialogState state, String query, String quip) {
+    private static View buildOffTopicCard(DialogState state, String quip) {
         Context context = state.context;
-        LinearLayout wrapper = new LinearLayout(context);
-        wrapper.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
-        wrapper.setOrientation(LinearLayout.VERTICAL);
-
         LinearLayout banner = buildBannerCard(state, quip);
         TextView noteView = new TextView(context);
         LinearLayout.LayoutParams noteParams = new LinearLayout.LayoutParams(
@@ -2222,24 +2260,7 @@ final class SettingsAssistant {
             noteView.setTextColor(state.textColorSecondary);
         }
         banner.addView(noteView);
-        wrapper.addView(banner);
-
-        Button githubButton = buildGitHubTextButton(
-                state,
-                BinocularsMods.getString(context, "bin0culars_assistant_offtopic_github"),
-                query);
-        githubButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        if (state.textColorSecondary != 0) {
-            githubButton.setTextColor(state.textColorSecondary);
-        }
-        int sideMargin = BinocularsMods.dp(context, 16);
-        LinearLayout.LayoutParams btnParams = (LinearLayout.LayoutParams) githubButton.getLayoutParams();
-        btnParams.setMarginStart(sideMargin);
-        btnParams.setMarginEnd(sideMargin);
-        githubButton.setLayoutParams(btnParams);
-        wrapper.addView(githubButton);
-
-        return wrapper;
+        return banner;
     }
 
     private static Button buildGitHubTextButton(DialogState state, String label, String query) {
@@ -2359,8 +2380,8 @@ final class SettingsAssistant {
     }
 
     private static GradientDrawable buildTintedBackground(
-            DialogState state, float cornerDp, boolean useAccent, int alpha) {
-        int base = useAccent && state.colorAccent != 0 ? state.colorAccent : state.textColorPrimary;
+            DialogState state, float cornerDp, int alpha) {
+        int base = state.colorAccent != 0 ? state.colorAccent : state.textColorPrimary;
         int tint = base != 0
                 ? Color.argb(alpha, Color.red(base), Color.green(base), Color.blue(base))
                 : 0x14888888;
