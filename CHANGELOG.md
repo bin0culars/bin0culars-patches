@@ -1,3 +1,9 @@
+## [1.24.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0...v1.24.0-dev.1) (2026-12-07)
+
+### ✨ New Features
+
+* **reddit:** Navigation bar templates match the latest system bars, add HarmonyOS and My template ([#180](https://github.com/bin0culars/bin0culars-patches/issues/180)) ([6cb2a4c](https://github.com/bin0culars/bin0culars-patches/commit/6cb2a4c60f462eb9db13a0ed12410cf24941a0da))
+
 ## [1.23.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.22.0...v1.23.0) (2026-12-07)
 
 ### ✨ New Features
