@@ -23,6 +23,9 @@ data class GboardModsSetting(
     val summary: String,
     val default: Boolean = false,
     val order: Int = 100,
+    val textPref: String? = null,
+    val textTitle: String = "",
+    val textHint: String = "",
     val flags: List<GboardFlagOverride>,
 )
 
@@ -49,6 +52,9 @@ private fun settingError(setting: GboardModsSetting): String? = when {
 
     registeredSettings.any { it.key == setting.key } ->
         "Duplicate setting key: '${setting.key}'"
+
+    setting.textPref != null && !identifierRegex.matches(setting.textPref) ->
+        "Text pref '${setting.textPref}' must match [a-z0-9_]+"
 
     setting.flags.isEmpty() ->
         "Setting '${setting.key}' must declare at least one flag override"

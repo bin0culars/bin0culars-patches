@@ -2,6 +2,7 @@ package app.bin0culars.extension.gboard.settings;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.preference.PreferenceManager;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -36,16 +37,19 @@ public final class GboardMods {
         public final String sectionId;
         public final boolean defaultBoolean;
         public final List<FlagOverride> flags;
+        public final String textPref;
 
         SettingEntry(
                 String key,
                 String sectionId,
                 boolean defaultBoolean,
-                List<FlagOverride> flags) {
+                List<FlagOverride> flags,
+                String textPref) {
             this.key = key;
             this.sectionId = sectionId;
             this.defaultBoolean = defaultBoolean;
             this.flags = Collections.unmodifiableList(flags);
+            this.textPref = textPref;
         }
     }
 
@@ -123,7 +127,8 @@ public final class GboardMods {
             if (key.isEmpty() || sectionId.isEmpty() || flags.isEmpty()) {
                 continue;
             }
-            SettingEntry entry = new SettingEntry(key, sectionId, defaultBoolean, flags);
+            String textPref = parts.length > 4 && !parts[4].isEmpty() ? parts[4] : null;
+            SettingEntry entry = new SettingEntry(key, sectionId, defaultBoolean, flags, textPref);
             entries.add(entry);
             entryByKey.put(key, entry);
             for (FlagOverride flag : flags) {
@@ -300,6 +305,60 @@ public final class GboardMods {
                 prefs.edit().putBoolean(key, enabled).commit();
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static SharedPreferences getGboardDefaultPrefs(Context context) {
+        if (context == null) {
+            return null;
+        }
+        try {
+            Context storageContext = context.isDeviceProtectedStorage()
+                    ? context
+                    : context.createDeviceProtectedStorageContext();
+            if (storageContext == null) {
+                storageContext = context;
+            }
+            return PreferenceManager.getDefaultSharedPreferences(storageContext);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    public static String getGboardText(Context context, String prefKey) {
+        if (prefKey == null || prefKey.isEmpty()) {
+            return "";
+        }
+        try {
+            SharedPreferences prefs = getGboardDefaultPrefs(context);
+            if (prefs == null) {
+                return "";
+            }
+            String value = prefs.getString(prefKey, "");
+            return value != null ? value : "";
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static boolean setGboardText(Context context, String prefKey, String value) {
+        if (prefKey == null || prefKey.isEmpty()) {
+            return false;
+        }
+        try {
+            SharedPreferences prefs = getGboardDefaultPrefs(context);
+            if (prefs == null) {
+                return false;
+            }
+            SharedPreferences.Editor editor = prefs.edit();
+            if (value == null || value.isEmpty()) {
+                editor.remove(prefKey);
+            } else {
+                editor.putString(prefKey, value);
+            }
+            return editor.commit();
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 
