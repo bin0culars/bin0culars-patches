@@ -4,7 +4,7 @@ Patches for apps patched with [Morphe](https://morphe.software), made by bin0cul
 
 ## ❓ About
 
-bin0culars patches adds quality-of-life and layout changes to Android apps. It currently targets Reddit: tablet layouts, a customizable glass navigation bar, Material You wallpaper colors, feed and comment tweaks, media and sharing improvements, and tracker removal. Everything is built to work alongside Morphe's own Reddit patches.
+bin0culars patches adds quality-of-life and layout changes to Android apps. It currently targets Reddit and Gboard. For Reddit: tablet layouts, a customizable glass navigation bar, Material You wallpaper colors, feed and comment tweaks, media and sharing improvements, and tracker removal. Everything is built to work alongside Morphe's own Reddit patches. For Gboard: Rambler (Gemini voice typing) settings and privacy tweaks.
 
 ### How to use these patches
 
@@ -165,6 +165,27 @@ Morphe Manager's simple mode patches each app from one source. To combine these 
 4. Tap Patch and confirm **Proceed anyway** on the "Multiple patch sources selected" notice.
 
 Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
+
+## ⌨️ Gboard
+
+### Highlights
+
+- **Rambler (Gemini voice typing)**
+  - Turn on Rambler: turns on Rambler on devices that don't have it yet. Then pick it in Gboard's Voice typing settings → Dictation type. Google's server decides whether it answers. Off by default.
+  - Voice correction list: shows Rambler's hidden list of words it keeps getting wrong, with import and export (Voice typing → Rambler → Voice corrections).
+  - Keep clean-up on undo: after you undo Rambler's tidied-up text, you can switch back to it.
+  - Calmer animations: no moving dots, colour glow or toolbar animations while Rambler listens.
+  - Hide Rambler promos: no promo banners, surveys or tooltips for Rambler.
+- **Privacy**
+  - Don't keep Rambler voice clips: Gboard stops saving your Rambler recordings on the device for training.
+
+### Settings
+
+All Gboard patches are controlled from Gboard settings → **bin0culars mods**, grouped into Voice typing and Privacy. Changes apply after a restart: tap **Restart** in the banner that appears.
+
+Gboard comes preinstalled on most phones, so a patched copy can't replace it. Add Morphe's **Clone app** patch (Morphe Patches, Expert mode) to install it next to the original, then choose it in Android Settings → Keyboard.
+
+Tested on Gboard 18.8.3 (arm64).
 
 ## 🐛 Issues and requests
 
