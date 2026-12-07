@@ -1,3 +1,9 @@
+## [1.23.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.6...v1.23.0-dev.7) (2026-12-07)
+
+### ✨ New Features
+
+* **reddit:** AI search runs by itself a moment after you stop typing ([#179](https://github.com/bin0culars/bin0culars-patches/issues/179)) ([f5d0990](https://github.com/bin0culars/bin0culars-patches/commit/f5d099087d6f2b9e818aa6b50f3fee1cd44dcae9))
+
 ## [1.23.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.5...v1.23.0-dev.6) (2026-12-07)
 
 ### ✨ New Features
