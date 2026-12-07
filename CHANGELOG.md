@@ -1,3 +1,9 @@
+## [1.23.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.4...v1.23.0-dev.5) (2026-12-07)
+
+### ✨ New Features
+
+* **reddit:** hidden AI search hints for every bin0culars mods setting ([#177](https://github.com/bin0culars/bin0culars-patches/issues/177)) ([b1425b0](https://github.com/bin0culars/bin0culars-patches/commit/b1425b088c14eb9bce5174b977a1ee6b77ac3dd4))
+
 ## [1.23.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0-dev.3...v1.23.0-dev.4) (2026-12-07)
 
 ### ✨ New Features
