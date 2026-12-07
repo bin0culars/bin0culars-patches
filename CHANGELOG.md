@@ -1,3 +1,9 @@
+## [1.24.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.2...v1.24.0-dev.3) (2026-12-07)
+
+### ✨ New Features
+
+* **gboard:** bin0culars mods for Gboard with Rambler settings ([#184](https://github.com/bin0culars/bin0culars-patches/issues/184)) ([bce51e6](https://github.com/bin0culars/bin0culars-patches/commit/bce51e6859e126ebaa8b4983bf94a1f9f57da7ee))
+
 ## [1.24.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-07)
 
 ### ✨ New Features

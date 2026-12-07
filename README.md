@@ -17,7 +17,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.24.0-dev.2](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.24.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;42 patches total
+> **[v1.24.0-dev.3](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.24.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;48 patches total
 <details open>
 <summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;42 patches</summary>
 <br>
@@ -73,6 +73,28 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Video playback speed](#video-playback-speed) | Adds Reddit's playback speed controls to the full-screen video player. Turn it on in Settings → bin0culars mods. |  |
 | [Volume key navigation](#volume-key-navigation) | Volume down jumps to the next post on feeds and the next top-level comment on a post's page; volume up goes back. Normal volume while media plays. Turn it on in Settings → bin0culars mods. |  |
 | [Wallpaper colors](#wallpaper-colors) | Recolors Reddit's blue accents and grey surfaces to match your wallpaper (Android 12+). Turn it on in Settings → bin0culars mods. |  |
+
+</details>
+
+<details open>
+<summary>📦 Gboard&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
+<br>
+
+**Package name:** `com.google.android.inputmethod.latin`
+
+**🎯 Supported versions:**
+
+| 18.8.3.1022711984-release-arm64-v8a |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Calmer Rambler animations](#calmer-rambler-animations) | Turns off Rambler's moving dots, colour glow and toolbar animations. |  |
+| [Don't keep Rambler voice clips](#don-t-keep-rambler-voice-clips) | Stops Gboard keeping Rambler voice recordings on the device for model training. |  |
+| [Hide Rambler promos](#hide-rambler-promos) | Hides Rambler voice typing promo banners, surveys and tooltips. |  |
+| [Keep Rambler clean-up on undo](#keep-rambler-clean-up-on-undo) | Undoing Rambler's clean-up keeps it available so you can switch back. |  |
+| [Rambler voice correction list](#rambler-voice-correction-list) | Shows Rambler's hidden voice correction list setting, with import and export. |  |
+| [Turn on Rambler](#turn-on-rambler) | Turns on Rambler, Gboard's Gemini-powered voice typing, on phones that don't get it yet. Google's server may still refuse it. |  |
 
 </details>
 

@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-07T17:58:17",
-  "description": "## [1.24.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.1...v1.24.0-dev.2) (2026-12-07)\n\n### ✨ New Features\n\n* **reddit:** choose Left or Right for the round search button beside the navigation bar ([#183](https://github.com/bin0culars/bin0culars-patches/issues/183)) ([10fc910](https://github.com/bin0culars/bin0culars-patches/commit/10fc910fed407b2ff303111742fac81cbeae3e1e))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.24.0-dev.2/patches-1.24.0-dev.2.mpp",
+  "created_at": "2026-12-07T18:35:19",
+  "description": "## [1.24.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.2...v1.24.0-dev.3) (2026-12-07)\n\n### ✨ New Features\n\n* **gboard:** bin0culars mods for Gboard with Rambler settings ([#184](https://github.com/bin0culars/bin0culars-patches/issues/184)) ([bce51e6](https://github.com/bin0culars/bin0culars-patches/commit/bce51e6859e126ebaa8b4983bf94a1f9f57da7ee))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.24.0-dev.3/patches-1.24.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.24.0-dev.2",
+  "version": "1.24.0-dev.3",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }
