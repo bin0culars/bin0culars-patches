@@ -207,16 +207,40 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
   - Custom instructions: standing instructions Rambler follows every time you dictate, such as "Use British spelling". Tap the line under the setting to write them.
   - Toolbar at the cursor: Rambler's toolbar sits next to where you're typing.
   - Compact toolbar: a smaller Rambler toolbar with the extra buttons in a menu.
+  - Rambler correction settings: shows "Use dictionary words" and "Clear all corrected words" in Gboard's Rambler voice settings.
 - **Voice typing**
   - Enter key while dictating: send or start a new line without leaving voice typing.
   - Beep when listening stops. It plays at your system (ring) volume.
   - Automatic punctuation from Google's voice typing server.
+  - Seamless voice typing: shows Gboard's own "Seamless voice typing" switch in Voice typing settings, so voice typing starts when the keyboard opens.
+- **Typing**
+  - Free cursor: hold the space bar, then slide to move the cursor up, down and sideways like a trackpad.
+  - Keep my capitals: autocorrect won't change capital letters you typed on purpose.
+  - No Emoji Kitchen suggestions: Gboard won't pop up Emoji Kitchen stickers while you type. Emoji Kitchen itself still works.
+  - Full keyboard option: shows Gboard's hidden "Show accessibility layout" switch (Preferences → Layout), which adds Esc, F1–F12, Tab, Ctrl, Alt and arrow keys. A patch with no settings row.
+  - Physical keyboard auto-capitalization: shows Gboard's own Auto-capitalization switch in Settings → Physical keyboard, for keyboard covers and Bluetooth keyboards.
+  - Touch and hold for numbers option: shows Gboard's own "Touch & hold keys for numbers" switch in Preferences.
+  - Grammar check: turns on Gboard's grammar checker (blue underlines). Works when this Gboard is the system spell checker.
+  - Swipe down on space to hide: swipe down from the space bar to hide the keyboard. A patch with no settings row: turn it on in Morphe Manager (off by default).
+- **Layout** (sliders: turn the switch on, then pick the size)
+  - Narrower keyboard in landscape: space on both sides of the keyboard when the screen is sideways, 0–400 dp per side. Made for tablets.
+  - Keyboard height in landscape and in portrait: 50–150%, on top of Gboard's own height setting.
+  - Split keyboard width: total width of the split keyboard on tablets and foldables, 400–1000 dp.
+  - Trackpad key in split keyboard: a trackpad key in the gap between the two halves of the split keyboard. Needs Free cursor on.
+- **Clipboard**
+  - Longer clipboard history: adds 2 days, 3 days and a week to Gboard's own "Keep clipboard history for" setting.
+  - Paste as plain text: when you copy formatted text, a second suggestion pastes it without formatting.
+- **Appearance**
+  - Toolbar icons: how many icons fit on Gboard's top toolbar, 3–8.
+  - Rounded keyboard corners: rounds the top corners of the keyboard, 4–40 dp.
+- **Other**
+  - Hide tips and promos: no layout, handwriting, language, font size or autofill tips and banners.
 - **Privacy**
   - Don't keep Rambler voice clips: Gboard stops saving your Rambler recordings on the device for training.
 
 ### Settings
 
-All Gboard patches are controlled from Gboard settings → **bin0culars mods**, grouped into Voice typing and Privacy. Changes apply after a restart: tap **Restart** in the banner that appears.
+All Gboard patches are controlled from Gboard settings → **bin0culars mods**: a search bar on top (finds settings by name or by related words) and one page per category: Voice typing, Typing, Layout, Clipboard, Privacy, Appearance and Other. Changes apply after a restart: tap **Restart** in the banner that appears.
 
 Gboard comes preinstalled on most phones, so a patched copy can't replace it. Add Morphe's **Clone app** patch (Morphe Patches, Expert mode) to install it next to the original, then choose it in Android Settings → Keyboard.
 

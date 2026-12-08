@@ -25,6 +25,7 @@ val hideRamblerPromosPatch =
                     section = GboardModsSection.VOICE,
                     title = "Hide Rambler promos",
                     summary = "No promo banners, surveys or tooltips for Rambler voice typing",
+                    aiHint = "ads, banners, popups, surveys, tips, nag",
                     default = true,
                     flags = listOf(
                         GboardFlagOverride("agentic_dictation_enable_promo_banner", false),

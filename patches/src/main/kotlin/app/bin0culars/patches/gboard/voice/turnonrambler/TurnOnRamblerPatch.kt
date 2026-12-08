@@ -25,6 +25,7 @@ val turnOnRamblerPatch =
                     section = GboardModsSection.VOICE,
                     title = "Turn on Rambler",
                     summary = "Gemini voice typing. Choose it in Gboard's Voice typing settings. Google may still turn it away",
+                    aiHint = "gemini dictation, ai voice typing, enable rambler, new voice input",
                     default = false,
                     order = 0,
                     flags = listOf(

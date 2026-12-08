@@ -25,6 +25,7 @@ val compactRamblerToolbarPatch =
                     section = GboardModsSection.VOICE,
                     title = "Compact toolbar",
                     summary = "A smaller Rambler toolbar with the extra buttons in a menu",
+                    aiHint = "smaller bar, small toolbar, overflow menu, less space",
                     default = false,
                     flags = listOf(
                         GboardFlagOverride("enable_rambler_al_toolbar", true),

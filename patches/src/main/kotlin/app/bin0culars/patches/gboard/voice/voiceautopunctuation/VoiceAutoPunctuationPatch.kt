@@ -25,6 +25,7 @@ val voiceAutoPunctuationPatch =
                     section = GboardModsSection.VOICE,
                     title = "Automatic punctuation",
                     summary = "Google's server adds commas and full stops as you speak",
+                    aiHint = "commas, periods, full stops, punctuation, voice",
                     default = false,
                     flags = listOf(
                         GboardFlagOverride("enable_s3_auto_punctuation", true),

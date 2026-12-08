@@ -25,6 +25,7 @@ val voiceEndBeepPatch =
                     section = GboardModsSection.VOICE,
                     title = "Beep when listening stops",
                     summary = "A short sound when Gboard stops listening",
+                    aiHint = "sound, chime, tone, stop listening, audio feedback",
                     default = false,
                     flags = listOf(
                         GboardFlagOverride("enable_beep_sound_at_recognition_end", true),

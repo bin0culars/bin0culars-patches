@@ -10,7 +10,9 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.util.p0Register
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -36,12 +38,66 @@ private val BINOCULARS_ICON_XML = """
 private fun encodeFlag(flag: GboardFlagOverride): String {
     val typedValue = when (val value = flag.value) {
         is Boolean -> "b:${if (value) "1" else "0"}"
+
         is Long -> "l:$value"
+
         is Double -> "d:$value"
+
         is String -> "s:$value"
+
+        is GboardSliderValue -> {
+            val typeChar = when (value.type) {
+                GboardSliderType.STRING -> 's'
+                GboardSliderType.LONG -> 'l'
+                GboardSliderType.DOUBLE -> 'd'
+            }
+            "v$typeChar:${value.scale}"
+        }
+
         else -> throw PatchException("Unsupported flag value type for '${flag.name}'")
     }
     return "${flag.name}=$typedValue"
+}
+
+private fun MutableMethod.hookFlagOverride(nameParamOffset: Int) {
+    val lastIndex = instructions.lastIndex
+    val returnInstruction = getInstruction<OneRegisterInstruction>(lastIndex)
+    if (returnInstruction.opcode != Opcode.RETURN_OBJECT) {
+        throw PatchException("Expected return-object at end of $name, found ${returnInstruction.opcode}")
+    }
+    val flagRegister = returnInstruction.registerA
+    val nameRegister = p0Register + nameParamOffset
+    addInstructions(
+        lastIndex,
+        "invoke-static { v$flagRegister, v$nameRegister }, $FLAGS_EXTENSION_CLASS->applyOverride(Ljava/lang/Object;Ljava/lang/String;)V",
+    )
+}
+
+private fun MutableMethod.hookResourceFlagOverride() {
+    val expectedParams = listOf("Ljava/lang/Class;", "Ljava/lang/String;")
+    val invokeIndex = instructions.indexOfFirst { instr ->
+        if (instr.opcode != Opcode.INVOKE_DIRECT || instr !is FiveRegisterInstruction) {
+            return@indexOfFirst false
+        }
+        val ref = (instr as? ReferenceInstruction)?.reference as? MethodReference ?: return@indexOfFirst false
+        ref.parameterTypes.map { it.toString() } == expectedParams
+    }
+    if (invokeIndex == -1) {
+        throw PatchException("Could not find flag creation invoke in $name")
+    }
+
+    val moveResultIndex = invokeIndex + 1
+    val moveResult = instructions.getOrNull(moveResultIndex)
+    if (moveResult?.opcode != Opcode.MOVE_RESULT_OBJECT || moveResult !is OneRegisterInstruction) {
+        throw PatchException("Expected move-result-object after flag creation invoke in $name")
+    }
+
+    val flagRegister = moveResult.registerA
+    val nameRegister = getInstruction<FiveRegisterInstruction>(invokeIndex).registerE
+    addInstructions(
+        moveResultIndex + 1,
+        "invoke-static { v$flagRegister, v$nameRegister }, $FLAGS_EXTENSION_CLASS->applyOverride(Ljava/lang/Object;Ljava/lang/String;)V",
+    )
 }
 
 @Suppress("unused")
@@ -56,19 +112,8 @@ val gboardModsSettingsPatch =
         execute {
             registeredSettings.clear()
 
-            CreateFlagFingerprint.method.apply {
-                val lastIndex = instructions.lastIndex
-                val returnInstruction = getInstruction<OneRegisterInstruction>(lastIndex)
-                if (returnInstruction.opcode != Opcode.RETURN_OBJECT) {
-                    throw PatchException("Expected return-object at end of $name, found ${returnInstruction.opcode}")
-                }
-                val flagRegister = returnInstruction.registerA
-                val nameRegister = p0Register + 2
-                addInstructions(
-                    lastIndex,
-                    "invoke-static { v$flagRegister, v$nameRegister }, $FLAGS_EXTENSION_CLASS->applyOverride(Ljava/lang/Object;Ljava/lang/String;)V",
-                )
-            }
+            CreateFlagFingerprint.method.hookFlagOverride(nameParamOffset = 2)
+            ResourceFlagFingerprint.method.hookResourceFlagOverride()
 
             val signatureStringIndex = SignatureCheckFingerprint.instructionMatches.first().index
             SignatureCheckFingerprint.method.apply {
@@ -106,6 +151,9 @@ val gboardModsSettingsPatch =
                     "bin0culars_gboard_text_save" to "Save",
                     "bin0culars_gboard_text_cancel" to "Cancel",
                     "bin0culars_gboard_text_clear" to "Clear",
+                    "bin0culars_gboard_search_hint" to "Search settings",
+                    "bin0culars_gboard_search_no_results" to "No settings match your search",
+                    "bin0culars_gboard_search_clear" to "Clear search",
                 )
                 for ((name, value) in baseStrings) {
                     strings.root.appendChild("string") {
@@ -172,6 +220,12 @@ val gboardModsSettingsPatch =
                         setAttribute("name", "bin0culars_gboard_${setting.key}_summary")
                         text = setting.summary
                     }
+                    if (setting.aiHint.isNotEmpty()) {
+                        strings.root.appendChild("string") {
+                            setAttribute("name", "bin0culars_gboard_${setting.key}_ai_hint")
+                            text = setting.aiHint
+                        }
+                    }
                     if (setting.textPref != null) {
                         strings.root.appendChild("string") {
                             setAttribute("name", "bin0culars_gboard_${setting.key}_text_title")
@@ -180,6 +234,13 @@ val gboardModsSettingsPatch =
                         strings.root.appendChild("string") {
                             setAttribute("name", "bin0culars_gboard_${setting.key}_text_hint")
                             text = setting.textHint
+                        }
+                    }
+                    if (setting.slider != null) {
+                        strings.root.appendChild("string") {
+                            setAttribute("name", "bin0culars_gboard_${setting.key}_slider_format")
+                            setAttribute("formatted", "false")
+                            text = setting.slider.format
                         }
                     }
                 }
@@ -201,7 +262,8 @@ val gboardModsSettingsPatch =
                 val defaultFlag = if (setting.default) "1" else "0"
                 val flags = setting.flags.joinToString(";", transform = ::encodeFlag)
                 val textPref = setting.textPref.orEmpty()
-                "${setting.key}|${setting.section.id}|$defaultFlag|$flags|$textPref"
+                val slider = setting.slider?.let { "${it.min},${it.max},${it.step},${it.default}" }.orEmpty()
+                "${setting.key}|${setting.section.id}|$defaultFlag|$flags|$textPref|$slider"
             }
 
             val escaped = encoded
