@@ -212,6 +212,7 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
   - Enter key while dictating: send or start a new line without leaving voice typing.
   - Beep when listening stops. It plays at your system (ring) volume.
   - Automatic punctuation from Google's voice typing server.
+  - Seamless voice typing: shows Gboard's own "Seamless voice typing" switch in Voice typing settings, so voice typing starts when the keyboard opens.
 - **Typing**
   - Free cursor: hold the space bar, then slide to move the cursor up, down and sideways like a trackpad.
   - Keep my capitals: autocorrect won't change capital letters you typed on purpose.
@@ -219,6 +220,7 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
   - Full keyboard option: shows Gboard's hidden "Show accessibility layout" switch (Preferences → Layout), which adds Esc, F1–F12, Tab, Ctrl, Alt and arrow keys. A patch with no settings row.
   - Physical keyboard auto-capitalization: shows Gboard's own Auto-capitalization switch in Settings → Physical keyboard, for keyboard covers and Bluetooth keyboards.
   - Touch and hold for numbers option: shows Gboard's own "Touch & hold keys for numbers" switch in Preferences.
+  - Grammar check: turns on Gboard's grammar checker (blue underlines). Works when this Gboard is the system spell checker.
   - Swipe down on space to hide: swipe down from the space bar to hide the keyboard. A patch with no settings row: turn it on in Morphe Manager (off by default).
 - **Layout** (sliders: turn the switch on, then pick the size)
   - Narrower keyboard in landscape: space on both sides of the keyboard when the screen is sideways, 0–400 dp per side. Made for tablets.

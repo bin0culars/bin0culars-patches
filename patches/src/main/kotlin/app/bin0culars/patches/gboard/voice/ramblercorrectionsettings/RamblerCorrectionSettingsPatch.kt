@@ -27,7 +27,7 @@ val ramblerCorrectionSettingsPatch =
                     summary = "Shows \"Use dictionary words\" and \"Clear all corrected words\" in Gboard's Rambler voice settings",
                     aiHint = "learn corrections, corrected words, dictionary, contact names, forget, delete history, voice typing",
                     default = false,
-                    order = 90,
+                    order = 100,
                     flags = listOf(
                         GboardFlagOverride("show_personal_dict_biasing_settings_toggle", true),
                         GboardFlagOverride("show_clear_all_corrected_words_settings", true),
