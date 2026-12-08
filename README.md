@@ -223,6 +223,9 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
 - **Clipboard**
   - Longer clipboard history: adds 2 days, 3 days and a week to Gboard's own "Keep clipboard history for" setting.
   - Paste as plain text: when you copy formatted text, a second suggestion pastes it without formatting.
+- **Appearance**
+  - Toolbar icons: how many icons fit on Gboard's top toolbar, 3–8.
+  - Rounded keyboard corners: rounds the top corners of the keyboard, 4–40 dp.
 - **Other**
   - Hide tips and promos: no layout, handwriting, language, font size or autofill tips and banners.
 - **Privacy**
@@ -230,7 +233,7 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
 
 ### Settings
 
-All Gboard patches are controlled from Gboard settings → **bin0culars mods**: a search bar on top (finds settings by name or by related words) and one page per category: Voice typing, Typing, Layout, Clipboard, Privacy and Other. Changes apply after a restart: tap **Restart** in the banner that appears.
+All Gboard patches are controlled from Gboard settings → **bin0culars mods**: a search bar on top (finds settings by name or by related words) and one page per category: Voice typing, Typing, Layout, Clipboard, Privacy, Appearance and Other. Changes apply after a restart: tap **Restart** in the banner that appears.
 
 Gboard comes preinstalled on most phones, so a patched copy can't replace it. Add Morphe's **Clone app** patch (Morphe Patches, Expert mode) to install it next to the original, then choose it in Android Settings → Keyboard.
 
