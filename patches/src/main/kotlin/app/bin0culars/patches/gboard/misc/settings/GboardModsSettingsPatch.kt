@@ -10,7 +10,9 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.util.p0Register
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -57,6 +59,47 @@ private fun encodeFlag(flag: GboardFlagOverride): String {
     return "${flag.name}=$typedValue"
 }
 
+private fun MutableMethod.hookFlagOverride(nameParamOffset: Int) {
+    val lastIndex = instructions.lastIndex
+    val returnInstruction = getInstruction<OneRegisterInstruction>(lastIndex)
+    if (returnInstruction.opcode != Opcode.RETURN_OBJECT) {
+        throw PatchException("Expected return-object at end of $name, found ${returnInstruction.opcode}")
+    }
+    val flagRegister = returnInstruction.registerA
+    val nameRegister = p0Register + nameParamOffset
+    addInstructions(
+        lastIndex,
+        "invoke-static { v$flagRegister, v$nameRegister }, $FLAGS_EXTENSION_CLASS->applyOverride(Ljava/lang/Object;Ljava/lang/String;)V",
+    )
+}
+
+private fun MutableMethod.hookResourceFlagOverride() {
+    val expectedParams = listOf("Ljava/lang/Class;", "Ljava/lang/String;")
+    val invokeIndex = instructions.indexOfFirst { instr ->
+        if (instr.opcode != Opcode.INVOKE_DIRECT || instr !is FiveRegisterInstruction) {
+            return@indexOfFirst false
+        }
+        val ref = (instr as? ReferenceInstruction)?.reference as? MethodReference ?: return@indexOfFirst false
+        ref.parameterTypes.map { it.toString() } == expectedParams
+    }
+    if (invokeIndex == -1) {
+        throw PatchException("Could not find flag creation invoke in $name")
+    }
+
+    val moveResultIndex = invokeIndex + 1
+    val moveResult = instructions.getOrNull(moveResultIndex)
+    if (moveResult?.opcode != Opcode.MOVE_RESULT_OBJECT || moveResult !is OneRegisterInstruction) {
+        throw PatchException("Expected move-result-object after flag creation invoke in $name")
+    }
+
+    val flagRegister = moveResult.registerA
+    val nameRegister = getInstruction<FiveRegisterInstruction>(invokeIndex).registerE
+    addInstructions(
+        moveResultIndex + 1,
+        "invoke-static { v$flagRegister, v$nameRegister }, $FLAGS_EXTENSION_CLASS->applyOverride(Ljava/lang/Object;Ljava/lang/String;)V",
+    )
+}
+
 @Suppress("unused")
 val gboardModsSettingsPatch =
     patch(
@@ -69,19 +112,8 @@ val gboardModsSettingsPatch =
         execute {
             registeredSettings.clear()
 
-            CreateFlagFingerprint.method.apply {
-                val lastIndex = instructions.lastIndex
-                val returnInstruction = getInstruction<OneRegisterInstruction>(lastIndex)
-                if (returnInstruction.opcode != Opcode.RETURN_OBJECT) {
-                    throw PatchException("Expected return-object at end of $name, found ${returnInstruction.opcode}")
-                }
-                val flagRegister = returnInstruction.registerA
-                val nameRegister = p0Register + 2
-                addInstructions(
-                    lastIndex,
-                    "invoke-static { v$flagRegister, v$nameRegister }, $FLAGS_EXTENSION_CLASS->applyOverride(Ljava/lang/Object;Ljava/lang/String;)V",
-                )
-            }
+            CreateFlagFingerprint.method.hookFlagOverride(nameParamOffset = 2)
+            ResourceFlagFingerprint.method.hookResourceFlagOverride()
 
             val signatureStringIndex = SignatureCheckFingerprint.instructionMatches.first().index
             SignatureCheckFingerprint.method.apply {

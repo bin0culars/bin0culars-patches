@@ -18,6 +18,13 @@ internal object CreateFlagFingerprint : Fingerprint(
     parameters = listOf("Ljava/lang/Class;", "Ljava/lang/String;", "Ljava/lang/Object;", "Z"),
 )
 
+internal object ResourceFlagFingerprint : Fingerprint(
+    classFingerprint = FlagManagerDumpFingerprint,
+    accessFlags = listOf(AccessFlags.FINAL),
+    returnType = "L",
+    parameters = listOf("Ljava/lang/String;", "Z"),
+)
+
 internal object SignatureCheckFingerprint : Fingerprint(
     filters = listOf(
         string("APK is signed by unrecognized certificates: "),
