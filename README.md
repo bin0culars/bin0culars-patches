@@ -17,7 +17,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.24.0-dev.4](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.24.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;54 patches total
+> **[v1.24.0-dev.5](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.24.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;73 patches total
 <details open>
 <summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;42 patches</summary>
 <br>
@@ -77,7 +77,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 </details>
 
 <details open>
-<summary>📦 Gboard&nbsp;&nbsp;•&nbsp;&nbsp;12 patches</summary>
+<summary>📦 Gboard&nbsp;&nbsp;•&nbsp;&nbsp;31 patches</summary>
 <br>
 
 **Package name:** `com.google.android.inputmethod.latin`
@@ -92,13 +92,32 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Beep when voice typing stops](#beep-when-voice-typing-stops) | Plays a short sound when Gboard stops listening. |  |
 | [Calmer Rambler animations](#calmer-rambler-animations) | Turns off Rambler's moving dots, colour glow and toolbar animations. |  |
 | [Compact Rambler toolbar](#compact-rambler-toolbar) | Uses Rambler's smaller toolbar with an overflow menu. |  |
+| [Custom keyboard height](#custom-keyboard-height) | Sets the keyboard height in portrait and landscape beyond Gboard's own steps. |  |
 | [Don't keep Rambler voice clips](#don-t-keep-rambler-voice-clips) | Stops Gboard keeping Rambler voice recordings on the device for model training. |  |
 | [Enter key on the voice toolbar](#enter-key-on-the-voice-toolbar) | Adds the Enter/action key to the voice typing toolbar. |  |
+| [Free cursor](#free-cursor) | Turns on Gboard's free cursor: hold the space bar and move the cursor in any direction. |  |
+| [Full keyboard option](#full-keyboard-option) | Shows Gboard's own option for a full keyboard with Esc, Tab, Ctrl and arrow keys. |  |
+| [Grammar check](#grammar-check) | Turns on Gboard's grammar checker. |  |
+| [Hide Gboard tips and promos](#hide-gboard-tips-and-promos) | Hides Gboard's tips, promo banners and feature tooltips. |  |
 | [Hide Rambler promos](#hide-rambler-promos) | Hides Rambler voice typing promo banners, surveys and tooltips. |  |
 | [Keep Rambler clean-up on undo](#keep-rambler-clean-up-on-undo) | Undoing Rambler's clean-up keeps it available so you can switch back. |  |
+| [Keep manual capitals](#keep-manual-capitals) | Autocorrect keeps capital letters you typed yourself. |  |
+| [Keyboard width in landscape](#keyboard-width-in-landscape) | Makes the keyboard narrower when the screen is sideways, with space on both sides. |  |
+| [Longer clipboard history](#longer-clipboard-history) | Lets Gboard keep clipboard history for up to a week. |  |
+| [No Emoji Kitchen suggestions while typing](#no-emoji-kitchen-suggestions-while-typing) | Stops Gboard suggesting Emoji Kitchen stickers as you type. |  |
+| [Paste as plain text chip](#paste-as-plain-text-chip) | Adds a paste as plain text suggestion for formatted text you copied. |  |
+| [Physical keyboard auto-capitalization](#physical-keyboard-auto-capitalization) | Shows Gboard's auto-capitalization setting for physical keyboards. |  |
+| [Rambler correction settings](#rambler-correction-settings) | Shows Gboard's hidden Rambler settings for learning and clearing your corrections. |  |
 | [Rambler custom instructions](#rambler-custom-instructions) | Give Rambler standing instructions, such as British spelling or no emoji. |  |
 | [Rambler toolbar at the cursor](#rambler-toolbar-at-the-cursor) | Shows Rambler's toolbar next to where you're typing instead of at the top of the keyboard. |  |
 | [Rambler voice correction list](#rambler-voice-correction-list) | Shows Rambler's hidden voice correction list setting, with import and export. |  |
+| [Rounded keyboard corners](#rounded-keyboard-corners) | Rounds the top corners of the keyboard. |  |
+| [Seamless voice typing](#seamless-voice-typing) | Shows Gboard's hidden option to start voice typing when the keyboard opens. |  |
+| [Split keyboard width](#split-keyboard-width) | Sets how wide the split keyboard is on tablets and foldables. |  |
+| [Swipe down on space to hide](#swipe-down-on-space-to-hide) | Swipe down on the space bar to hide the keyboard. |  |
+| [Toolbar icon count](#toolbar-icon-count) | Sets how many icons fit on Gboard's top toolbar. |  |
+| [Touch and hold for numbers option](#touch-and-hold-for-numbers-option) | Shows Gboard's hidden switch for touch & hold keys for numbers. |  |
+| [Trackpad key in split keyboard](#trackpad-key-in-split-keyboard) | Adds a trackpad key in the gap of the split keyboard. |  |
 | [Turn on Rambler](#turn-on-rambler) | Turns on Rambler, Gboard's Gemini-powered voice typing, on phones that don't get it yet. Google's server may still refuse it. |  |
 | [Voice typing auto-punctuation](#voice-typing-auto-punctuation) | Turns on automatic punctuation from Google's voice typing server. |  |
 

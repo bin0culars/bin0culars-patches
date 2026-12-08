@@ -1,3 +1,9 @@
+## [1.24.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.4...v1.24.0-dev.5) (2026-12-08)
+
+### ✨ New Features
+
+* **gboard:** settings search, keyboard size sliders, clipboard options and more hidden Gboard settings ([#186](https://github.com/bin0culars/bin0culars-patches/issues/186)) ([935b347](https://github.com/bin0culars/bin0culars-patches/commit/935b34782cc9a042479671ebd0bdb8566df25c90))
+
 ## [1.24.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.3...v1.24.0-dev.4) (2026-12-07)
 
 ### ✨ New Features
