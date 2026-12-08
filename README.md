@@ -216,11 +216,13 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
   - Keep my capitals: autocorrect won't change capital letters you typed on purpose.
   - No Emoji Kitchen suggestions: Gboard won't pop up Emoji Kitchen stickers while you type. Emoji Kitchen itself still works.
   - Full keyboard option: shows Gboard's hidden "Show accessibility layout" switch (Preferences → Layout), which adds Esc, F1–F12, Tab, Ctrl, Alt and arrow keys. A patch with no settings row.
+  - Physical keyboard auto-capitalization: shows Gboard's own Auto-capitalization switch in Settings → Physical keyboard, for keyboard covers and Bluetooth keyboards.
   - Swipe down on space to hide: swipe down from the space bar to hide the keyboard. A patch with no settings row: turn it on in Morphe Manager (off by default).
 - **Layout** (sliders: turn the switch on, then pick the size)
   - Narrower keyboard in landscape: space on both sides of the keyboard when the screen is sideways, 0–400 dp per side. Made for tablets.
   - Keyboard height in landscape and in portrait: 50–150%, on top of Gboard's own height setting.
   - Split keyboard width: total width of the split keyboard on tablets and foldables, 400–1000 dp.
+  - Trackpad key in split keyboard: a trackpad key in the gap between the two halves of the split keyboard. Needs Free cursor on.
 - **Clipboard**
   - Longer clipboard history: adds 2 days, 3 days and a week to Gboard's own "Keep clipboard history for" setting.
   - Paste as plain text: when you copy formatted text, a second suggestion pastes it without formatting.
