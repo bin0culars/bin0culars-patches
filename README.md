@@ -207,6 +207,7 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
   - Custom instructions: standing instructions Rambler follows every time you dictate, such as "Use British spelling". Tap the line under the setting to write them.
   - Toolbar at the cursor: Rambler's toolbar sits next to where you're typing.
   - Compact toolbar: a smaller Rambler toolbar with the extra buttons in a menu.
+  - Rambler correction settings: shows "Use dictionary words" and "Clear all corrected words" in Gboard's Rambler voice settings.
 - **Voice typing**
   - Enter key while dictating: send or start a new line without leaving voice typing.
   - Beep when listening stops. It plays at your system (ring) volume.
@@ -217,6 +218,7 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
   - No Emoji Kitchen suggestions: Gboard won't pop up Emoji Kitchen stickers while you type. Emoji Kitchen itself still works.
   - Full keyboard option: shows Gboard's hidden "Show accessibility layout" switch (Preferences → Layout), which adds Esc, F1–F12, Tab, Ctrl, Alt and arrow keys. A patch with no settings row.
   - Physical keyboard auto-capitalization: shows Gboard's own Auto-capitalization switch in Settings → Physical keyboard, for keyboard covers and Bluetooth keyboards.
+  - Touch and hold for numbers option: shows Gboard's own "Touch & hold keys for numbers" switch in Preferences.
   - Swipe down on space to hide: swipe down from the space bar to hide the keyboard. A patch with no settings row: turn it on in Morphe Manager (off by default).
 - **Layout** (sliders: turn the switch on, then pick the size)
   - Narrower keyboard in landscape: space on both sides of the keyboard when the screen is sideways, 0–400 dp per side. Made for tablets.
