@@ -1,6 +1,5 @@
 package app.bin0culars.patches.reddit.layout.feedcards
 
-import app.bin0culars.patches.reddit.layout.autoscroll.MainActivityResumeFingerprint
 import app.bin0culars.patches.reddit.layout.glassnav.fillBridge
 import app.bin0culars.patches.reddit.layout.glassnav.toSmali
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
@@ -22,8 +21,6 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
-private const val DECK_SHADOW_OVERLAY_CLASS = "Lapp/bin0culars/extension/reddit/DeckShadowOverlay;"
-
 @Suppress("unused")
 val feedCardsPatch = patch(
     name = "Rounded post cards",
@@ -42,10 +39,6 @@ val feedCardsPatch = patch(
         hookBridges()
         hookStackBridges()
         hookFeedSpacing()
-        MainActivityResumeFingerprint.method.addInstructions(
-            0,
-            "invoke-static { p0 }, $DECK_SHADOW_OVERLAY_CLASS->onActivityResumed(Landroid/app/Activity;)V",
-        )
     }
 }
 

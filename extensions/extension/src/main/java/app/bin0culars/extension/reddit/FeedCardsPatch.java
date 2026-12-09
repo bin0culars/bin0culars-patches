@@ -268,7 +268,7 @@ public final class FeedCardsPatch {
                 rank++;
             }
         }
-        DeckShadowOverlay.update(rootW, rootH, rects, rectCount);
+        DeckShadowOverlay.update(root, rootW, rootH, rects, rectCount, CORNER_DP * DENSITY);
     }
 
     private static List<PositionCallback> collectCandidates(Object root, float rootW) {
