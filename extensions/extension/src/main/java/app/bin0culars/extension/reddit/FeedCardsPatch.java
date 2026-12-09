@@ -3,11 +3,14 @@ package app.bin0culars.extension.reddit;
 import android.content.res.Resources;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import kotlin.jvm.functions.Function1;
 
 public final class FeedCardsPatch {
@@ -26,8 +29,11 @@ public final class FeedCardsPatch {
     private static final int EXTRA_DP = 2500;
     private static final float DENSITY = Resources.getSystem().getDisplayMetrics().density;
     private static final IdentityHashMap<Object, PositionCallback> LIVE = new IdentityHashMap<>();
+    private static final Set<String> DECK_FEEDS = Collections.unmodifiableSet(
+            new HashSet<>(Arrays.asList("HOME", "POPULAR", "LATEST", "NEWS", "FOLLOWING")));
     private static volatile Object cachedShape;
     private static volatile boolean deckFeed;
+    private static volatile boolean listDeck;
 
     private FeedCardsPatch() {}
 
@@ -46,7 +52,7 @@ public final class FeedCardsPatch {
                 }
                 current = padded;
             }
-            if (!STACKED) {
+            if (!STACKED || !deckFeed) {
                 return current;
             }
             Object progressState = newFloatState(0f);
@@ -354,23 +360,31 @@ public final class FeedCardsPatch {
     public static float feedSpacingDp(Object feedType) {
         if (!STACKED) {
             deckFeed = false;
+            listDeck = false;
             return 0f;
         }
         try {
-            if (feedType instanceof Enum<?> && "PDP".equals(((Enum<?>) feedType).name())) {
+            if (feedType instanceof Enum<?>) {
+                String name = ((Enum<?>) feedType).name();
+                boolean isDeck = DECK_FEEDS.contains(name);
+                listDeck = isDeck;
+                if (!"PDP".equals(name)) {
+                    deckFeed = isDeck;
+                }
+            } else {
+                listDeck = false;
                 deckFeed = false;
-                return 0f;
             }
-            deckFeed = true;
             return 0f;
         } catch (Throwable ignored) {
             deckFeed = false;
+            listDeck = false;
             return 0f;
         }
     }
 
     public static Object feedListModifier(Object modifier) {
-        if (!deckFeed || modifier == null) {
+        if (!listDeck || modifier == null) {
             return modifier;
         }
         try {

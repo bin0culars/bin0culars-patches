@@ -81,18 +81,6 @@ final class PostSheetDragLayout extends FrameLayout {
     }
 
     @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        DeckShadowOverlay.setSheetAttached(true);
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        super.onDetachedFromWindow();
-        DeckShadowOverlay.setSheetAttached(false);
-    }
-
-    @Override
     public WindowInsets dispatchApplyWindowInsets(WindowInsets insets) {
         if (insets == null) {
             return super.dispatchApplyWindowInsets(null);

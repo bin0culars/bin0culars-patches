@@ -1,5 +1,6 @@
 package app.bin0culars.extension.reddit;
 
+import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.BlurMaskFilter;
@@ -14,10 +15,10 @@ import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
 import java.util.WeakHashMap;
 
 public final class DeckShadowOverlay extends Drawable {
@@ -35,9 +36,13 @@ public final class DeckShadowOverlay extends Drawable {
     private static WeakReference<View> cachedOwner = new WeakReference<>(null);
     private static WeakReference<View> lastHost = new WeakReference<>(null);
     private static final WeakHashMap<View, DeckShadowOverlay> OVERLAYS = new WeakHashMap<>();
-    private static int attachedSheets;
+    private static int backdropId;
+    private static boolean backdropResolved;
 
     private final WeakReference<View> hostRef;
+    private final ViewTreeObserver.OnGlobalLayoutListener layoutListener;
+    private WeakReference<ViewTreeObserver> observerRef = new WeakReference<>(null);
+    private boolean modalVisible;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path cardPath = new Path();
     private final RectF rect = new RectF();
@@ -49,19 +54,66 @@ public final class DeckShadowOverlay extends Drawable {
         this.hostRef = new WeakReference<>(host);
         paint.setStyle(Paint.Style.FILL);
         paint.setMaskFilter(BLUR_FILTER);
+        this.modalVisible = isModalShown(host);
+        this.layoutListener = this::updateModalState;
+        ViewTreeObserver vto = host.getViewTreeObserver();
+        if (vto.isAlive()) {
+            vto.addOnGlobalLayoutListener(layoutListener);
+            this.observerRef = new WeakReference<>(vto);
+        }
     }
 
-    static void setSheetAttached(boolean attached) {
-        if (attached) {
-            attachedSheets++;
-        } else if (attachedSheets > 0) {
-            attachedSheets--;
+    private void detach(View host) {
+        if (host instanceof ViewGroup) {
+            ((ViewGroup) host).getOverlay().remove(this);
         }
-        for (DeckShadowOverlay overlay : new ArrayList<>(OVERLAYS.values())) {
-            if (overlay != null) {
-                overlay.invalidateSelf();
+        ViewTreeObserver registered = observerRef.get();
+        if (registered != null && registered.isAlive()) {
+            registered.removeOnGlobalLayoutListener(layoutListener);
+        }
+        ViewTreeObserver current = host.getViewTreeObserver();
+        if (current != registered && current.isAlive()) {
+            current.removeOnGlobalLayoutListener(layoutListener);
+        }
+    }
+
+    private void updateModalState() {
+        try {
+            View host = hostRef.get();
+            if (host == null) {
+                return;
             }
+            boolean modal = isModalShown(host);
+            if (modal != modalVisible) {
+                modalVisible = modal;
+                invalidateSelf();
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static boolean isModalShown(View host) {
+        int id = resolveBackdropId(host);
+        View root = host.getRootView();
+        View v;
+        return id != 0 && root != null && (v = root.findViewById(id)) != null && v.isShown();
+    }
+
+    private static int resolveBackdropId(View host) {
+        if (backdropResolved) {
+            return backdropId;
         }
+        Context context = host.getContext();
+        Resources res = host.getResources();
+        if (context == null || res == null) {
+            return 0;
+        }
+        int id = res.getIdentifier("screen_modal_backdrop", "id", context.getPackageName());
+        if (id == 0) {
+            id = res.getIdentifier("screen_modal_backdrop", "id", "com.reddit.frontpage");
+        }
+        backdropId = id;
+        backdropResolved = true;
+        return id;
     }
 
     static void update(
@@ -87,8 +139,8 @@ public final class DeckShadowOverlay extends Drawable {
             View prev = lastHost.get();
             if (prev != null && prev != host) {
                 DeckShadowOverlay prevOverlay = OVERLAYS.remove(prev);
-                if (prevOverlay != null && prev instanceof ViewGroup) {
-                    ((ViewGroup) prev).getOverlay().remove(prevOverlay);
+                if (prevOverlay != null) {
+                    prevOverlay.detach(prev);
                 }
             }
             lastHost = new WeakReference<>(host);
@@ -178,7 +230,7 @@ public final class DeckShadowOverlay extends Drawable {
     @Override
     public void draw(Canvas canvas) {
         try {
-            if (attachedSheets > 0) {
+            if (modalVisible) {
                 return;
             }
             View host = hostRef.get();
