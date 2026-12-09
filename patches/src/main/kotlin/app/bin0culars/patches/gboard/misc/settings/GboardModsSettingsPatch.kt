@@ -1,5 +1,6 @@
 package app.bin0culars.patches.gboard.misc.settings
 
+import app.bin0culars.patches.gboard.misc.packagename.changePackageNamePatch
 import app.bin0culars.patches.gboard.shared.Constants.COMPATIBILITY_GBOARD
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -106,6 +107,7 @@ val gboardModsSettingsPatch =
         description = "Adds the bin0culars mods settings to Gboard.",
     ) {
         compatibleWith(COMPATIBILITY_GBOARD)
+        dependsOn(changePackageNamePatch)
 
         extendWith("extensions/gboard.mpe")
 
