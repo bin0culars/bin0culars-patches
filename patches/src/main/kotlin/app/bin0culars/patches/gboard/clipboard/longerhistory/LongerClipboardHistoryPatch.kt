@@ -10,7 +10,6 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 
-private val EXPECTED_RETENTION_HOURS = listOf("1", "2", "3", "6", "12", "18", "24")
 private val EXTRA_RETENTION_HOURS = listOf("48", "72", "168")
 
 @Suppress("unused")
@@ -24,22 +23,11 @@ val longerClipboardHistoryPatch =
         dependsOn(gboardModsSettingsPatch)
 
         execute {
-            val strings = resourceXml("res/values/strings.xml").use { xml ->
-                xml.root.children
-                    .filter { it.tag == "string" }
-                    .mapNotNull { element ->
-                        val name = element.attribute("name") ?: return@mapNotNull null
-                        name to element.text?.trim()
-                    }
-                    .toMap()
-            }
+            val arrayName = findRetentionArrayName()
 
             resourceXml("res/values/arrays.xml").use { arrays ->
                 val retentionArray = arrays.root.children.firstOrNull { element ->
-                    element.tag.endsWith("array") &&
-                        element.children
-                            .filter { it.tag == "item" }
-                            .map { resolveItem(it.text, strings) } == EXPECTED_RETENTION_HOURS
+                    element.tag.endsWith("array") && element.attribute("name") == arrayName
                 } ?: throw PatchException("Clipboard retention array not found")
 
                 for (hours in EXTRA_RETENTION_HOURS) {
@@ -75,12 +63,17 @@ val longerClipboardHistoryPatch =
         }
     }
 
-private fun resolveItem(text: String?, strings: Map<String, String?>): String? {
-    val trimmed = text?.trim() ?: return null
-    val resolved = if (trimmed.startsWith("@string/")) {
-        strings[trimmed.removePrefix("@string/")]
-    } else {
-        trimmed
+private fun findRetentionArrayName(): String {
+    resourceXml("res/xml/setting_clipboard.xml").use { xml ->
+        val queue = ArrayDeque(listOf(xml.root))
+        while (queue.isNotEmpty()) {
+            val element = queue.removeFirst()
+            val entryValues = element.attribute("android:entryValues")
+            if (entryValues != null && entryValues.startsWith("@array/")) {
+                return entryValues.removePrefix("@array/")
+            }
+            queue.addAll(element.children)
+        }
     }
-    return resolved?.removePrefix("\\")
+    throw PatchException("Clipboard retention setting not found")
 }
