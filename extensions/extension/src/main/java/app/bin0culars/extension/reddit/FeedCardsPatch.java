@@ -1,6 +1,12 @@
 package app.bin0culars.extension.reddit;
 
 import android.content.res.Resources;
+import android.graphics.BlurMaskFilter;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,12 +35,28 @@ public final class FeedCardsPatch {
     private static final int BOTTOM_INSET_DP = 88;
     private static final int EXTRA_DP = 2500;
     private static final float DENSITY = Resources.getSystem().getDisplayMetrics().density;
+    private static final float SHADOW_BLUR_DP = 10f;
+    private static final float SHADOW_OFFSET_DP = 3f;
+    private static final int SHADOW_ALPHA_LIGHT = 70;
+    private static final int SHADOW_ALPHA_DARK = 170;
+    private static final Paint SHADOW_PAINT = createShadowPaint();
+    private static final Path SHADOW_PATH = new Path();
+    private static final RectF SHADOW_RECT = new RectF();
     private static final IdentityHashMap<Object, PositionCallback> LIVE = new IdentityHashMap<>();
     private static final Set<String> DECK_FEEDS = Collections.unmodifiableSet(
             new HashSet<>(Arrays.asList("HOME", "POPULAR", "LATEST", "NEWS", "FOLLOWING")));
     private static volatile Object cachedShape;
     private static volatile boolean deckFeed;
     private static volatile boolean listDeck;
+    private static volatile boolean darkCards;
+
+    private static Paint createShadowPaint() {
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.BLACK);
+        paint.setMaskFilter(new BlurMaskFilter(SHADOW_BLUR_DP * DENSITY, BlurMaskFilter.Blur.NORMAL));
+        return paint;
+    }
 
     private FeedCardsPatch() {}
 
@@ -59,18 +81,27 @@ public final class FeedCardsPatch {
             Object progressState = newFloatState(0f);
             Object shiftState = newFloatState(0f);
             Object visibleState = newFloatState(1f);
-            if (progressState == null || shiftState == null || visibleState == null) {
+            Object shadowState = newFloatState(0f);
+            if (progressState == null
+                    || shiftState == null
+                    || visibleState == null
+                    || shadowState == null) {
                 return modifier;
             }
             // Measure outside the graphics layer so the layer's own transform does not affect top.
             Object positioned = onPositioned(
-                    current, new PositionCallback(progressState, shiftState, visibleState));
+                    current,
+                    new PositionCallback(progressState, shiftState, visibleState, shadowState));
             if (positioned == null) {
                 return modifier;
             }
             Object layered = graphicsLayer(
                     positioned, new StackLayerBlock(progressState, shiftState, visibleState));
-            return layered != null ? layered : modifier;
+            if (layered == null) {
+                return modifier;
+            }
+            Object shadowed = drawWithContent(layered, new CardShadowDraw(shadowState));
+            return shadowed != null ? shadowed : layered;
         } catch (Throwable ignored) {
             return modifier;
         }
@@ -124,6 +155,7 @@ public final class FeedCardsPatch {
         int g = (argb >>> 8) & 0xFF;
         int b = argb & 0xFF;
         double luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0;
+        darkCards = luminance <= 0.5;
         if (luminance > 0.5) {
             r = Math.round(r * 0.95f);
             g = Math.round(g * 0.95f);
@@ -159,6 +191,7 @@ public final class FeedCardsPatch {
         private final Object progressState;
         private final Object shiftState;
         private final Object visibleState;
+        private final Object shadowState;
         private Object root;
         private Object coords;
         private float topPx;
@@ -168,11 +201,17 @@ public final class FeedCardsPatch {
         private float lastProgress;
         private float lastShift;
         private float lastVisible = 1f;
+        private float lastShadow;
 
-        PositionCallback(Object progressState, Object shiftState, Object visibleState) {
+        PositionCallback(
+                Object progressState,
+                Object shiftState,
+                Object visibleState,
+                Object shadowState) {
             this.progressState = progressState;
             this.shiftState = shiftState;
             this.visibleState = visibleState;
+            this.shadowState = shadowState;
         }
 
         @Override
@@ -219,7 +258,7 @@ public final class FeedCardsPatch {
             }
         }
 
-        void writeDeck(float shift, float visible) {
+        void writeDeck(float shift, float visible, float shadow) {
             if (Math.abs(shift - lastShift) >= 0.5f) {
                 lastShift = shift;
                 setStateValue(shiftState, Float.valueOf(shift));
@@ -227,6 +266,10 @@ public final class FeedCardsPatch {
             if (visible != lastVisible) {
                 lastVisible = visible;
                 setStateValue(visibleState, Float.valueOf(visible));
+            }
+            if (shadow != lastShadow) {
+                lastShadow = shadow;
+                setStateValue(shadowState, Float.valueOf(shadow));
             }
         }
     }
@@ -250,32 +293,26 @@ public final class FeedCardsPatch {
         float deckTop = rootH - BOTTOM_INSET_DP * DENSITY - DECK_CARDS * peek;
         List<PositionCallback> candidates = collectCandidates(root, rootW);
         Collections.sort(candidates, (a, b) -> Float.compare(a.topPx, b.topPx));
-        float[] rects = new float[DECK_CARDS * 3];
-        int rectCount = 0;
         int rank = 0;
         float d0 = 0f;
         for (int i = 0; i < candidates.size(); i++) {
             PositionCallback cb = candidates.get(i);
             if (cb.topPx <= deckTop) {
-                cb.writeDeck(0f, 1f);
+                cb.writeDeck(0f, 1f, 0f);
             } else {
                 if (rank == 0) {
                     d0 = cb.topPx - deckTop;
                 }
                 float display = deckTop + Math.min(d0, peek) + rank * peek;
                 float visible = rank < DECK_CARDS ? 1f : 0f;
-                cb.writeDeck(display - cb.topPx, visible);
-                if (rank < DECK_CARDS && (rank > 0 || d0 > peek) && display > deckTop + 1f) {
-                    int base = rectCount * 3;
-                    rects[base] = cb.leftPx;
-                    rects[base + 1] = display;
-                    rects[base + 2] = cb.leftPx + cb.widthPx;
-                    rectCount++;
-                }
+                float shadow =
+                        (rank < DECK_CARDS && (rank > 0 || d0 > peek) && display > deckTop + 1f)
+                                ? 1f
+                                : 0f;
+                cb.writeDeck(display - cb.topPx, visible, shadow);
                 rank++;
             }
         }
-        DeckShadowOverlay.update(root, rootW, rootH, rects, rectCount, CORNER_DP * DENSITY);
     }
 
     private static List<PositionCallback> collectCandidates(Object root, float rootW) {
@@ -297,7 +334,7 @@ public final class FeedCardsPatch {
             if (cb.hasPos && cb.leftPx > -halfW && cb.leftPx < halfW) {
                 candidates.add(cb);
             } else {
-                cb.writeDeck(0f, 1f);
+                cb.writeDeck(0f, 1f, 0f);
             }
         }
         return candidates;
@@ -348,6 +385,55 @@ public final class FeedCardsPatch {
                 }
                 layerClip(scope, false);
             } catch (Throwable ignored) {
+            }
+            return null;
+        }
+    }
+
+    private static final class CardShadowDraw implements Function1<Object, Object> {
+        private final Object shadowState;
+
+        CardShadowDraw(Object shadowState) {
+            this.shadowState = shadowState;
+        }
+
+        @Override
+        public Object invoke(Object scope) {
+            if (scope == null) {
+                return null;
+            }
+            try {
+                if (readFloatState(shadowState, 0f) > 0f) {
+                    long size = drawScopeSize(scope);
+                    float w = Float.intBitsToFloat((int) (size >>> 32));
+                    float h = Float.intBitsToFloat((int) size);
+                    float inset = 2f * DENSITY;
+                    if (w > inset * 2f && h > 0f) {
+                        Object composeC = composeCanvas(scope);
+                        Canvas c = composeC != null ? nativeCanvas(composeC) : null;
+                        if (c != null) {
+                            float r = CORNER_DP * DENSITY;
+                            float blur = SHADOW_BLUR_DP * DENSITY;
+                            float offset = SHADOW_OFFSET_DP * DENSITY;
+                            SHADOW_PAINT.setAlpha(darkCards ? SHADOW_ALPHA_DARK : SHADOW_ALPHA_LIGHT);
+                            int saveCount = c.save();
+                            try {
+                                c.clipRect(-2f * blur, -3f * blur, w + 2f * blur, r + blur);
+                                SHADOW_PATH.reset();
+                                SHADOW_RECT.set(0f, 0f, w, h);
+                                SHADOW_PATH.addRoundRect(SHADOW_RECT, r, r, Path.Direction.CW);
+                                c.clipOutPath(SHADOW_PATH);
+                                SHADOW_RECT.set(inset, -offset, w - inset, 2f * r + blur);
+                                c.drawRoundRect(SHADOW_RECT, r, r, SHADOW_PAINT);
+                            } finally {
+                                c.restoreToCount(saveCount);
+                            }
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                drawContent(scope);
             }
             return null;
         }
@@ -477,5 +563,23 @@ public final class FeedCardsPatch {
 
     private static long coordsSize(Object coords, Object scratch) {
         return 0L;
+    }
+
+    private static Object drawWithContent(Object modifier, Object block) {
+        return modifier;
+    }
+
+    private static void drawContent(Object scope) {}
+
+    private static long drawScopeSize(Object scope) {
+        return 0L;
+    }
+
+    private static Object composeCanvas(Object scope) {
+        return null;
+    }
+
+    private static Canvas nativeCanvas(Object c) {
+        return null;
     }
 }
