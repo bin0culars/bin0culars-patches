@@ -1,3 +1,9 @@
+## [1.25.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.1...v1.25.0-dev.2) (2026-12-09)
+
+### ✨ New Features
+
+* **reddit:** auto-scroll play/pause button in the navigation bar ([#196](https://github.com/bin0culars/bin0culars-patches/issues/196)) ([d512789](https://github.com/bin0culars/bin0culars-patches/commit/d5127899df987d0ad93e5cc2b71a63bbafae5add))
+
 ## [1.25.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0...v1.25.0-dev.1) (2026-12-09)
 
 ### ✨ New Features
