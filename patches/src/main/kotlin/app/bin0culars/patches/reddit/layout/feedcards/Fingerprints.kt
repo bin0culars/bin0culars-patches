@@ -333,3 +333,10 @@ object RequiredHeightFingerprint : Fingerprint(
         classDef.type == WrapContentHeightFingerprint.originalClassDef.type
     },
 )
+
+object PointerInteropFilterFingerprint : Fingerprint(
+    returnType = "L",
+    filters = listOf(
+        newInstance("Landroidx/compose/ui/input/pointer/PointerInteropFilter_androidKt\$pointerInteropFilter\$3;"),
+    ),
+)

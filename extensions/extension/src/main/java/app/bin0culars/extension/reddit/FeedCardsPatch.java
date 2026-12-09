@@ -1,5 +1,9 @@
 package app.bin0culars.extension.reddit;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
+import android.app.Activity;
 import android.content.res.Resources;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
@@ -7,7 +11,17 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.Window;
+import android.view.animation.DecelerateInterpolator;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
+import java.lang.ref.WeakReference;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -17,6 +31,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import kotlin.jvm.functions.Function1;
 
 public final class FeedCardsPatch {
@@ -43,12 +58,19 @@ public final class FeedCardsPatch {
     private static final Path SHADOW_PATH = new Path();
     private static final RectF SHADOW_RECT = new RectF();
     private static final IdentityHashMap<Object, PositionCallback> LIVE = new IdentityHashMap<>();
+    private static final IdentityHashMap<Object, ListPositionCallback> LISTS = new IdentityHashMap<>();
+    private static final Map<Window, Boolean> WRAPPED_WINDOWS = new WeakHashMap<>();
+    private static final long SCROLL_DURATION_MS = 350L;
     private static final Set<String> DECK_FEEDS = Collections.unmodifiableSet(
             new HashSet<>(Arrays.asList("HOME", "POPULAR", "LATEST", "NEWS", "FOLLOWING")));
     private static volatile Object cachedShape;
     private static volatile boolean deckFeed;
     private static volatile boolean listDeck;
     private static volatile boolean darkCards;
+    private static float lastRootW;
+    private static PositionCallback touchedCard;
+    private static PendingTap pending;
+    private static ValueAnimator scrollAnimator;
 
     private static Paint createShadowPaint() {
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -59,6 +81,16 @@ public final class FeedCardsPatch {
     }
 
     private FeedCardsPatch() {}
+
+    public static void onActivityResumed(Activity activity) {
+        if (activity == null || !STACKED) {
+            return;
+        }
+        try {
+            installWindowCallback(activity);
+        } catch (Throwable ignored) {
+        }
+    }
 
     public static Object outerModifier(Object modifier) {
         if (!ENABLED || modifier == null) {
@@ -88,10 +120,10 @@ public final class FeedCardsPatch {
                     || shadowState == null) {
                 return modifier;
             }
+            PositionCallback cb =
+                    new PositionCallback(progressState, shiftState, visibleState, shadowState);
             // Measure outside the graphics layer so the layer's own transform does not affect top.
-            Object positioned = onPositioned(
-                    current,
-                    new PositionCallback(progressState, shiftState, visibleState, shadowState));
+            Object positioned = onPositioned(current, cb);
             if (positioned == null) {
                 return modifier;
             }
@@ -101,7 +133,8 @@ public final class FeedCardsPatch {
                 return modifier;
             }
             Object shadowed = drawWithContent(layered, new CardShadowDraw(shadowState));
-            return shadowed != null ? shadowed : layered;
+            Object result = shadowed != null ? shadowed : layered;
+            return touchFilter(result, new CardTouch(cb));
         } catch (Throwable ignored) {
             return modifier;
         }
@@ -202,6 +235,7 @@ public final class FeedCardsPatch {
         private float lastShift;
         private float lastVisible = 1f;
         private float lastShadow;
+        private float stripTop = Float.NaN;
 
         PositionCallback(
                 Object progressState,
@@ -272,6 +306,10 @@ public final class FeedCardsPatch {
                 setStateValue(shadowState, Float.valueOf(shadow));
             }
         }
+
+        void clearStripZone() {
+            stripTop = Float.NaN;
+        }
     }
 
     private static Object findRootCoords(Object coords) {
@@ -289,6 +327,7 @@ public final class FeedCardsPatch {
         if (rootH <= 0f || rootW <= 0f) {
             return;
         }
+        lastRootW = rootW;
         float peek = PEEK_DP * DENSITY;
         float deckTop = rootH - BOTTOM_INSET_DP * DENSITY - DECK_CARDS * peek;
         List<PositionCallback> candidates = collectCandidates(root, rootW);
@@ -299,17 +338,21 @@ public final class FeedCardsPatch {
             PositionCallback cb = candidates.get(i);
             if (cb.topPx <= deckTop) {
                 cb.writeDeck(0f, 1f, 0f);
+                cb.clearStripZone();
             } else {
                 if (rank == 0) {
                     d0 = cb.topPx - deckTop;
                 }
                 float display = deckTop + Math.min(d0, peek) + rank * peek;
                 float visible = rank < DECK_CARDS ? 1f : 0f;
-                float shadow =
-                        (rank < DECK_CARDS && (rank > 0 || d0 > peek) && display > deckTop + 1f)
-                                ? 1f
-                                : 0f;
+                boolean isStrip = rank < DECK_CARDS && (rank > 0 || d0 > peek) && display > deckTop + 1f;
+                float shadow = isStrip ? 1f : 0f;
                 cb.writeDeck(display - cb.topPx, visible, shadow);
+                if (isStrip) {
+                    cb.stripTop = display;
+                } else {
+                    cb.clearStripZone();
+                }
                 rank++;
             }
         }
@@ -335,6 +378,7 @@ public final class FeedCardsPatch {
                 candidates.add(cb);
             } else {
                 cb.writeDeck(0f, 1f, 0f);
+                cb.clearStripZone();
             }
         }
         return candidates;
@@ -470,7 +514,7 @@ public final class FeedCardsPatch {
         }
     }
 
-    public static Object feedListModifier(Object modifier) {
+    public static Object feedListModifier(Object modifier, Object listState) {
         if (!listDeck || modifier == null) {
             return modifier;
         }
@@ -486,9 +530,349 @@ public final class FeedCardsPatch {
             }
             float screenHeightDp = Resources.getSystem().getDisplayMetrics().heightPixels / DENSITY;
             Object sized = requiredHeight(wrapped, screenHeightDp + EXTRA_DP);
-            return sized != null ? sized : modifier;
+            if (sized == null) {
+                return modifier;
+            }
+            if (listState != null) {
+                Object positioned = onPositioned(sized, new ListPositionCallback(listState));
+                if (positioned != null) {
+                    return positioned;
+                }
+            }
+            return sized;
         } catch (Throwable ignored) {
             return modifier;
+        }
+    }
+
+    private static Object touchFilter(Object modifier, Function1<MotionEvent, Boolean> fn) {
+        if (modifier == null || fn == null) {
+            return modifier;
+        }
+        try {
+            Object elem = newInteropFilter();
+            if (elem == null) {
+                return modifier;
+            }
+            setInteropHandler(elem, fn);
+            Object out = modifierThen(modifier, elem);
+            return out != null ? out : modifier;
+        } catch (Throwable ignored) {
+            return modifier;
+        }
+    }
+
+    private static final class CardTouch implements Function1<MotionEvent, Boolean> {
+        private final PositionCallback cb;
+
+        CardTouch(PositionCallback cb) {
+            this.cb = cb;
+        }
+
+        @Override
+        public Boolean invoke(MotionEvent ev) {
+            if (ev != null
+                    && ev.getActionMasked() == MotionEvent.ACTION_DOWN
+                    && !Float.isNaN(cb.stripTop)) {
+                touchedCard = cb;
+            }
+            return Boolean.FALSE;
+        }
+    }
+
+    private static final class ListPositionCallback implements Function1<Object, Object> {
+        private final Object listState;
+        private Object root;
+        private Object coords;
+        private float leftPx;
+        private float topPx;
+        private boolean hasPos;
+
+        ListPositionCallback(Object listState) {
+            this.listState = listState;
+        }
+
+        @Override
+        public Object invoke(Object coords) {
+            if (coords == null) {
+                return null;
+            }
+            try {
+                if (this.coords != null && this.coords != coords && LISTS.get(this.coords) == this) {
+                    LISTS.remove(this.coords);
+                }
+                this.coords = coords;
+                LISTS.put(coords, this);
+                pruneDetachedLists();
+                if (root == null) {
+                    root = findRootCoords(coords);
+                }
+                long pos = localPositionOf(root, coords, 0L);
+                leftPx = Float.intBitsToFloat((int) (pos >>> 32));
+                topPx = Float.intBitsToFloat((int) (pos & 0xFFFFFFFFL));
+                hasPos = true;
+            } catch (Throwable ignored) {
+            }
+            return null;
+        }
+    }
+
+    private static void pruneDetachedLists() {
+        Iterator<Map.Entry<Object, ListPositionCallback>> it = LISTS.entrySet().iterator();
+        while (it.hasNext()) {
+            ListPositionCallback cb = it.next().getValue();
+            if (cb.coords == null
+                    || !isAttachedSafe(cb.coords)
+                    || (cb.root != null && !isAttachedSafe(cb.root))) {
+                it.remove();
+            }
+        }
+    }
+
+    private static ListPositionCallback findListForRoot(Object root) {
+        if (root == null) {
+            return null;
+        }
+        ListPositionCallback preferred = null;
+        ListPositionCallback fallback = null;
+        float halfW = lastRootW * 0.5f;
+        Iterator<Map.Entry<Object, ListPositionCallback>> it = LISTS.entrySet().iterator();
+        while (it.hasNext()) {
+            ListPositionCallback cb = it.next().getValue();
+            if (cb.coords == null || !isAttachedSafe(cb.coords)) {
+                it.remove();
+                continue;
+            }
+            if (cb.root != root) {
+                if (!isAttachedSafe(cb.root)) {
+                    it.remove();
+                }
+                continue;
+            }
+            if (cb.hasPos && cb.listState != null) {
+                if (lastRootW <= 0f || (cb.leftPx > -halfW && cb.leftPx < halfW)) {
+                    preferred = cb;
+                } else {
+                    fallback = cb;
+                }
+            }
+        }
+        return preferred != null ? preferred : fallback;
+    }
+
+    private static final class PendingTap {
+        final PositionCallback cb;
+        final float downX;
+        final float downY;
+        final long downTime;
+
+        PendingTap(PositionCallback cb, float downX, float downY, long downTime) {
+            this.cb = cb;
+            this.downX = downX;
+            this.downY = downY;
+            this.downTime = downTime;
+        }
+    }
+
+    private static void installWindowCallback(Activity activity) {
+        Window window = activity.getWindow();
+        if (window == null) {
+            return;
+        }
+        synchronized (WRAPPED_WINDOWS) {
+            if (WRAPPED_WINDOWS.containsKey(window)) {
+                return;
+            }
+            Window.Callback orig = window.getCallback();
+            if (orig == null) {
+                return;
+            }
+            if (Proxy.isProxyClass(orig.getClass())
+                    && Proxy.getInvocationHandler(orig) instanceof StackWindowCallbackHandler) {
+                WRAPPED_WINDOWS.put(window, Boolean.TRUE);
+                return;
+            }
+            Window.Callback proxy = (Window.Callback) Proxy.newProxyInstance(
+                    Window.Callback.class.getClassLoader(),
+                    new Class<?>[] {Window.Callback.class},
+                    new StackWindowCallbackHandler(window, orig));
+            window.setCallback(proxy);
+            WRAPPED_WINDOWS.put(window, Boolean.TRUE);
+        }
+    }
+
+    private static final class StackWindowCallbackHandler implements InvocationHandler {
+        private final WeakReference<Window> windowRef;
+        private final Window.Callback orig;
+
+        StackWindowCallbackHandler(Window window, Window.Callback orig) {
+            this.windowRef = new WeakReference<>(window);
+            this.orig = orig;
+        }
+
+        @Override
+        public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+            String name = method.getName();
+            if ("equals".equals(name) && args != null && args.length == 1) {
+                return proxy == args[0];
+            }
+            if ("hashCode".equals(name) && (args == null || args.length == 0)) {
+                return System.identityHashCode(proxy);
+            }
+            if ("dispatchTouchEvent".equals(name)
+                    && args != null
+                    && args.length == 1
+                    && args[0] instanceof MotionEvent) {
+                MotionEvent touchEv = (MotionEvent) args[0];
+                if (touchEv.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    boolean singlePointer = touchEv.getPointerCount() == 1;
+                    float downX = touchEv.getX();
+                    float downY = touchEv.getY();
+                    long downTime = touchEv.getEventTime();
+                    try {
+                        cancelScrollAnimator();
+                        pending = null;
+                        touchedCard = null;
+                    } catch (Throwable ignored) {
+                        pending = null;
+                        touchedCard = null;
+                    }
+                    boolean handled = orig.dispatchTouchEvent(touchEv);
+                    try {
+                        PositionCallback hit = touchedCard;
+                        touchedCard = null;
+                        if (singlePointer && hit != null) {
+                            pending = new PendingTap(hit, downX, downY, downTime);
+                        }
+                    } catch (Throwable ignored) {
+                        pending = null;
+                        touchedCard = null;
+                    }
+                    return handled;
+                }
+                PendingTap tapToScroll = handleWindowTouch(windowRef.get(), touchEv);
+                if (tapToScroll != null) {
+                    MotionEvent cancel = MotionEvent.obtain(touchEv);
+                    try {
+                        cancel.setAction(MotionEvent.ACTION_CANCEL);
+                        orig.dispatchTouchEvent(cancel);
+                    } finally {
+                        cancel.recycle();
+                    }
+                    try {
+                        startScrollToCard(tapToScroll.cb);
+                    } catch (Throwable ignored) {
+                    }
+                    return Boolean.TRUE;
+                }
+            }
+            try {
+                return method.invoke(orig, args);
+            } catch (InvocationTargetException e) {
+                throw e.getTargetException();
+            }
+        }
+    }
+
+    private static PendingTap handleWindowTouch(Window window, MotionEvent ev) {
+        try {
+            int action = ev.getActionMasked();
+            if (action == MotionEvent.ACTION_MOVE) {
+                if (pending != null) {
+                    float dx = ev.getX() - pending.downX;
+                    float dy = ev.getY() - pending.downY;
+                    if (Math.hypot(dx, dy) > touchSlop(window)) {
+                        pending = null;
+                    }
+                }
+                return null;
+            }
+            if (action == MotionEvent.ACTION_UP) {
+                PendingTap tap = pending;
+                pending = null;
+                if (tap != null) {
+                    long elapsed = ev.getEventTime() - tap.downTime;
+                    float dx = ev.getX() - tap.downX;
+                    float dy = ev.getY() - tap.downY;
+                    if (elapsed < ViewConfiguration.getLongPressTimeout()
+                            && Math.hypot(dx, dy) <= touchSlop(window)) {
+                        return tap;
+                    }
+                }
+                return null;
+            }
+            if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_POINTER_DOWN) {
+                pending = null;
+                touchedCard = null;
+            }
+        } catch (Throwable ignored) {
+            pending = null;
+        }
+        return null;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static int touchSlop(Window window) {
+        View decor = window != null ? window.getDecorView() : null;
+        return decor != null
+                ? ViewConfiguration.get(decor.getContext()).getScaledTouchSlop()
+                : ViewConfiguration.getTouchSlop();
+    }
+
+    private static void startScrollToCard(PositionCallback card) {
+        if (card == null || card.coords == null || !isAttachedSafe(card.coords)) {
+            return;
+        }
+        ListPositionCallback list = findListForRoot(card.root);
+        if (list == null || list.listState == null) {
+            return;
+        }
+        float delta = card.topPx - list.topPx;
+        if (delta <= 0f) {
+            return;
+        }
+        cancelScrollAnimator();
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, delta);
+        animator.setDuration(SCROLL_DURATION_MS);
+        animator.setInterpolator(new DecelerateInterpolator());
+        final float[] lastValue = new float[1];
+        final Object listState = list.listState;
+        animator.addUpdateListener(anim -> {
+            float value = (Float) anim.getAnimatedValue();
+            float step = value - lastValue[0];
+            lastValue[0] = value;
+            if (step != 0f) {
+                try {
+                    scrollBy(listState, step);
+                } catch (Throwable ignored) {
+                    anim.cancel();
+                }
+            }
+        });
+        animator.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (scrollAnimator == animation) {
+                    scrollAnimator = null;
+                }
+            }
+
+            @Override
+            public void onAnimationCancel(Animator animation) {
+                if (scrollAnimator == animation) {
+                    scrollAnimator = null;
+                }
+            }
+        });
+        scrollAnimator = animator;
+        animator.start();
+    }
+
+    private static void cancelScrollAnimator() {
+        ValueAnimator anim = scrollAnimator;
+        if (anim != null) {
+            scrollAnimator = null;
+            anim.cancel();
         }
     }
 
@@ -581,5 +965,19 @@ public final class FeedCardsPatch {
 
     private static Canvas nativeCanvas(Object c) {
         return null;
+    }
+
+    private static float scrollBy(Object state, float delta) {
+        return 0f;
+    }
+
+    private static Object newInteropFilter() {
+        return null;
+    }
+
+    private static void setInteropHandler(Object elem, Object fn) {}
+
+    private static Object modifierThen(Object mod, Object elem) {
+        return mod;
     }
 }
