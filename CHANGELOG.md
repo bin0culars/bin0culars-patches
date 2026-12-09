@@ -1,3 +1,9 @@
+## [1.24.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.7...v1.24.0-dev.8) (2026-12-09)
+
+### ✨ New Features
+
+* **reddit:** rounded post cards in feeds ([#189](https://github.com/bin0culars/bin0culars-patches/issues/189)) ([8b62b9b](https://github.com/bin0culars/bin0culars-patches/commit/8b62b9b0b3ac877ab2254c1c28265bd4d46d6861))
+
 ## [1.24.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.6...v1.24.0-dev.7) (2026-12-09)
 
 ### 🐛 Bug Fixes

@@ -17,9 +17,9 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.24.0-dev.7](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.24.0-dev.7)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;74 patches total
+> **[v1.24.0-dev.8](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.24.0-dev.8)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;75 patches total
 <details open>
-<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;42 patches</summary>
+<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;43 patches</summary>
 <br>
 
 **Package name:** `com.reddit.frontpage`
@@ -61,6 +61,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Navigation bar editor](#navigation-bar-editor) | Adds an editor to reorder, remove and add back navigation bar buttons or add shortcuts, and an option to move You to the Home top bar. Turn it on in Settings → bin0culars mods. |  |
 | [Post quick buttons](#post-quick-buttons) | Adds options to choose the two buttons on the right of the bar under posts (Repost, Share, Download, Copy link, Copy text, Award, Save, Follow post, Hide) or hide them. Set them in Settings → bin0culars mods. |  |
 | [Post side panel](#post-side-panel) | Opens posts in a panel on the right on tablets in landscape, or in a bottom sheet on phones. Each can be turned on or off in Settings → bin0culars mods. |  |
+| [Rounded post cards](#rounded-post-cards) | Adds an option to show feed posts as rounded cards with space between them. |  |
 | [Same-subreddit full-screen media](#same-subreddit-full-screen-media) | Lets full-screen videos and images show only posts from the subreddit you opened. Turn it on in Settings → bin0culars mods. |  |
 | [See-through status bar](#see-through-status-bar) | Lets the home feed scroll up under the status bar, with an optional fade. Turn it on in Settings → bin0culars mods. |  |
 | [Share post content](#share-post-content) | App shortcuts and "Share via…" in the share sheet send the post's image, video or text instead of its link. |  |
