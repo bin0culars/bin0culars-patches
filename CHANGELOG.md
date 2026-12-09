@@ -1,3 +1,9 @@
+## [1.24.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.8...v1.24.0-dev.9) (2026-12-09)
+
+### ✨ New Features
+
+* **reddit:** stacked post cards option ([#191](https://github.com/bin0culars/bin0culars-patches/issues/191)) ([7db26f9](https://github.com/bin0culars/bin0culars-patches/commit/7db26f959f2cc11f56158aa7ec10d867b8a954ff))
+
 ## [1.24.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.7...v1.24.0-dev.8) (2026-12-09)
 
 ### ✨ New Features
