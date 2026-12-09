@@ -1,3 +1,9 @@
+## [1.24.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.6...v1.24.0-dev.7) (2026-12-09)
+
+### 🐛 Bug Fixes
+
+* **gboard:** find the clipboard retention array by reference so Longer clipboard history works with patcher 2.9 ([#188](https://github.com/bin0culars/bin0culars-patches/issues/188)) ([4065398](https://github.com/bin0culars/bin0culars-patches/commit/406539886a5dc9b50400de4ef30556ff675c4d6b))
+
 ## [1.24.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.5...v1.24.0-dev.6) (2026-12-09)
 
 ### ✨ New Features
