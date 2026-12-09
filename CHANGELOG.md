@@ -1,3 +1,9 @@
+## [1.24.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.9...v1.24.0-dev.10) (2026-12-09)
+
+### 🐛 Bug Fixes
+
+* **reddit:** softer stacked-card shadows that stay under the nav bar and post sheet ([#192](https://github.com/bin0culars/bin0culars-patches/issues/192)) ([53d1944](https://github.com/bin0culars/bin0culars-patches/commit/53d1944e5b02c29c3e80509ba12ce7cd9703f336))
+
 ## [1.24.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.8...v1.24.0-dev.9) (2026-12-09)
 
 ### ✨ New Features
