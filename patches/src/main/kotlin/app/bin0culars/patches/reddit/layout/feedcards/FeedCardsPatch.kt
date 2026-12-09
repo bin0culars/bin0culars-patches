@@ -1,5 +1,6 @@
 package app.bin0culars.patches.reddit.layout.feedcards
 
+import app.bin0culars.patches.reddit.layout.autoscroll.MainActivityResumeFingerprint
 import app.bin0culars.patches.reddit.layout.glassnav.fillBridge
 import app.bin0culars.patches.reddit.layout.glassnav.toSmali
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
@@ -39,6 +40,10 @@ val feedCardsPatch = patch(
         hookBridges()
         hookStackBridges()
         hookFeedSpacing()
+        MainActivityResumeFingerprint.method.addInstructions(
+            0,
+            "invoke-static { p0 }, $EXTENSION_CLASS->onActivityResumed(Landroid/app/Activity;)V",
+        )
     }
 }
 
