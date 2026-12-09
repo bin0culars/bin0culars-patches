@@ -1,3 +1,9 @@
+## [1.24.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.10...v1.24.0-dev.11) (2026-12-09)
+
+### ✨ New Features
+
+* **reddit:** stacked cards on home feeds only, stack size setting, per-card shadows ([#193](https://github.com/bin0culars/bin0culars-patches/issues/193)) ([cb8de91](https://github.com/bin0culars/bin0culars-patches/commit/cb8de91d11dd5884438d07041058f33a886deb72))
+
 ## [1.24.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.9...v1.24.0-dev.10) (2026-12-09)
 
 ### 🐛 Bug Fixes
