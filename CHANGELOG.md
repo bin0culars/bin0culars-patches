@@ -1,3 +1,9 @@
+## [1.25.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0...v1.25.0-dev.1) (2026-12-09)
+
+### ✨ New Features
+
+* **reddit:** tap a stacked card to scroll it into view ([#194](https://github.com/bin0culars/bin0culars-patches/issues/194)) ([ec051bf](https://github.com/bin0culars/bin0culars-patches/commit/ec051bf2dbce48297ab1f55d78e04d43bf089229))
+
 ## [1.24.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0...v1.24.0) (2026-12-09)
 
 ### ✨ New Features
