@@ -136,7 +136,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - In landscape, posts open in a side panel while the feed stays visible.
 - **Feed**
   - Swipeable For You / Following / Popular tabs and a content-type filter.
-  - Hands-free auto-scroll.
+  - Hands-free auto-scroll: on phones a Scroll play/pause button sits in the navigation bar (far right by default). Move it in Edit navigation bar; it can't be removed while Feed auto-scroll is on. Tap pause or touch the feed to stop. Tablets keep the floating button.
   - Snap scrolling: each flick glides to the top of the next or previous post and settles there, lined up under the top bar whether it's shown or hidden. Slow drags scroll as usual. Not in the tablet grid feed. Off by default (Feed → Snap scrolling: one post per flick).
   - Double-tap a post (title, text, image, gallery or video) to upvote it with a small arrow animation. A single tap opens the post a moment later; not on the post page yet.
   - Hide always available in the post menu.

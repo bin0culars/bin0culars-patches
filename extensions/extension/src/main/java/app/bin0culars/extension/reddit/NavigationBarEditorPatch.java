@@ -117,7 +117,16 @@ public final class NavigationBarEditorPatch {
         if ("Profile".equals(name)) {
             return !NavigationProfileButtonPatch.isPatchIncluded();
         }
+        if (NavigationShortcuts.AUTO_SCROLL_ID.equals(name)) {
+            return BinocularsMods.isEnabled("feed_auto_scroll");
+        }
         return "Home".equals(name);
+    }
+
+    private static boolean isAutoScrollTabEnabled() {
+        return FeedAutoScrollPatch.isPatchIncluded()
+                && BinocularsMods.isEnabled("feed_auto_scroll")
+                && !FeedAutoScrollPatch.isTablet();
     }
 
     public static Object getProfileIcon() {
@@ -253,14 +262,25 @@ public final class NavigationBarEditorPatch {
             extra = new HashSet<>(extraTabs);
         }
         boolean profileRemoved = isTabRemoved("Profile");
+        boolean autoScrollEnabled = isAutoScrollTabEnabled();
         String raw = getRawTabSetting().trim();
         if (raw.isEmpty()) {
+            boolean appendAutoScroll = false;
             for (String tab : appOrder) {
+                if (NavigationShortcuts.AUTO_SCROLL_ID.equals(tab)) {
+                    if (autoScrollEnabled) {
+                        appendAutoScroll = true;
+                    }
+                    continue;
+                }
                 if (extra.contains(tab) || ("Profile".equals(tab) && profileRemoved)) {
                     outRemoved.add(tab);
                 } else {
                     outVisible.add(tab);
                 }
+            }
+            if (appendAutoScroll) {
+                outVisible.add(NavigationShortcuts.AUTO_SCROLL_ID);
             }
             return;
         }
@@ -275,6 +295,9 @@ public final class NavigationBarEditorPatch {
             boolean removed = token.startsWith("-");
             String name = removed ? token.substring(1).trim() : token;
             if (name.isEmpty()) {
+                continue;
+            }
+            if (NavigationShortcuts.AUTO_SCROLL_ID.equals(name) && !autoScrollEnabled) {
                 continue;
             }
             if ("Profile".equals(name)) {
@@ -303,9 +326,16 @@ public final class NavigationBarEditorPatch {
 
         // Keep tabs offered by the app that aren't in the setting in their app position relative to neighbours.
         List<String> appList = new ArrayList<>(appOrder);
+        boolean appendAutoScroll = false;
         for (int i = 0; i < appList.size(); i++) {
             String tab = appList.get(i);
             if (mentioned.contains(tab)) {
+                continue;
+            }
+            if (NavigationShortcuts.AUTO_SCROLL_ID.equals(tab)) {
+                if (autoScrollEnabled) {
+                    appendAutoScroll = true;
+                }
                 continue;
             }
             if (extra.contains(tab) || ("Profile".equals(tab) && profileRemoved)) {
@@ -338,6 +368,9 @@ public final class NavigationBarEditorPatch {
             } else {
                 outVisible.add(insertAt, tab);
             }
+        }
+        if (appendAutoScroll) {
+            outVisible.add(NavigationShortcuts.AUTO_SCROLL_ID);
         }
     }
 
@@ -394,9 +427,16 @@ public final class NavigationBarEditorPatch {
             }
 
             if (NavigationShortcuts.isSupported() && !result.isEmpty()) {
+                boolean autoScrollEnabled = isAutoScrollTabEnabled();
                 for (Object shortcutModel : NavigationShortcuts.createModels(result.get(0))) {
                     String shortcutId = NavigationShortcuts.getName(shortcutModel);
-                    if (shortcutId != null && !listed.contains(shortcutId) && added.add(shortcutId)) {
+                    if (shortcutId == null) {
+                        continue;
+                    }
+                    if (NavigationShortcuts.AUTO_SCROLL_ID.equals(shortcutId) && !autoScrollEnabled) {
+                        continue;
+                    }
+                    if (!listed.contains(shortcutId) && added.add(shortcutId)) {
                         result.add(shortcutModel);
                     }
                 }
@@ -473,11 +513,17 @@ public final class NavigationBarEditorPatch {
             Map<String, Integer> seenOffered = new LinkedHashMap<>();
             Map<String, Object> itemsByName = new LinkedHashMap<>();
             List<Object> unmappedItems = new ArrayList<>();
+            boolean autoScrollEnabled = isAutoScrollTabEnabled();
+            boolean filteredAutoScroll = false;
             for (Object item : tabs) {
                 if (item instanceof NavigationTabInterface) {
                     NavigationTabInterface tabItem = (NavigationTabInterface) item;
                     String name = getTabName(item);
                     if (name != null) {
+                        if (NavigationShortcuts.AUTO_SCROLL_ID.equals(name) && !autoScrollEnabled) {
+                            filteredAutoScroll = true;
+                            continue;
+                        }
                         // The icon getter is only added with the profile button.
                         if ("Profile".equals(name) && NavigationProfileButtonPatch.isPatchIncluded()) {
                             profileTabModel = item;
@@ -502,7 +548,10 @@ public final class NavigationBarEditorPatch {
             synchronized (extraTabs) {
                 hasExtraTabs = !extraTabs.isEmpty();
             }
-            if (!hasExtraTabs && getRawTabSetting().trim().isEmpty() && !isTabRemoved("Profile")) {
+            if (!filteredAutoScroll
+                    && !hasExtraTabs
+                    && getRawTabSetting().trim().isEmpty()
+                    && !isTabRemoved("Profile")) {
                 return tabs;
             }
 
@@ -511,11 +560,24 @@ public final class NavigationBarEditorPatch {
             computeTabLists(seenOffered.keySet(), visibleNames, removedNames);
 
             int cap = Math.max(1, getMaxVisibleTabs(isSearchTabInBar()) - unmappedItems.size());
-            if (visibleNames.size() > cap) {
+            boolean hasAutoScroll = visibleNames.contains(NavigationShortcuts.AUTO_SCROLL_ID);
+            int countableSize = visibleNames.size() - (hasAutoScroll ? 1 : 0);
+            if (countableSize > cap) {
                 boolean hasHome = visibleNames.contains("Home");
-                List<String> capped = new ArrayList<>(visibleNames.subList(0, cap));
-                if (hasHome && !capped.contains("Home")) {
-                    capped.set(cap - 1, "Home");
+                List<String> capped = new ArrayList<>(visibleNames.size());
+                int keptCountable = 0;
+                int lastCountableIndex = -1;
+                for (String name : visibleNames) {
+                    if (NavigationShortcuts.AUTO_SCROLL_ID.equals(name)) {
+                        capped.add(name);
+                    } else if (keptCountable < cap) {
+                        lastCountableIndex = capped.size();
+                        capped.add(name);
+                        keptCountable++;
+                    }
+                }
+                if (hasHome && !capped.contains("Home") && lastCountableIndex >= 0) {
+                    capped.set(lastCountableIndex, "Home");
                 }
                 visibleNames = capped;
             }
