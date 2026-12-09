@@ -21,6 +21,7 @@ internal fun hookStackBridges() {
     hookFloatStateBridges()
     hookLayerScopeBridges()
     hookFeedLayoutBridges()
+    hookCardShadowBridges()
 }
 
 private fun hookModifierStackBridges() {
@@ -31,7 +32,7 @@ private fun hookModifierStackBridges() {
     )
 }
 
-private fun fillModifierPairBridge(bridgeName: String, ref: MethodReference) {
+internal fun fillModifierPairBridge(bridgeName: String, ref: MethodReference) {
     fillBridge(
         bridgeName,
         """
