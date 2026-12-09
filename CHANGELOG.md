@@ -1,3 +1,9 @@
+## [1.24.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.5...v1.24.0-dev.6) (2026-12-09)
+
+### ✨ New Features
+
+* **gboard:** always change the package name so patched Gboard installs next to the stock one ([#187](https://github.com/bin0culars/bin0culars-patches/issues/187)) ([36ee91b](https://github.com/bin0culars/bin0culars-patches/commit/36ee91b575f2355ed5f9d56b17408eb00a83ef19))
+
 ## [1.24.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0-dev.4...v1.24.0-dev.5) (2026-12-08)
 
 ### ✨ New Features

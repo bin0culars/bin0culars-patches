@@ -17,7 +17,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.24.0-dev.5](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.24.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;73 patches total
+> **[v1.24.0-dev.6](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.24.0-dev.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;74 patches total
 <details open>
 <summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;42 patches</summary>
 <br>
@@ -77,7 +77,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 </details>
 
 <details open>
-<summary>📦 Gboard&nbsp;&nbsp;•&nbsp;&nbsp;31 patches</summary>
+<summary>📦 Gboard&nbsp;&nbsp;•&nbsp;&nbsp;32 patches</summary>
 <br>
 
 **Package name:** `com.google.android.inputmethod.latin`
@@ -91,6 +91,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 |----------|----------------|-----------|
 | [Beep when voice typing stops](#beep-when-voice-typing-stops) | Plays a short sound when Gboard stops listening. |  |
 | [Calmer Rambler animations](#calmer-rambler-animations) | Turns off Rambler's moving dots, colour glow and toolbar animations. |  |
+| [Change package name](#change-package-name) | Gives Gboard its own package name so the patched keyboard installs next to the stock Gboard. Always applied. Don't also use "Clone app". | • Package name |
 | [Compact Rambler toolbar](#compact-rambler-toolbar) | Uses Rambler's smaller toolbar with an overflow menu. |  |
 | [Custom keyboard height](#custom-keyboard-height) | Sets the keyboard height in portrait and landscape beyond Gboard's own steps. |  |
 | [Don't keep Rambler voice clips](#don-t-keep-rambler-voice-clips) | Stops Gboard keeping Rambler voice recordings on the device for model training. |  |
