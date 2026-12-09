@@ -254,6 +254,7 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
   - Rounded keyboard corners: rounds the top corners of the keyboard, 4–40 dp.
 - **Other**
   - Hide tips and promos: no layout, handwriting, language, font size or autofill tips and banners.
+  - Change package name: the patched Gboard installs next to the stock one. Always applied, no Clone app needed.
 - **Privacy**
   - Don't keep Rambler voice clips: Gboard stops saving your Rambler recordings on the device for training.
 
@@ -261,7 +262,7 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
 
 All Gboard patches are controlled from Gboard settings → **bin0culars mods**: a search bar on top (finds settings by name or by related words) and one page per category: Voice typing, Typing, Layout, Clipboard, Privacy, Appearance and Other. Changes apply after a restart: tap **Restart** in the banner that appears.
 
-Gboard comes preinstalled on most phones, so a patched copy can't replace it. Add Morphe's **Clone app** patch (Morphe Patches, Expert mode) to install it next to the original, then choose it in Android Settings → Keyboard.
+Gboard comes preinstalled on most phones, so a patched copy can't replace it. The **Change package name** patch is always applied: it installs the patched Gboard next to the original (package `com.google.android.inputmethod.latin.bin0culars`, changeable in the patch options). Then choose it in Android Settings → Keyboard. Don't also add Morphe's **Clone app** patch.
 
 Tested on Gboard 18.8.3 (arm64).
 
