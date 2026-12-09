@@ -78,6 +78,10 @@ private fun addFeedCardsSettings() {
             restartRequired = true,
         ),
     )
+    addStackedCardsSettings()
+}
+
+private fun addStackedCardsSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "feed_cards_stacked",
@@ -88,6 +92,18 @@ private fun addFeedCardsSettings() {
                 "and shrinks slightly as it scrolls away.",
             aiHint = "Overlap feed post cards like a stack, with a shadow and a shrink effect when scrolling",
             default = false,
+            restartRequired = true,
+        ),
+    )
+    addBinocularsModsSetting(
+        BinocularsModsSetting(
+            key = "feed_cards_stack_count",
+            section = APPEARANCE,
+            parentKey = "feed_cards_stacked",
+            title = "Cards in the stack",
+            summary = "How many upcoming posts pile up above the bottom bar.",
+            aiHint = "Number of upcoming post cards shown in the stacked-cards deck at the bottom of the feed",
+            slider = BinocularsModsSlider(min = 1, max = 5, step = 1, unit = "", default = 3),
             restartRequired = true,
         ),
     )

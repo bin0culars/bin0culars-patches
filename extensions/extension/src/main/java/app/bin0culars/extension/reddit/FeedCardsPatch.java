@@ -17,6 +17,8 @@ public final class FeedCardsPatch {
 
     private static final boolean ENABLED = BinocularsMods.isEnabled("feed_cards");
     private static final boolean STACKED = ENABLED && BinocularsMods.isEnabled("feed_cards_stacked");
+    private static final int DECK_CARDS =
+            STACKED ? Math.max(1, Math.min(5, BinocularsMods.getInt("feed_cards_stack_count"))) : 3;
     private static final int CORNER_DP = ENABLED ? BinocularsMods.getInt("feed_cards_corner") : 0;
     private static final int SPACING_DP = ENABLED ? BinocularsMods.getInt("feed_cards_spacing") : 0;
     private static final int SHADOW_DP = 6;
@@ -24,7 +26,6 @@ public final class FeedCardsPatch {
     private static final float MIN_SCALE = 0.94f;
     private static final float MIN_ALPHA = 0.55f;
     private static final int PEEK_DP = 64;
-    private static final int DECK_CARDS = 3;
     private static final int BOTTOM_INSET_DP = 88;
     private static final int EXTRA_DP = 2500;
     private static final float DENSITY = Resources.getSystem().getDisplayMetrics().density;

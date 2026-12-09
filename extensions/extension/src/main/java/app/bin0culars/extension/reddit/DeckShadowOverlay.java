@@ -23,7 +23,7 @@ import java.util.WeakHashMap;
 
 public final class DeckShadowOverlay extends Drawable {
 
-    private static final int MAX_RECTS = 3;
+    private static final int MAX_RECTS = 5;
     private static final float BLUR_DP = 10f;
     private static final float OFFSET_DP = 3f;
     private static final int ALPHA_LIGHT = 70;
