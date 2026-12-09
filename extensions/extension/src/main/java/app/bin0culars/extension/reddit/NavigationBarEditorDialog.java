@@ -215,12 +215,22 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
             return NavigationBarEditorPatch.getMaxVisibleTabs(searchInBar);
         }
 
+        private int countVisibleForLimit() {
+            int count = 0;
+            for (int i = 0, n = visibleContainer.getChildCount(); i < n; i++) {
+                if (!NavigationShortcuts.AUTO_SCROLL_ID.equals(visibleContainer.getChildAt(i).getTag())) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
         void updateEditorState() {
             removedHeading.setVisibility(
                     removedContainer.getChildCount() == 0 ? View.GONE : View.VISIBLE);
 
             int max = currentMaxVisibleTabs();
-            boolean full = visibleContainer.getChildCount() >= max;
+            boolean full = countVisibleForLimit() >= max;
             for (View plusButton : plusButtons) {
                 plusButton.setEnabled(!full);
                 plusButton.setClickable(!full);
@@ -349,13 +359,13 @@ public final class NavigationBarEditorDialog implements BinocularsMods.CustomRow
                     getString(context, "bin0culars_nav_bar_tabs_add"));
             plusButtons.add(plusButton);
             plusButton.setOnClickListener(v -> {
-                if (visibleContainer.getChildCount() >= currentMaxVisibleTabs()) {
+                if (countVisibleForLimit() >= currentMaxVisibleTabs()) {
                     return;
                 }
                 if (isConfigurable(tabName)) {
                     openShortcutConfig(tabName, () -> {
                         if (row.getParent() != removedContainer
-                                || visibleContainer.getChildCount() >= currentMaxVisibleTabs()) {
+                                || countVisibleForLimit() >= currentMaxVisibleTabs()) {
                             return;
                         }
                         plusButtons.remove(plusButton);
