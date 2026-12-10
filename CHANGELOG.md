@@ -1,3 +1,9 @@
+## [1.25.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.2...v1.25.0-dev.3) (2026-12-10)
+
+### ✨ New Features
+
+* **reddit:** stacked cards rise in at scroll speed, stack dimming and blur, shadows on plain cards ([#197](https://github.com/bin0culars/bin0culars-patches/issues/197)) ([3338e85](https://github.com/bin0culars/bin0culars-patches/commit/3338e854218971eecf810060d5eab7d4cce146c2))
+
 ## [1.25.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.1...v1.25.0-dev.2) (2026-12-09)
 
 ### ✨ New Features
