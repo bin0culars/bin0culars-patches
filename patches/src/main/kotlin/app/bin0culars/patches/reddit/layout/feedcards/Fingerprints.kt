@@ -340,3 +340,12 @@ object PointerInteropFilterFingerprint : Fingerprint(
         newInstance("Landroidx/compose/ui/input/pointer/PointerInteropFilter_androidKt\$pointerInteropFilter\$3;"),
     ),
 )
+
+object BlurEffectToStringFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = listOf(),
+    filters = listOf(
+        string("BlurEffect(renderEffect=", StringComparisonType.STARTS_WITH),
+    ),
+)
