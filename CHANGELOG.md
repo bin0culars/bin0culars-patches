@@ -1,3 +1,9 @@
+## [1.25.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.3...v1.25.0-dev.4) (2026-12-10)
+
+### ✨ New Features
+
+* **reddit:** navigation bar label size setting ([#198](https://github.com/bin0culars/bin0culars-patches/issues/198)) ([d47d3e6](https://github.com/bin0culars/bin0culars-patches/commit/d47d3e6971df418efa0be29527d3c193f0531a0c))
+
 ## [1.25.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.2...v1.25.0-dev.3) (2026-12-10)
 
 ### ✨ New Features
