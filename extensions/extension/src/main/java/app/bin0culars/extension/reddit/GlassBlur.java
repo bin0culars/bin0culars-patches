@@ -222,7 +222,8 @@ public final class GlassBlur {
                 && button.getRootView() == decorView;
     }
 
-    public static int adjustBarLift(int lift, float barHeight, float fraction) {
+    public static int adjustBarLift(int lift, float barHeight, int scaledLift) {
+        float fraction = barHeight > 0f ? scaledLift / barHeight : 0f;
         int full = Math.max(lift, Math.round(barHeight));
         int maxLift = liftPx();
         int extra = 0;
