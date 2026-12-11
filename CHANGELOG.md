@@ -1,3 +1,9 @@
+## [1.25.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.4...v1.25.0-dev.5) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* **reddit:** close the post bottom sheet before opening a profile or subreddit from it ([#199](https://github.com/bin0culars/bin0culars-patches/issues/199)) ([78d4042](https://github.com/bin0culars/bin0culars-patches/commit/78d40423309a53db7f68fb30ac70ba597fa1d5bf))
+
 ## [1.25.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.3...v1.25.0-dev.4) (2026-12-10)
 
 ### ✨ New Features
