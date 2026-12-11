@@ -1,3 +1,9 @@
+## [1.25.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.5...v1.25.0-dev.6) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* **reddit:** support Reddit 2026.50.0 ([#200](https://github.com/bin0culars/bin0culars-patches/issues/200)) ([067bd64](https://github.com/bin0culars/bin0culars-patches/commit/067bd6461573efcf3013515a243b0d747b9d0c3a))
+
 ## [1.25.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.4...v1.25.0-dev.5) (2026-12-11)
 
 ### 🐛 Bug Fixes
