@@ -28,20 +28,9 @@ internal fun layerScopeType(): String =
             .reference as TypeReference
         ).type
 
-// Match backwards from "_unit" so earlier interface or background calls in the composable are skipped.
+// Matches every post-unit composable (Reddit has several), backwards from "_unit".
 object FeedPostUnitFingerprint : Fingerprint(
     returnType = "V",
-    parameters = listOf(
-        "L",
-        "L",
-        "L",
-        "Lkotlin/jvm/functions/Function0;",
-        "L",
-        "L",
-        "L",
-        "L",
-        "I",
-    ),
     filters = listOf(
         string("_unit"),
         anyInstruction(

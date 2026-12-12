@@ -10,6 +10,7 @@ import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.binocularsModsSettingsPatch
 import app.bin0culars.patches.reddit.shared.Constants.COMPATIBILITY_REDDIT
 import app.bin0culars.patches.reddit.shared.PatchCategory
+import app.morphe.patcher.Match
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -140,7 +141,14 @@ private fun addStackedCardsSettings() {
 }
 
 private fun hookPostUnit() {
-    val match = FeedPostUnitFingerprint.match()
+    val matches = FeedPostUnitFingerprint.matchAll()
+    if (matches.isEmpty()) {
+        throw PatchException("FeedPostUnitFingerprint did not match any methods.")
+    }
+    matches.forEach(::hookPostUnitMatch)
+}
+
+private fun hookPostUnitMatch(match: Match) {
     val method = match.method
     val bgMatch = match.instructionMatches[1]
     val wtjMatch = match.instructionMatches[2]
