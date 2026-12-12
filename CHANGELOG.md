@@ -1,3 +1,45 @@
+## [1.25.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.6...v1.25.0-dev.7) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **reddit:** round every feed post layout in Rounded post cards ([#201](https://github.com/bin0culars/bin0culars-patches/issues/201)) ([bbcf239](https://github.com/bin0culars/bin0culars-patches/commit/bbcf2396e24897d50f914f0767b12ebc32772f49))
+
+## [1.25.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.5...v1.25.0-dev.6) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* **reddit:** support Reddit 2026.50.0 ([#200](https://github.com/bin0culars/bin0culars-patches/issues/200)) ([067bd64](https://github.com/bin0culars/bin0culars-patches/commit/067bd6461573efcf3013515a243b0d747b9d0c3a))
+
+## [1.25.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.4...v1.25.0-dev.5) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* **reddit:** close the post bottom sheet before opening a profile or subreddit from it ([#199](https://github.com/bin0culars/bin0culars-patches/issues/199)) ([78d4042](https://github.com/bin0culars/bin0culars-patches/commit/78d40423309a53db7f68fb30ac70ba597fa1d5bf))
+
+## [1.25.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.3...v1.25.0-dev.4) (2026-12-10)
+
+### ✨ New Features
+
+* **reddit:** navigation bar label size setting ([#198](https://github.com/bin0culars/bin0culars-patches/issues/198)) ([d47d3e6](https://github.com/bin0culars/bin0culars-patches/commit/d47d3e6971df418efa0be29527d3c193f0531a0c))
+
+## [1.25.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.2...v1.25.0-dev.3) (2026-12-10)
+
+### ✨ New Features
+
+* **reddit:** stacked cards rise in at scroll speed, stack dimming and blur, shadows on plain cards ([#197](https://github.com/bin0culars/bin0culars-patches/issues/197)) ([3338e85](https://github.com/bin0culars/bin0culars-patches/commit/3338e854218971eecf810060d5eab7d4cce146c2))
+
+## [1.25.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.1...v1.25.0-dev.2) (2026-12-09)
+
+### ✨ New Features
+
+* **reddit:** auto-scroll play/pause button in the navigation bar ([#196](https://github.com/bin0culars/bin0culars-patches/issues/196)) ([d512789](https://github.com/bin0culars/bin0culars-patches/commit/d5127899df987d0ad93e5cc2b71a63bbafae5add))
+
+## [1.25.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.24.0...v1.25.0-dev.1) (2026-12-09)
+
+### ✨ New Features
+
+* **reddit:** tap a stacked card to scroll it into view ([#194](https://github.com/bin0culars/bin0culars-patches/issues/194)) ([ec051bf](https://github.com/bin0culars/bin0culars-patches/commit/ec051bf2dbce48297ab1f55d78e04d43bf089229))
+
 ## [1.24.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.23.0...v1.24.0) (2026-12-09)
 
 ### ✨ New Features
