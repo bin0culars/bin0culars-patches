@@ -1,3 +1,9 @@
+## [1.25.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.6...v1.25.0-dev.7) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **reddit:** round every feed post layout in Rounded post cards ([#201](https://github.com/bin0culars/bin0culars-patches/issues/201)) ([bbcf239](https://github.com/bin0culars/bin0culars-patches/commit/bbcf2396e24897d50f914f0767b12ebc32772f49))
+
 ## [1.25.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.5...v1.25.0-dev.6) (2026-12-11)
 
 ### 🐛 Bug Fixes
