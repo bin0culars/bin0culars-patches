@@ -1,3 +1,9 @@
+## [1.25.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.7...v1.25.0-dev.8) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **reddit:** show the glass Home tabs on Reddit 2026.50.0 ([#202](https://github.com/bin0culars/bin0culars-patches/issues/202)) ([ef265aa](https://github.com/bin0culars/bin0culars-patches/commit/ef265aa53faff92df908a6c290a02b4a5986a94d))
+
 ## [1.25.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.6...v1.25.0-dev.7) (2026-12-12)
 
 ### 🐛 Bug Fixes
