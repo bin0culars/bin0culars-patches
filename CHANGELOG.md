@@ -1,3 +1,9 @@
+## [1.25.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.8...v1.25.0-dev.9) (2026-12-14)
+
+### ✨ New Features
+
+* **reddit:** open chats as floating bubbles ([#204](https://github.com/bin0culars/bin0culars-patches/issues/204)) ([cf24fcd](https://github.com/bin0culars/bin0culars-patches/commit/cf24fcd6d1aba12180f7967d0036728eabf3b3bb))
+
 ## [1.25.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.7...v1.25.0-dev.8) (2026-12-13)
 
 ### 🐛 Bug Fixes
