@@ -139,7 +139,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - In landscape, posts open in a side panel while the feed stays visible.
 - **Feed**
   - Swipeable For You / Following / Popular tabs and a content-type filter.
-  - Hide viewed posts: Home (including the Following tab) and Popular leave out posts you've already opened, or opened and scrolled past, the next time the feed loads (Feed → Hide viewed posts, off by default). Only posts you view while it's on count; the list stays on your device, and choosing Off clears it.
+  - Hide viewed posts: Home (including the Following tab) and Popular leave out posts you've already opened, or opened and scrolled past, the next time the feed loads (Feed → Hide viewed posts, off by default). Only posts you view while it's on count; nothing is saved while you're in Incognito, the list stays on your device, and choosing Off clears it. Feed → Viewed posts lists them with search and Opened / Scrolled past filters, and posts can be reopened or removed one by one.
   - Hands-free auto-scroll: on phones a Scroll play/pause button sits in the navigation bar (far right by default). Move it in Edit navigation bar; it can't be removed while Feed auto-scroll is on. Tap pause or touch the feed to stop. Tablets keep the floating button.
   - Snap scrolling: each flick glides to the top of the next or previous post and settles there, lined up under the top bar whether it's shown or hidden. Slow drags scroll as usual. Not in the tablet grid feed. Off by default (Feed → Snap scrolling: one post per flick).
   - Double-tap a post (title, text, image, gallery or video) to upvote it with a small arrow animation. A single tap opens the post a moment later; not on the post page yet.
