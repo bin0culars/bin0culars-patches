@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-15T16:58:20",
-  "description": "## [1.25.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.9...v1.25.0-dev.10) (2026-12-15)\n\n### ✨ New Features\n\n* **reddit:** hide viewed posts on Home, Following and Popular ([#205](https://github.com/bin0culars/bin0culars-patches/issues/205)) ([ee8ddf6](https://github.com/bin0culars/bin0culars-patches/commit/ee8ddf6e84eaae47b1da725edf6d9a9cfcbad0d3))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.25.0-dev.10/patches-1.25.0-dev.10.mpp",
+  "created_at": "2026-12-15T18:38:46",
+  "description": "## [1.25.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.10...v1.25.0-dev.11) (2026-12-15)\n\n### ✨ New Features\n\n* **reddit:** add a Viewed posts page with search ([#206](https://github.com/bin0culars/bin0culars-patches/issues/206)) ([e738b3c](https://github.com/bin0culars/bin0culars-patches/commit/e738b3c17969c35118266ab0b73f66e6d2703c73))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.25.0-dev.11/patches-1.25.0-dev.11.mpp",
   "signature_download_url": "",
-  "version": "1.25.0-dev.10",
+  "version": "1.25.0-dev.11",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }

@@ -1,3 +1,9 @@
+## [1.25.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.10...v1.25.0-dev.11) (2026-12-15)
+
+### ✨ New Features
+
+* **reddit:** add a Viewed posts page with search ([#206](https://github.com/bin0culars/bin0culars-patches/issues/206)) ([e738b3c](https://github.com/bin0culars/bin0culars-patches/commit/e738b3c17969c35118266ab0b73f66e6d2703c73))
+
 ## [1.25.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.9...v1.25.0-dev.10) (2026-12-15)
 
 ### ✨ New Features
