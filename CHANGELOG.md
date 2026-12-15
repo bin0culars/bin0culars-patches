@@ -1,3 +1,9 @@
+## [1.25.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.9...v1.25.0-dev.10) (2026-12-15)
+
+### ✨ New Features
+
+* **reddit:** hide viewed posts on Home, Following and Popular ([#205](https://github.com/bin0culars/bin0culars-patches/issues/205)) ([ee8ddf6](https://github.com/bin0culars/bin0culars-patches/commit/ee8ddf6e84eaae47b1da725edf6d9a9cfcbad0d3))
+
 ## [1.25.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.8...v1.25.0-dev.9) (2026-12-14)
 
 ### ✨ New Features
