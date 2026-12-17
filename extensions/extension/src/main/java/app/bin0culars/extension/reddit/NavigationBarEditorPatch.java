@@ -496,6 +496,31 @@ public final class NavigationBarEditorPatch {
         return null;
     }
 
+    static List<String> capVisibleTabs(List<String> names, int cap) {
+        boolean hasAutoScroll = names.contains(NavigationShortcuts.AUTO_SCROLL_ID);
+        int countableSize = names.size() - (hasAutoScroll ? 1 : 0);
+        if (countableSize > cap) {
+            boolean hasHome = names.contains("Home");
+            List<String> capped = new ArrayList<>(names.size());
+            int keptCountable = 0;
+            int lastCountableIndex = -1;
+            for (String name : names) {
+                if (NavigationShortcuts.AUTO_SCROLL_ID.equals(name)) {
+                    capped.add(name);
+                } else if (keptCountable < cap) {
+                    lastCountableIndex = capped.size();
+                    capped.add(name);
+                    keptCountable++;
+                }
+            }
+            if (hasHome && !capped.contains("Home") && lastCountableIndex >= 0) {
+                capped.set(lastCountableIndex, "Home");
+            }
+            return capped;
+        }
+        return names;
+    }
+
     public static Iterable<?> editNavigationTabs(Iterable<?> tabs, Object screen) {
         return editNavigationTabs(tabs, screen, null);
     }
@@ -560,27 +585,7 @@ public final class NavigationBarEditorPatch {
             computeTabLists(seenOffered.keySet(), visibleNames, removedNames);
 
             int cap = Math.max(1, getMaxVisibleTabs(isSearchTabInBar()) - unmappedItems.size());
-            boolean hasAutoScroll = visibleNames.contains(NavigationShortcuts.AUTO_SCROLL_ID);
-            int countableSize = visibleNames.size() - (hasAutoScroll ? 1 : 0);
-            if (countableSize > cap) {
-                boolean hasHome = visibleNames.contains("Home");
-                List<String> capped = new ArrayList<>(visibleNames.size());
-                int keptCountable = 0;
-                int lastCountableIndex = -1;
-                for (String name : visibleNames) {
-                    if (NavigationShortcuts.AUTO_SCROLL_ID.equals(name)) {
-                        capped.add(name);
-                    } else if (keptCountable < cap) {
-                        lastCountableIndex = capped.size();
-                        capped.add(name);
-                        keptCountable++;
-                    }
-                }
-                if (hasHome && !capped.contains("Home") && lastCountableIndex >= 0) {
-                    capped.set(lastCountableIndex, "Home");
-                }
-                visibleNames = capped;
-            }
+            visibleNames = capVisibleTabs(visibleNames, cap);
 
             List<Object> result = new ArrayList<>(visibleNames.size() + unmappedItems.size());
             for (String name : visibleNames) {
