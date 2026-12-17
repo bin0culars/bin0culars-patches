@@ -691,6 +691,30 @@ public final class NavigationShortcuts {
         return original;
     }
 
+    static String getIconName(String id) {
+        ShortcutDef def = id != null ? findById(id) : null;
+        return def != null ? def.iconName : null;
+    }
+
+    static String getBarLabel(Context context, String id) {
+        ShortcutDef def = id != null ? findById(id) : null;
+        if (def == null) {
+            return null;
+        }
+        if (FAVOURITE_ID.equals(id)) {
+            String subreddit = getFavouriteSubreddit();
+            if (subreddit != null) {
+                return subreddit;
+            }
+        } else if (CUSTOM_FEED_ID.equals(id)) {
+            String name = CustomFeedShortcut.getChosenName();
+            if (name != null) {
+                return name;
+            }
+        }
+        return NavigationBarEditorDialog.getString(context, def.labelKey);
+    }
+
     static String getDefaultEditorLabel(Context context, String id) {
         ShortcutDef def = id != null ? findById(id) : null;
         return def != null ? NavigationBarEditorDialog.getString(context, def.editorLabelKey) : null;
