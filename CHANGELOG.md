@@ -1,3 +1,9 @@
+## [1.25.0-dev.12](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.11...v1.25.0-dev.12) (2026-12-17)
+
+### ✨ New Features
+
+* **reddit:** add a live navigation bar preview to the Navigation bar settings ([#207](https://github.com/bin0culars/bin0culars-patches/issues/207)) ([ba1dfbf](https://github.com/bin0culars/bin0culars-patches/commit/ba1dfbf6f08277e73de3957e9ac76c40b7a78a23))
+
 ## [1.25.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0-dev.10...v1.25.0-dev.11) (2026-12-15)
 
 ### ✨ New Features
