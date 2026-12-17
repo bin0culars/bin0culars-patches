@@ -1,3 +1,9 @@
+## [1.26.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.26.0-dev.1...v1.26.0-dev.2) (2026-12-17)
+
+### ✨ New Features
+
+* **reddit:** reorganise the bin0culars mods settings pages ([#210](https://github.com/bin0culars/bin0culars-patches/issues/210)) ([c84a048](https://github.com/bin0culars/bin0culars-patches/commit/c84a048f9f4e21cce909e455bc7c71e1b5eae2ba))
+
 ## [1.26.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0...v1.26.0-dev.1) (2026-12-17)
 
 ### ✨ New Features
