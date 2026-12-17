@@ -3,7 +3,8 @@ package app.bin0culars.patches.reddit.layout.swipeposts
 import app.bin0culars.patches.reddit.layout.autoscroll.MainActivityResumeFingerprint
 import app.bin0culars.patches.reddit.layout.quickbuttons.feedMenuActionPatch
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsChoice
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.FEED
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.POSTS_GESTURES
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.POSTS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsString
@@ -51,7 +52,7 @@ val swipePostsPatch =
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)
-        category(PatchCategory.FEED)
+        category(PatchCategory.POSTS)
         dependsOn(binocularsModsSettingsPatch, feedMenuActionPatch)
         extendWith("extensions/extension.mpe")
 
@@ -71,11 +72,12 @@ private fun registerSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "swipe_posts",
-            section = FEED,
+            section = POSTS,
             title = "Swipe posts",
             summary = "Swipe a post left or right like a card. Needs Swipe between feeds (under Home feed tabs) turned off. Posts you swipe also count as viewed for Hide viewed posts.",
             aiHint = "Swipe gestures on feed posts to hide, save or report them, like Tinder cards",
             default = false,
+            group = POSTS_GESTURES,
             blockedByKey = "home_feed_tabs_swipe",
         ),
         afterKey = "viewed_posts_page",
@@ -83,13 +85,14 @@ private fun registerSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "swipe_posts_right",
-            section = FEED,
+            section = POSTS,
             parentKey = "swipe_posts",
             title = "Swipe right",
             summary = "What happens when you swipe a post to the right.",
             aiHint = "Action for swiping a feed post to the right",
             choices = ACTION_CHOICES,
             defaultChoice = "save",
+            group = POSTS_GESTURES,
             restartRequired = false,
         ),
         afterKey = "swipe_posts",
@@ -97,13 +100,14 @@ private fun registerSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "swipe_posts_left",
-            section = FEED,
+            section = POSTS,
             parentKey = "swipe_posts",
             title = "Swipe left",
             summary = "What happens when you swipe a post to the left.",
             aiHint = "Action for swiping a feed post to the left",
             choices = ACTION_CHOICES,
             defaultChoice = "hide",
+            group = POSTS_GESTURES,
             restartRequired = false,
         ),
         afterKey = "swipe_posts_right",
