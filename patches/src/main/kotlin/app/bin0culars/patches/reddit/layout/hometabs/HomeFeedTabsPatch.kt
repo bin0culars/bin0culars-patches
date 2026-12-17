@@ -1,5 +1,6 @@
 package app.bin0culars.patches.reddit.layout.hometabs
 
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.FEED_TABS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.FEED
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
@@ -35,6 +36,7 @@ val homeFeedTabsPatch =
                     "Shows For You, Following and Popular tabs under the search bar, like the older app. Swipe or tap to switch. Following needs you to be signed in. Restart Reddit after changing this.",
                     aiHint = "Bring back swipeable top tabs to jump between feeds without opening the menu",
                     default = false,
+                    group = FEED_TABS,
                 ),
             )
             addBinocularsModsSetting(
@@ -47,6 +49,7 @@ val homeFeedTabsPatch =
                     "Swipe left or right on the feed to change tabs. Turn this off to use Swipe posts; tapping the tabs still works.",
                     aiHint = "Change home tabs by swiping sideways, or keep tabs tap-only",
                     default = true,
+                    group = FEED_TABS,
                 ),
             )
 

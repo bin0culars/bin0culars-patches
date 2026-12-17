@@ -68,7 +68,7 @@ public final class BinocularsMods {
     private static final String TAG = "bin0culars";
     private static final String PREFS_NAME = "bin0culars_mods";
     private static final String[] SECTION_ORDER = {
-        "feed", "posts", "media", "navigation", "appearance", "links", "privacy", "misc", "about"
+        "feed", "posts", "comments", "media", "navigation", "appearance", "links", "privacy", "inbox", "misc", "about"
     };
 
     private static Context appContext;

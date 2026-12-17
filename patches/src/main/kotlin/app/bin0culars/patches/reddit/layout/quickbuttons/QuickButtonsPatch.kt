@@ -3,6 +3,7 @@ package app.bin0culars.patches.reddit.layout.quickbuttons
 import app.bin0culars.patches.reddit.misc.downloadall.LaunchDownloadActionFingerprint
 import app.bin0culars.patches.reddit.misc.downloadall.ShareSheetLoadLinkFingerprint
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsChoice
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.POSTS_BUTTONS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.POSTS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
@@ -242,6 +243,7 @@ val quickButtonsPatch =
                     aiHint = "Replace or hide the left shortcut slot under every post, such as Repost",
                     choices = choices,
                     defaultChoice = "repost",
+                    group = POSTS_BUTTONS,
                 ),
             )
             addBinocularsModsSetting(
@@ -253,6 +255,7 @@ val quickButtonsPatch =
                     aiHint = "Replace or hide the far-right shortcut slot under every post, such as Share",
                     choices = choices,
                     defaultChoice = "share",
+                    group = POSTS_BUTTONS,
                 ),
             )
 

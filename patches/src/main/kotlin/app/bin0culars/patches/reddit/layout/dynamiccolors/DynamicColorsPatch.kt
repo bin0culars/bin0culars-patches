@@ -1,6 +1,7 @@
 package app.bin0culars.patches.reddit.layout.dynamiccolors
 
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsChoice
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.APPEARANCE_THEME
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
@@ -41,6 +42,7 @@ val dynamicColorsPatch =
                     summary = "Accents, backgrounds, notification badges and the navigation bar follow your wallpaper colors (Android 12 and newer). Vote colors stay. Restart Reddit after changing this or your wallpaper.",
                     aiHint = "Apply Material You system theme hues across Reddit screens and controls",
                     default = false,
+                    group = APPEARANCE_THEME,
                 ),
             )
             addBinocularsModsSetting(
@@ -56,6 +58,7 @@ val dynamicColorsPatch =
                         BinocularsModsChoice("vivid", "Vivid"),
                     ),
                     defaultChoice = "vivid",
+                    group = APPEARANCE_THEME,
                 ),
             )
             addBinocularsModsSetting(
@@ -67,6 +70,7 @@ val dynamicColorsPatch =
                     summary = "The Reddit logo next to Search uses your wallpaper's accent instead of orange.",
                     aiHint = "Tint the top-left brand icon with your system theme hue",
                     default = true,
+                    group = APPEARANCE_THEME,
                 ),
             )
 

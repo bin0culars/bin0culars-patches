@@ -1,6 +1,7 @@
 package app.bin0culars.patches.reddit.layout.tabletgrid
 
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsChoice
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.FEED_LAYOUT
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.FEED
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
@@ -53,6 +54,7 @@ val tabletGridFeedPatch =
                     "Shows Home, Popular and community feeds as a 2–3 column grid on tablets and other wide screens. Phones are unchanged.",
                     aiHint = "Arrange posts in multi-column masonry cards on wide displays instead of one strip",
                     default = true,
+                    group = FEED_LAYOUT,
                 ),
             )
             addBinocularsModsSetting(
@@ -69,6 +71,7 @@ val tabletGridFeedPatch =
                         BinocularsModsChoice("three", "3 columns"),
                     ),
                     defaultChoice = "auto",
+                    group = FEED_LAYOUT,
                 ),
             )
 
