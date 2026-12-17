@@ -17,9 +17,9 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.25.0](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.25.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;78 patches total
+> **[v1.26.0-dev.1](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.26.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;79 patches total
 <details open>
-<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;46 patches</summary>
+<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;47 patches</summary>
 <br>
 
 **Package name:** `com.reddit.frontpage`
@@ -71,6 +71,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Skip mature post dialog](#skip-mature-post-dialog) | Adds an option to open 18+ posts without the "Mature post" confirmation when Mature content is on in your Reddit settings. Turn it on in Settings → bin0culars mods. |  |
 | [Snap feed scrolling](#snap-feed-scrolling) | Each flick on the feed glides to the next or previous post. Turn it on in Settings → bin0culars mods. |  |
 | [Swipe on bottom bar to hide or pin](#swipe-on-bottom-bar-to-hide-or-pin) | Swipe down on the bottom bar to hide it, swipe up to keep it visible. Turn it on in Settings → bin0culars mods. |  |
+| [Swipe posts](#swipe-posts) | Swipe a post in the feed left or right to hide it, save it or run another action. Turn it on in Settings → bin0culars mods. |  |
 | [Swipe up for comments](#swipe-up-for-comments) | In the full-screen video player, swiping up opens the comments and the next video is a sideways swipe away. Turn it on in Settings → bin0culars mods. |  |
 | [Tablet grid feed](#tablet-grid-feed) | Shows the feed as a grid with 2 or 3 columns on tablets and other wide screens. Phones are unchanged. |  |
 | [Video picture-in-picture](#video-picture-in-picture) | Lets a playing full-screen video continue in a small window or in the background when you leave the app. Settings → bin0culars mods. |  |
