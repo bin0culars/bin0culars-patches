@@ -130,10 +130,15 @@ private fun hookShareSheetViewModel() {
     ctor.addInstructions(lastReturnIndex, callSmali)
 }
 
-internal fun fillBridge(name: String, locals: Int, smali: String) {
-    val extClass = mutableClassDefBy(EXTENSION_CLASS)
+internal fun fillBridge(
+    name: String,
+    locals: Int,
+    smali: String,
+    extensionClass: String = EXTENSION_CLASS,
+) {
+    val extClass = mutableClassDefBy(extensionClass)
     val stub = extClass.methods.firstOrNull { it.name == name }
-        ?: throw PatchException("Could not find bridge stub $name in $EXTENSION_CLASS")
+        ?: throw PatchException("Could not find bridge stub $name in $extensionClass")
     val paramRegisters = stub.parameterTypes.sumOf { paramWidth(it.toString()) }
     val params = stub.parameterTypes.map { ImmutableMethodParameter(it.toString(), null, null) }
     val replacement = ImmutableMethod(
@@ -212,7 +217,7 @@ val quickButtonsPatch =
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)
         category(PatchCategory.POSTS)
-        dependsOn(binocularsModsSettingsPatch)
+        dependsOn(binocularsModsSettingsPatch, feedMenuActionPatch)
         extendWith("extensions/extension.mpe")
 
         execute {

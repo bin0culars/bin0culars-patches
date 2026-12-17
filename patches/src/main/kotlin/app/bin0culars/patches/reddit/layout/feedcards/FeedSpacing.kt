@@ -123,7 +123,14 @@ internal fun hookFeedLayoutBridges() {
         """,
         extensionClass = EXTENSION_CLASS,
     )
-    val reqHeightRef = RequiredHeightFingerprint.match(wrapMatch.originalClassDef).originalMethod
+    fillRequiredHeightBridge(EXTENSION_CLASS, wrapMatch.originalClassDef)
+}
+
+internal fun fillRequiredHeightBridge(
+    extensionClass: String = EXTENSION_CLASS,
+    wrapClass: ClassDef = WrapContentHeightFingerprint.match().originalClassDef,
+) {
+    val reqHeightRef = RequiredHeightFingerprint.match(wrapClass).originalMethod
     fillBridge(
         "requiredHeight",
         """
@@ -132,6 +139,6 @@ internal fun hookFeedLayoutBridges() {
             move-result-object p0
             return-object p0
         """,
-        extensionClass = EXTENSION_CLASS,
+        extensionClass = extensionClass,
     )
 }

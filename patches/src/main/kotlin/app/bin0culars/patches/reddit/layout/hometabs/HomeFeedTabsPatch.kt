@@ -37,6 +37,18 @@ val homeFeedTabsPatch =
                     default = false,
                 ),
             )
+            addBinocularsModsSetting(
+                BinocularsModsSetting(
+                    key = "home_feed_tabs_swipe",
+                    section = FEED,
+                    parentKey = "home_feed_tabs",
+                    title = "Swipe between feeds",
+                    summary =
+                    "Swipe left or right on the feed to change tabs. Turn this off to use Swipe posts; tapping the tabs still works.",
+                    aiHint = "Change home tabs by swiping sideways, or keep tabs tap-only",
+                    default = true,
+                ),
+            )
 
             val smali =
                 """
@@ -84,7 +96,7 @@ val homeFeedTabsPatch =
 
             val swipeSmali =
                 """
-                    invoke-static {}, $EXTENSION_CLASS->isEnabled()Z
+                    invoke-static {}, $EXTENSION_CLASS->isSwipeEnabled()Z
                     move-result p0
                     return p0
                 """.trimIndent()

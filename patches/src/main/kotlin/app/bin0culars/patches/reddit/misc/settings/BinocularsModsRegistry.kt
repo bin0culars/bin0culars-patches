@@ -49,6 +49,7 @@ data class BinocularsModsSetting(
     val group: BinocularsModsGroup? = null,
     val customRow: String? = null,
     val restartRequired: Boolean = true,
+    val blockedByKey: String? = null,
 )
 
 private val keyRegex = Regex("^[a-z0-9_]+$")
@@ -87,9 +88,14 @@ private fun settingError(setting: BinocularsModsSetting): String? = when {
         ?: setting.slider?.let { sliderError(setting, it) }?.let { "$it: '${setting.key}'" }
 }
 
-fun addBinocularsModsSetting(setting: BinocularsModsSetting) {
+fun addBinocularsModsSetting(setting: BinocularsModsSetting, afterKey: String? = null) {
     settingError(setting)?.let { throw PatchException(it) }
-    registeredSettings.add(setting)
+    val index = afterKey?.let { key -> registeredSettings.indexOfFirst { it.key == key } } ?: -1
+    if (index >= 0) {
+        registeredSettings.add(index + 1, setting)
+    } else {
+        registeredSettings.add(setting)
+    }
 }
 
 fun addBinocularsModsString(name: String, value: String) {
