@@ -95,6 +95,7 @@ public final class BinocularsMods {
         final int defaultInt;
         final String customRowClass;
         final boolean restartRequired;
+        final String blockedByKey;
 
         SettingEntry(
                 String key,
@@ -113,7 +114,8 @@ public final class BinocularsMods {
                 String sliderUnit,
                 int defaultInt,
                 String customRowClass,
-                boolean restartRequired) {
+                boolean restartRequired,
+                String blockedByKey) {
             this.key = key;
             this.sectionId = sectionId;
             this.parentKey = parentKey != null && !parentKey.isEmpty() ? parentKey : null;
@@ -131,6 +133,7 @@ public final class BinocularsMods {
             this.defaultInt = defaultInt;
             this.customRowClass = customRowClass;
             this.restartRequired = restartRequired;
+            this.blockedByKey = blockedByKey != null && !blockedByKey.isEmpty() ? blockedByKey : null;
         }
     }
 
@@ -188,6 +191,7 @@ public final class BinocularsMods {
             String groupId = parts.length > 6 && !parts[6].isEmpty() ? parts[6] : null;
             String textChoice = parts.length > 7 && !parts[7].isEmpty() ? parts[7] : null;
             boolean restartRequired = parts.length <= 8 || !"0".equals(parts[8]);
+            String blockedByKey = parts.length > 9 && !parts[9].isEmpty() ? parts[9] : null;
             String type = parts[3];
             boolean isSlider = "N".equalsIgnoreCase(type);
             boolean isSwitch = "S".equalsIgnoreCase(type);
@@ -252,7 +256,8 @@ public final class BinocularsMods {
                             sliderUnit,
                             defaultInt,
                             customRowClass,
-                            restartRequired));
+                            restartRequired,
+                            blockedByKey));
         }
         registryEntries = Collections.unmodifiableList(entries);
         return registryEntries;
@@ -305,6 +310,9 @@ public final class BinocularsMods {
                 return false;
             }
             if (entry.parentKey != null && !isEnabled(entry.parentKey)) {
+                return false;
+            }
+            if (entry.blockedByKey != null && isEnabled(entry.blockedByKey)) {
                 return false;
             }
             SharedPreferences prefs = getPrefs();
@@ -566,6 +574,9 @@ public final class BinocularsMods {
                     if (h.entry.parentKey != null && !isParentChecked(h.entry.parentKey, holders)) {
                         return false;
                     }
+                    if (h.entry.blockedByKey != null && isParentChecked(h.entry.blockedByKey, holders)) {
+                        return false;
+                    }
                     return h.switchView.isChecked();
                 }
                 return false;
@@ -576,18 +587,19 @@ public final class BinocularsMods {
 
     static void updateSubSwitches(List<RowViewHolder> holders) {
         for (RowViewHolder h : holders) {
-            if (h.entry.parentKey != null) {
-                boolean parentOn = isParentChecked(h.entry.parentKey, holders);
-                h.rowView.setEnabled(parentOn);
+            if (h.entry.parentKey != null || h.entry.blockedByKey != null) {
+                boolean usable = (h.entry.parentKey == null || isParentChecked(h.entry.parentKey, holders))
+                        && (h.entry.blockedByKey == null || !isParentChecked(h.entry.blockedByKey, holders));
+                h.rowView.setEnabled(usable);
                 if (!h.entry.isSlider) {
-                    h.rowView.setClickable(parentOn);
+                    h.rowView.setClickable(usable);
                 }
-                h.rowView.setAlpha(parentOn ? 1.0f : 0.38f);
+                h.rowView.setAlpha(usable ? 1.0f : 0.38f);
                 if (h.switchView != null) {
-                    h.switchView.setEnabled(parentOn);
+                    h.switchView.setEnabled(usable);
                 }
                 if (h.seekBar != null) {
-                    h.seekBar.setEnabled(parentOn);
+                    h.seekBar.setEnabled(usable);
                 }
             }
         }
@@ -2238,11 +2250,11 @@ public final class BinocularsMods {
         }
     }
 
-    static int appDrawable(Context context, String name) {
+    public static int appDrawable(Context context, String name) {
         return context.getResources().getIdentifier(name, "drawable", context.getPackageName());
     }
 
-    static String getString(Context context, String name) {
+    public static String getString(Context context, String name) {
         try {
             int id = context.getResources().getIdentifier(name, "string", context.getPackageName());
             if (id != 0) {
@@ -2379,6 +2391,12 @@ public final class BinocularsMods {
             String parentTitle = getString(context, "bin0culars_" + entry.parentKey + "_title");
             if (!parentTitle.isEmpty()) {
                 sb.append("\nneeds: ").append(sanitizeCatalogField(parentTitle)).append(" turned on");
+            }
+        }
+        if (entry.blockedByKey != null) {
+            String blockerTitle = getString(context, "bin0culars_" + entry.blockedByKey + "_title");
+            if (!blockerTitle.isEmpty()) {
+                sb.append("\nneeds: ").append(sanitizeCatalogField(blockerTitle)).append(" turned off");
             }
         }
 

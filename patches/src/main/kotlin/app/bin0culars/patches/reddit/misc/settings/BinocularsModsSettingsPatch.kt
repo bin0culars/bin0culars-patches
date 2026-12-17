@@ -280,7 +280,7 @@ val binocularsModsSettingsPatch =
                     else -> setting.choices.joinToString(",") { it.value }
                 }
                 val restartFlag = if (setting.restartRequired) "1" else "0"
-                "${setting.key}|${setting.section.id}|${setting.parentKey ?: ""}|$type|$defaultValue|$choices|${setting.group?.id ?: ""}|${setting.textChoice?.value ?: ""}|$restartFlag"
+                "${setting.key}|${setting.section.id}|${setting.parentKey ?: ""}|$type|$defaultValue|$choices|${setting.group?.id ?: ""}|${setting.textChoice?.value ?: ""}|$restartFlag|${setting.blockedByKey ?: ""}"
             }
 
             val escaped = encoded
