@@ -53,9 +53,7 @@ internal fun hookFeedSpacing() {
             check-cast v$modReg, $modifierType
             move-object/from16 v$argReg, p0
             iget-object v$argReg, v$argReg, $feedTypeField
-            invoke-static { v$argReg }, $EXTENSION_CLASS->feedSpacingDp(Ljava/lang/Object;)F
-            move-result v$argReg
-            invoke-static { v$argReg }, ${SpacedByFingerprint.originalMethod.toSmali()}
+            invoke-static { v$argReg }, $EXTENSION_CLASS->feedArrangement(Ljava/lang/Object;)Ljava/lang/Object;
             move-result-object v$argReg
             check-cast v$argReg, $arrangementType
         """.trimIndent(),
@@ -123,6 +121,7 @@ internal fun hookFeedLayoutBridges() {
         """,
         extensionClass = EXTENSION_CLASS,
     )
+    fillSpacedByBridge()
     fillRequiredHeightBridge(EXTENSION_CLASS, wrapMatch.originalClassDef)
 }
 
