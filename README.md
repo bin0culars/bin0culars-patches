@@ -17,7 +17,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.26.0-dev.2](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.26.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;79 patches total
+> **[v1.26.0-dev.3](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.26.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;79 patches total
 <details open>
 <summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;47 patches</summary>
 <br>
@@ -26,8 +26,8 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 
 **🎯 Supported versions:**
 
-| 2026.50.0 | 2026.49.0 | 2026.48.0 | 2026.47.0 | 2026.46.0 | 2026.45.0 |
-| :---: | :---: | :---: | :---: | :---: | :---: |
+| 2026.51.0 | 2026.50.0 | 2026.49.0 | 2026.48.0 | 2026.47.0 | 2026.46.0 | 2026.45.0 |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
