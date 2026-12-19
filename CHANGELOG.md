@@ -1,3 +1,9 @@
+## [1.26.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.26.0-dev.3...v1.26.0-dev.4) (2026-12-19)
+
+### ✨ New Features
+
+* **reddit:** Theme editor with live preview, replacing Wallpaper colors ([#212](https://github.com/bin0culars/bin0culars-patches/issues/212)) ([659de2d](https://github.com/bin0culars/bin0culars-patches/commit/659de2d8c1c574e928fa14dbe5bcf131b49551c8))
+
 ## [1.26.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.26.0-dev.2...v1.26.0-dev.3) (2026-12-19)
 
 ### 🐛 Bug Fixes
