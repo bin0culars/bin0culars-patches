@@ -48,6 +48,7 @@ import android.widget.Toast;
 import app.bin0culars.extension.reddit.GlassTemplates;
 import app.bin0culars.extension.reddit.NavigationBarPreview;
 import app.bin0culars.extension.reddit.SettingsNamePatch;
+import app.bin0culars.extension.reddit.ThemeEditorView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -75,6 +76,7 @@ public final class BinocularsMods {
     private static SharedPreferences cachedPrefs;
     private static List<SettingEntry> registryEntries;
     private static Dialog shownDialog;
+    private static DialogState shownState;
     private static final Map<String, CustomRow> customRowInstances = new HashMap<>();
 
     static final class SettingEntry {
@@ -275,7 +277,7 @@ public final class BinocularsMods {
         return null;
     }
 
-    private static Context getApplicationContext() {
+    public static Context getApplicationContext() {
         if (appContext != null) {
             return appContext;
         }
@@ -710,6 +712,7 @@ public final class BinocularsMods {
         ProgressBar aiProgressBar;
         FrameLayout previewContainer;
         NavigationBarPreview navigationPreview;
+        ThemeEditorView themeEditor;
         ScrollView scrollView;
         LinearLayout contentLayout;
         final List<RowViewHolder> viewHolders = new ArrayList<>();
@@ -753,8 +756,29 @@ public final class BinocularsMods {
     public static void dismissSettings() {
         Dialog dialog = shownDialog;
         shownDialog = null;
+        shownState = null;
         if (dialog != null && dialog.isShowing()) {
             dialog.dismiss();
+        }
+    }
+
+    public static void notifyChanged(String key) {
+        DialogState state = shownState;
+        if (state != null) {
+            markChanged(state, findEntry(key));
+        }
+    }
+
+    public static void openSetting(String key) {
+        DialogState state = shownState;
+        if (state == null || key == null) {
+            return;
+        }
+        for (RowViewHolder h : state.viewHolders) {
+            if (key.equals(h.entry.key)) {
+                h.rowView.performClick();
+                return;
+            }
         }
     }
 
@@ -773,9 +797,11 @@ public final class BinocularsMods {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         state.dialog = dialog;
         shownDialog = dialog;
+        shownState = state;
         dialog.setOnDismissListener(d -> {
             if (shownDialog == d) {
                 shownDialog = null;
+                shownState = null;
             }
             state.searchReturnState = null;
             if (state.aiSearchIconDrawable != null) {
@@ -892,7 +918,12 @@ public final class BinocularsMods {
                 state.searchReturnState = null;
                 restoreSearch(state, saved);
             } else {
-                showRoot(state);
+                String parent = getSectionParent(state.context, state.currentSectionId);
+                if (!parent.isEmpty()) {
+                    showSection(state, parent, null);
+                } else {
+                    showRoot(state);
+                }
             }
             return;
         }
@@ -1196,6 +1227,7 @@ public final class BinocularsMods {
             state.previewContainer.setVisibility(View.GONE);
         }
         state.navigationPreview = null;
+        state.themeEditor = null;
     }
 
     static void showRoot(DialogState state) {
@@ -1351,6 +1383,28 @@ public final class BinocularsMods {
             }
         }
         updateSubSwitches(state.viewHolders);
+        boolean editorInserted = false;
+        if ("appearance".equals(sectionId) && ThemeEditorView.isSupported()) {
+            ThemeEditorView editor = new ThemeEditorView(state.context);
+            state.themeEditor = editor;
+            state.contentLayout.addView(editor, 0, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            editorInserted = true;
+        }
+        int childInsertIndex = editorInserted ? 1 : 0;
+        List<String> childSections = new ArrayList<>();
+        for (SettingEntry entry : getEntries()) {
+            String childId = entry.sectionId;
+            if (!childSections.contains(childId)
+                    && sectionId.equals(getSectionParent(state.context, childId))
+                    && !getString(state.context, "bin0culars_" + entry.key + "_title").isEmpty()) {
+                childSections.add(childId);
+            }
+        }
+        for (String childId : childSections) {
+            state.contentLayout.addView(buildSectionRow(state, childId), childInsertIndex++);
+        }
         if ("navigation".equals(sectionId) && NavigationBarPreview.isSupported()) {
             NavigationBarPreview preview = new NavigationBarPreview(state.context);
             state.navigationPreview = preview;
@@ -1575,7 +1629,7 @@ public final class BinocularsMods {
         String lowerQuery = query.toLowerCase(Locale.ROOT);
         List<SettingEntry> entries = getEntries();
         List<SettingEntry> results = new ArrayList<>();
-        for (String sectionId : getOrderedSections(context, entries)) {
+        for (String sectionId : getAllOrderedSections(context, entries)) {
             for (SettingEntry entry : entries) {
                 if (sectionId.equals(entry.sectionId) && matchesQuery(context, entry, lowerQuery)) {
                     results.add(entry);
@@ -2118,7 +2172,11 @@ public final class BinocularsMods {
                 .show();
     }
 
-    static List<String> getOrderedSections(Context context, List<SettingEntry> entries) {
+    static String getSectionParent(Context context, String sectionId) {
+        return getString(context, "bin0culars_section_" + sectionId + "_parent");
+    }
+
+    private static List<String> getAllOrderedSections(Context context, List<SettingEntry> entries) {
         List<String> candidates = new ArrayList<>();
         for (String secId : SECTION_ORDER) {
             if (!candidates.contains(secId)) {
@@ -2141,6 +2199,16 @@ public final class BinocularsMods {
             }
         }
         return nonEmpty;
+    }
+
+    static List<String> getOrderedSections(Context context, List<SettingEntry> entries) {
+        List<String> rootSections = new ArrayList<>();
+        for (String sectionId : getAllOrderedSections(context, entries)) {
+            if (getSectionParent(context, sectionId).isEmpty()) {
+                rootSections.add(sectionId);
+            }
+        }
+        return rootSections;
     }
 
     private static void markChanged(DialogState state, SettingEntry entry) {
@@ -2172,11 +2240,22 @@ public final class BinocularsMods {
                 String summary = getCustomRowSummary(state.context, e);
                 h.summaryView.setText(summary);
                 h.summaryView.setVisibility(summary.isEmpty() ? View.GONE : View.VISIBLE);
+            } else if (h.choiceLabelView != null) {
+                String def = e.defaultChoice != null ? e.defaultChoice : "";
+                String val = state.prefs != null ? state.prefs.getString(e.key, def) : def;
+                if (val == null) {
+                    val = def;
+                }
+                String label = getString(state.context, "bin0culars_" + e.key + "_choice_" + val);
+                h.choiceLabelView.setText(!label.isEmpty() ? label : val);
             }
         }
         updateSubSwitches(state.viewHolders);
         if (state.navigationPreview != null) {
             state.navigationPreview.refresh();
+        }
+        if (state.themeEditor != null) {
+            state.themeEditor.refresh();
         }
     }
 
@@ -2293,7 +2372,7 @@ public final class BinocularsMods {
         List<SettingEntry> entries = getEntries();
         Map<String, String> pageLabels = new LinkedHashMap<>();
         Map<String, List<String>> pageTitles = new LinkedHashMap<>();
-        for (String sectionId : getOrderedSections(context, entries)) {
+        for (String sectionId : getAllOrderedSections(context, entries)) {
             String sectionTitle = getString(context, "bin0culars_section_" + sectionId);
             String basePage = sanitizeCatalogField(!sectionTitle.isEmpty() ? sectionTitle : sectionId);
             for (SettingEntry entry : entries) {
