@@ -526,11 +526,21 @@ public final class ThemePatch {
     }
 
     private static Integer readColor(Context context, String key, boolean dark) {
-        ThemeBackground background = getBackgroundSetting(key);
+        return readColor(context, getBackgroundSetting(key), key, null, dark);
+    }
+
+    private static Integer readColor(Context context, ThemeBackground background,
+                                     String customColorKey, String customHex, boolean dark) {
         if (background == ThemeBackground.APP_DEFAULT || !background.isAvailable(dark)) {
             return null;
         }
-        return background.getColor(context, dark, key);
+        if (background == ThemeBackground.CUSTOM && customHex != null) {
+            return Color.parseColor(customHex) | Color.BLACK;
+        }
+        if (background.isMaterialYou() && context == null) {
+            return null;
+        }
+        return background.getColor(context, dark, customColorKey);
     }
 
     static double[][] readAccentLab() {
@@ -676,6 +686,25 @@ public final class ThemePatch {
     public static int getSecondaryBackgroundColor(int original, boolean dark) {
         if (!ensureInitialized()) return original;
         return tintBackground(original, dark, dark ? DARK_SECONDARY_TINT : LIGHT_SECONDARY_TINT);
+    }
+
+    static ThemeColorPreset.PreviewColors getPreviewColors(ThemeColorPreset preset, boolean dark) {
+        Context context = BinocularsMods.getApplicationContext();
+        ThemeColorPreset.ModeColors mode = dark ? preset.dark : preset.light;
+        String bgKey = dark ? KEY_DARK : KEY_LIGHT;
+        String canvasKey = dark ? KEY_DARK_CANVAS : KEY_LIGHT_CANVAS;
+        String boxesKey = dark ? KEY_DARK_SECONDARY : KEY_LIGHT_SECONDARY;
+        Integer bgOverride = readColor(context, mode.background, bgKey, null, dark);
+        Integer canvasOverride = readColor(context, mode.canvas, canvasKey, mode.canvasColor, dark);
+        Integer boxesOverride = readColor(context, mode.boxes, boxesKey, null, dark);
+        int background = getPreviewBackgroundColor(bgOverride, dark);
+        int canvas = getPreviewCanvasColor(canvasOverride, bgOverride, dark);
+        int boxes = getPreviewSecondaryColor(boxesOverride, bgOverride, dark);
+        int foreground = getPreviewForeground(background);
+        int outline = getPreviewOutline(background, foreground);
+        double[][] ramp = readAccentLab(preset.accent, preset.accentColor);
+        int upvote = getPreviewAccent(BRAND_ORANGE[1], dark ? BRAND_DARK_L : BRAND_LIGHT_L, ramp);
+        return new ThemeColorPreset.PreviewColors(background, canvas, boxes, foreground, upvote, outline);
     }
 
     static int getPreviewForeground(int background) {

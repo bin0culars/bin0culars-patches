@@ -10,7 +10,11 @@ package app.bin0culars.patches.reddit.layout.theme
 
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsChoice
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.APPEARANCE_THEME
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.THEME_COLORS_ACCENT
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.THEME_COLORS_BACKGROUNDS
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.THEME_COLORS_WALLPAPER
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.THEME_COLORS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsTextChoice
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
@@ -107,6 +111,43 @@ private val PREVIEW_STRINGS = listOf(
     "bin0culars_theme_preview_indent_rainbow" to "Rainbow",
     "bin0culars_theme_preview_indent_pastel" to "Pastel",
     "bin0culars_theme_preview_indent_muted" to "Muted",
+)
+
+private val EDITOR_STRINGS = listOf(
+    "bin0culars_theme_cards_title" to "Themes",
+    "bin0culars_theme_cards_hint" to "One tap sets every color",
+    "bin0culars_theme_card_theme" to "%s theme",
+    "bin0culars_theme_card_reddit" to "Reddit",
+    "bin0culars_theme_card_amoled" to "AMOLED",
+    "bin0culars_theme_card_wallpaper" to "Wallpaper",
+    "bin0culars_theme_card_catppuccin" to "Catppuccin",
+    "bin0culars_theme_card_rose" to "Rose",
+    "bin0culars_theme_card_ocean" to "Ocean",
+    "bin0culars_theme_card_forest" to "Forest",
+    "bin0culars_theme_role_canvas" to "Behind the feed",
+    "bin0culars_theme_role_background" to "Main background",
+    "bin0culars_theme_role_boxes" to "Boxes and buttons",
+    "bin0culars_theme_role_accent" to "Accent",
+    "bin0culars_theme_role_canvas_hint" to "Top bar, tabs and the area around the posts",
+    "bin0culars_theme_role_background_hint" to "The post sheet, posts and comments",
+    "bin0culars_theme_role_boxes_hint" to "Images, avatars, community icons and filled fields",
+    "bin0culars_theme_role_accent_hint" to "Links, Join, upvote and the selected tab",
+    "bin0culars_theme_picker_both" to "%s · light and dark",
+    "bin0culars_theme_picker_light" to "%s · light",
+    "bin0culars_theme_picker_dark" to "%s · dark",
+    "bin0culars_theme_picker_reset" to "↺ Default",
+    "bin0culars_theme_picker_default" to "Default",
+    "bin0culars_theme_picker_linked" to "Same choice for light and dark",
+    "bin0culars_theme_picker_wallpaper" to "From your wallpaper",
+    "bin0culars_theme_picker_colors" to "Colors",
+    "bin0culars_theme_picker_custom" to "Custom color",
+    "bin0culars_theme_picker_custom_value" to "Custom %s",
+    "bin0culars_theme_contrast_good" to "✓ Text stays easy to read (%s:1)",
+    "bin0culars_theme_contrast_bad" to "! Text may be hard to read (%s:1). The app keeps Reddit's color there",
+    "bin0culars_theme_contrast_bad_accent" to "! Text may be hard to read (%s:1)",
+    "bin0culars_theme_reset_all" to "Reset all colors",
+    "bin0culars_theme_reset_all_title" to "Reset all colors?",
+    "bin0culars_theme_reset_all_message" to "Every theme color goes back to Reddit's own. The logo and font settings stay.",
 )
 
 @Suppress("unused")
@@ -369,8 +410,8 @@ private fun backgroundSetting(
     aiHint: String,
 ) = BinocularsModsSetting(
     key = key,
-    section = APPEARANCE,
-    group = APPEARANCE_THEME,
+    section = THEME_COLORS,
+    group = THEME_COLORS_BACKGROUNDS,
     title = title,
     summary = summary,
     aiHint = aiHint,
@@ -428,23 +469,35 @@ private fun registerSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "theme_wallpaper",
-            section = APPEARANCE,
-            group = APPEARANCE_THEME,
+            section = THEME_COLORS,
+            group = THEME_COLORS_WALLPAPER,
             title = "Use wallpaper colors",
             summary = "",
             aiHint = "Set backgrounds and accent color to match your wallpaper",
             customRow = "app.bin0culars.extension.reddit.ThemeWallpaperRow",
         ),
     )
-    (WALLPAPER_STRINGS + PREVIEW_STRINGS).forEach { (name, value) ->
+    addBinocularsModsSetting(
+        BinocularsModsSetting(
+            key = "theme_material_you_strength",
+            section = THEME_COLORS,
+            group = THEME_COLORS_WALLPAPER,
+            title = "Material You color strength",
+            summary = "How strongly Material You choices tint the backgrounds",
+            aiHint = "Intensity of Material You background tinting",
+            choices = STRENGTH_CHOICES,
+            defaultChoice = "medium",
+        ),
+    )
+    (WALLPAPER_STRINGS + PREVIEW_STRINGS + EDITOR_STRINGS).forEach { (name, value) ->
         addBinocularsModsString(name, value)
     }
     BACKGROUND_SETTINGS.forEach(::addBinocularsModsSetting)
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "theme_accent",
-            section = APPEARANCE,
-            group = APPEARANCE_THEME,
+            section = THEME_COLORS,
+            group = THEME_COLORS_ACCENT,
             title = "Accent color",
             summary = "Links, highlights, upvotes and filled buttons",
             aiHint = "Highlight and button accent color across the app",
@@ -455,23 +508,11 @@ private fun registerSettings() {
     )
     addBinocularsModsSetting(
         BinocularsModsSetting(
-            key = "theme_material_you_strength",
-            section = APPEARANCE,
-            group = APPEARANCE_THEME,
-            title = "Material You color strength",
-            summary = "How strongly Material You choices tint the backgrounds",
-            aiHint = "Intensity of Material You background tinting",
-            choices = STRENGTH_CHOICES,
-            defaultChoice = "medium",
-        ),
-    )
-    addBinocularsModsSetting(
-        BinocularsModsSetting(
             key = "theme_logo",
             section = APPEARANCE,
             group = APPEARANCE_THEME,
             title = "Color the Reddit logo",
-            summary = "The Reddit logo uses the accent color instead of orange. With a custom accent color, it uses your wallpaper's primary color",
+            summary = "The Reddit logo in the app uses the accent color instead of orange. The home top bar shows your avatar, not the logo. With a custom accent color, it uses your wallpaper's primary color",
             aiHint = "Tint the Reddit Snoo logo with the accent color",
             default = false,
         ),

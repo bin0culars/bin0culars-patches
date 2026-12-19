@@ -224,6 +224,12 @@ val binocularsModsSettingsPatch =
                         setAttribute("name", "bin0culars_section_${section.id}_summary")
                         text = section.summary
                     }
+                    section.parent?.let { parent ->
+                        strings.root.appendChild("string") {
+                            setAttribute("name", "bin0culars_section_${section.id}_parent")
+                            text = parent.id
+                        }
+                    }
                 }
 
                 val usedGroups = registeredSettings.mapNotNull { it.group }.distinct()
