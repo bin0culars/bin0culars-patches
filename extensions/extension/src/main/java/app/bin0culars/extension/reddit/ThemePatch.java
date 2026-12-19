@@ -70,6 +70,8 @@ public final class ThemePatch {
     private static final int DARK_SECONDARY = 0xFF2A3236;
     private static final int DARK_SECONDARY_HOVERED = 0xFF333D42;
     private static final int DARK_SECONDARY_SELECTED = 0xFF3D494E;
+    private static final int LIGHT_CANVAS = 0xFFEEF1F3;
+    private static final int DARK_CANVAS = 0xFF181C1F;
 
     private static final float CANVAS_TINT = 0.04f;
     private static final float LIGHT_STRONG_CONTAINER_TINT = 0.06f;
@@ -112,6 +114,7 @@ public final class ThemePatch {
     private static final double PRIMARY_LIGHT_THRESHOLD_L = 85.0;
     static final double PRIMARY_DARK_TARGET_L = 40.0;
     static final double PRIMARY_LIGHT_TARGET_L = 80.0;
+    static final float PREVIEW_OUTLINE_BLEND = 0.2f;
 
     private static final int PILL_ALPHA_LIGHT = 0x33;
     private static final int PILL_ALPHA_DARK = 0x47;
@@ -530,6 +533,10 @@ public final class ThemePatch {
         return background.getColor(context, dark, key);
     }
 
+    static double[][] readAccentLab() {
+        return readAccentLab(getAccent(), null);
+    }
+
     static double[][] readAccentLab(ThemeAccent accent, String customColor) {
         if (!isAccentSupported() || accent == ThemeAccent.APP_DEFAULT) {
             return null;
@@ -669,6 +676,74 @@ public final class ThemePatch {
     public static int getSecondaryBackgroundColor(int original, boolean dark) {
         if (!ensureInitialized()) return original;
         return tintBackground(original, dark, dark ? DARK_SECONDARY_TINT : LIGHT_SECONDARY_TINT);
+    }
+
+    static int getPreviewForeground(int background) {
+        return ThemeColorMath.calculateLuminance(background) < DARK_LUMINANCE
+                ? Color.WHITE
+                : Color.BLACK;
+    }
+
+    static int getPreviewOutline(int background, int foreground) {
+        return ThemeColorMath.setAlphaComponent(
+                ThemeColorMath.blendARGB(background, foreground, PREVIEW_OUTLINE_BLEND), 255);
+    }
+
+    static int getPreviewBackgroundColor(boolean dark) {
+        Context context = BinocularsMods.getApplicationContext();
+        Integer color = context == null
+                ? null
+                : readColor(context, dark ? KEY_DARK : KEY_LIGHT, dark);
+        return getPreviewBackgroundColor(color, dark);
+    }
+
+    static int getPreviewBackgroundColor(Integer background, boolean dark) {
+        return background != null ? background : (dark ? toColor(DARK_BACKGROUND) : toColor(LIGHT_BACKGROUND));
+    }
+
+    static int getPreviewCanvasColor(boolean dark) {
+        Context context = BinocularsMods.getApplicationContext();
+        Integer canvas = context == null
+                ? null
+                : readColor(context, dark ? KEY_DARK_CANVAS : KEY_LIGHT_CANVAS, dark);
+        Integer background = context == null
+                ? null
+                : readColor(context, dark ? KEY_DARK : KEY_LIGHT, dark);
+        return getPreviewCanvasColor(canvas, background, dark);
+    }
+
+    static int getPreviewCanvasColor(Integer canvas, Integer background, boolean dark) {
+        if (canvas != null) {
+            return canvas;
+        }
+        if (background != null) {
+            return ThemeColorMath.blendARGB(background, dark ? Color.WHITE : Color.BLACK, CANVAS_TINT);
+        }
+        return dark ? DARK_CANVAS : LIGHT_CANVAS;
+    }
+
+    static int getPreviewSecondaryColor(boolean dark) {
+        Context context = BinocularsMods.getApplicationContext();
+        Integer secondary = context == null
+                ? null
+                : readColor(context, dark ? KEY_DARK_SECONDARY : KEY_LIGHT_SECONDARY, dark);
+        Integer background = context == null
+                ? null
+                : readColor(context, dark ? KEY_DARK : KEY_LIGHT, dark);
+        return getPreviewSecondaryColor(secondary, background, dark);
+    }
+
+    static int getPreviewSecondaryColor(Integer secondary, Integer background, boolean dark) {
+        return tintBackground(
+                dark ? DARK_SECONDARY : LIGHT_SECONDARY,
+                dark,
+                dark ? DARK_SECONDARY_TINT : LIGHT_SECONDARY_TINT,
+                secondary,
+                background);
+    }
+
+    static int getPreviewAccent(int stockColor, double lightness, double[][] ramp) {
+        return ramp == null ? stockColor : getAccentColor(stockColor, lightness, ramp);
     }
 
     private static int tintBackground(int original, boolean dark, float tint) {

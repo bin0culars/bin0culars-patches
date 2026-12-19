@@ -89,6 +89,26 @@ private val WALLPAPER_STRINGS = listOf(
     "bin0culars_theme_wallpaper_upstream" to "Morphe's Theme patch is also applied. Turn it off in Morphe Manager to use Theme editor",
 )
 
+private val PREVIEW_STRINGS = listOf(
+    "bin0culars_theme_preview" to "Preview of the theme. Tap a part to change its color",
+    "bin0culars_theme_preview_title" to "Preview",
+    "bin0culars_theme_preview_light" to "Light",
+    "bin0culars_theme_preview_dark" to "Dark",
+    "bin0culars_theme_compare" to "Hold to compare",
+    "bin0culars_theme_compare_active" to "Showing Reddit",
+    "bin0culars_theme_preview_post_title" to "Material You colors finally land in my favorite apps",
+    "bin0culars_theme_preview_search" to "Search",
+    "bin0culars_theme_preview_home" to "Home",
+    "bin0culars_theme_preview_popular" to "Popular",
+    "bin0culars_theme_preview_latest" to "Latest",
+    "bin0culars_theme_preview_join" to "Join",
+    "bin0culars_theme_preview_share" to "Share",
+    "bin0culars_theme_preview_indent_off" to "Off",
+    "bin0culars_theme_preview_indent_rainbow" to "Rainbow",
+    "bin0culars_theme_preview_indent_pastel" to "Pastel",
+    "bin0culars_theme_preview_indent_muted" to "Muted",
+)
+
 @Suppress("unused")
 val themeEditorPatch = patch(
     name = "Theme editor",
@@ -416,7 +436,7 @@ private fun registerSettings() {
             customRow = "app.bin0culars.extension.reddit.ThemeWallpaperRow",
         ),
     )
-    for ((name, value) in WALLPAPER_STRINGS) {
+    (WALLPAPER_STRINGS + PREVIEW_STRINGS).forEach { (name, value) ->
         addBinocularsModsString(name, value)
     }
     BACKGROUND_SETTINGS.forEach(::addBinocularsModsSetting)

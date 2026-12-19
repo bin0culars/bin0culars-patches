@@ -48,6 +48,7 @@ import android.widget.Toast;
 import app.bin0culars.extension.reddit.GlassTemplates;
 import app.bin0culars.extension.reddit.NavigationBarPreview;
 import app.bin0culars.extension.reddit.SettingsNamePatch;
+import app.bin0culars.extension.reddit.ThemeEditorView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -75,6 +76,7 @@ public final class BinocularsMods {
     private static SharedPreferences cachedPrefs;
     private static List<SettingEntry> registryEntries;
     private static Dialog shownDialog;
+    private static DialogState shownState;
     private static final Map<String, CustomRow> customRowInstances = new HashMap<>();
 
     static final class SettingEntry {
@@ -710,6 +712,7 @@ public final class BinocularsMods {
         ProgressBar aiProgressBar;
         FrameLayout previewContainer;
         NavigationBarPreview navigationPreview;
+        ThemeEditorView themeEditor;
         ScrollView scrollView;
         LinearLayout contentLayout;
         final List<RowViewHolder> viewHolders = new ArrayList<>();
@@ -753,8 +756,22 @@ public final class BinocularsMods {
     public static void dismissSettings() {
         Dialog dialog = shownDialog;
         shownDialog = null;
+        shownState = null;
         if (dialog != null && dialog.isShowing()) {
             dialog.dismiss();
+        }
+    }
+
+    public static void openSetting(String key) {
+        DialogState state = shownState;
+        if (state == null || key == null) {
+            return;
+        }
+        for (RowViewHolder h : state.viewHolders) {
+            if (key.equals(h.entry.key)) {
+                h.rowView.performClick();
+                return;
+            }
         }
     }
 
@@ -773,9 +790,11 @@ public final class BinocularsMods {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         state.dialog = dialog;
         shownDialog = dialog;
+        shownState = state;
         dialog.setOnDismissListener(d -> {
             if (shownDialog == d) {
                 shownDialog = null;
+                shownState = null;
             }
             state.searchReturnState = null;
             if (state.aiSearchIconDrawable != null) {
@@ -1196,6 +1215,7 @@ public final class BinocularsMods {
             state.previewContainer.setVisibility(View.GONE);
         }
         state.navigationPreview = null;
+        state.themeEditor = null;
     }
 
     static void showRoot(DialogState state) {
@@ -1351,6 +1371,11 @@ public final class BinocularsMods {
             }
         }
         updateSubSwitches(state.viewHolders);
+        if ("appearance".equals(sectionId) && ThemeEditorView.isSupported()) {
+            ThemeEditorView editor = new ThemeEditorView(state.context);
+            state.themeEditor = editor;
+            state.contentLayout.addView(editor, 0, newPreviewMargins(state.context));
+        }
         if ("navigation".equals(sectionId) && NavigationBarPreview.isSupported()) {
             NavigationBarPreview preview = new NavigationBarPreview(state.context);
             state.navigationPreview = preview;
@@ -2185,6 +2210,9 @@ public final class BinocularsMods {
         updateSubSwitches(state.viewHolders);
         if (state.navigationPreview != null) {
             state.navigationPreview.refresh();
+        }
+        if (state.themeEditor != null) {
+            state.themeEditor.refresh();
         }
     }
 
