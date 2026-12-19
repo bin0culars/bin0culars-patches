@@ -275,7 +275,7 @@ public final class BinocularsMods {
         return null;
     }
 
-    private static Context getApplicationContext() {
+    public static Context getApplicationContext() {
         if (appContext != null) {
             return appContext;
         }
@@ -2172,6 +2172,14 @@ public final class BinocularsMods {
                 String summary = getCustomRowSummary(state.context, e);
                 h.summaryView.setText(summary);
                 h.summaryView.setVisibility(summary.isEmpty() ? View.GONE : View.VISIBLE);
+            } else if (h.choiceLabelView != null) {
+                String def = e.defaultChoice != null ? e.defaultChoice : "";
+                String val = state.prefs != null ? state.prefs.getString(e.key, def) : def;
+                if (val == null) {
+                    val = def;
+                }
+                String label = getString(state.context, "bin0culars_" + e.key + "_choice_" + val);
+                h.choiceLabelView.setText(!label.isEmpty() ? label : val);
             }
         }
         updateSubSwitches(state.viewHolders);
