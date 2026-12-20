@@ -119,6 +119,7 @@ public final class NavigationBarPreview extends View {
     private boolean searchInBar;
     private boolean hasSearchButton;
     private float labelTextSizePx;
+    private float iconScale = 1f;
     private int pageColor;
     private int selectedColor;
     private int unselectedColor;
@@ -177,6 +178,7 @@ public final class NavigationBarPreview extends View {
         return BinocularsMods.hasSetting("glass_navigation")
                 || BinocularsMods.hasSetting("nav_bar_tabs")
                 || BinocularsMods.hasSetting("navigation_label_size")
+                || BinocularsMods.hasSetting("navigation_icon_size")
                 || BinocularsMods.hasSetting("high_contrast_navigation_buttons");
     }
 
@@ -220,6 +222,12 @@ public final class NavigationBarPreview extends View {
                 TypedValue.COMPLEX_UNIT_SP,
                 BASE_LABEL_SP * sizePct / 100f,
                 getResources().getDisplayMetrics());
+
+        int iconSizePct = BinocularsMods.getInt("navigation_icon_size");
+        if (iconSizePct <= 0) {
+            iconSizePct = 100;
+        }
+        iconScale = iconSizePct / 100f;
 
         pageColor = dynamicColor(themeDark ? 0xFF0E1113 : 0xFFFFFFFF);
         pagePaint.setColor(pageColor);
@@ -598,7 +606,7 @@ public final class NavigationBarPreview extends View {
             labelPaint.setTypeface(item.labelTypeface);
             float maxW = item.rect.width() - LABEL_HORIZONTAL_PAD_DP * density;
             if (sel && inlineLabel) {
-                maxW -= (ICON_SIZE_DP + LABEL_INLINE_GAP_DP) * density;
+                maxW -= (ICON_SIZE_DP * iconScale + LABEL_INLINE_GAP_DP) * density;
             }
             maxW = Math.max(0f, maxW);
             item.ellipsizedLabel = maxW > 0f
@@ -865,7 +873,7 @@ public final class NavigationBarPreview extends View {
     }
 
     private void drawTabs(Canvas canvas) {
-        float iconSize = ICON_SIZE_DP * density;
+        float iconSize = ICON_SIZE_DP * iconScale * density;
         float halfIcon = iconSize / 2f;
         boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
 
@@ -936,18 +944,19 @@ public final class NavigationBarPreview extends View {
     private void drawSearchMagnifier(Canvas canvas) {
         float cx = searchButtonRect.centerX();
         float cy = searchButtonRect.centerY();
+        float glyphScale = density * iconScale;
         searchIconPaint.setColor(glassDark ? Color.WHITE : Color.BLACK);
-        searchIconPaint.setStrokeWidth(2.0f * density);
-        float lensRadius = 7.0f * density;
-        float lensCx = cx - 2.0f * density;
-        float lensCy = cy - 2.0f * density;
+        searchIconPaint.setStrokeWidth(2.0f * glyphScale);
+        float lensRadius = 7.0f * glyphScale;
+        float lensCx = cx - 2.0f * glyphScale;
+        float lensCy = cy - 2.0f * glyphScale;
         canvas.drawCircle(lensCx, lensCy, lensRadius, searchIconPaint);
         float offset = lensRadius * 0.70710678f;
         canvas.drawLine(
                 lensCx + offset,
                 lensCy + offset,
-                cx + 9.0f * density,
-                cy + 9.0f * density,
+                cx + 9.0f * glyphScale,
+                cy + 9.0f * glyphScale,
                 searchIconPaint);
     }
 
