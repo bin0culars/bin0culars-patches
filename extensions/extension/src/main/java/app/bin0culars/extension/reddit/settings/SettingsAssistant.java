@@ -35,11 +35,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import app.bin0culars.extension.reddit.MlKitInit;
 import app.bin0culars.extension.reddit.settings.BinocularsMods.DialogState;
 import app.bin0culars.extension.reddit.settings.BinocularsMods.SettingEntry;
 import com.google.common.util.concurrent.ListenableFuture;
-import com.google.mlkit.common.internal.CommonComponentRegistrar;
-import com.google.mlkit.common.sdkinternal.MlKitContext;
 import com.google.mlkit.genai.common.DownloadCallback;
 import com.google.mlkit.genai.common.FeatureStatus;
 import com.google.mlkit.genai.common.GenAiException;
@@ -805,9 +804,7 @@ final class SettingsAssistant {
 
     private static void ensureModel(Context context) {
         if (!mlKitInitialized) {
-            MlKitContext.initializeIfNeeded(
-                    context.getApplicationContext(),
-                    Collections.singletonList(new CommonComponentRegistrar()));
+            MlKitInit.ensure(context);
             mlKitInitialized = true;
         }
         if (modelFutures == null) {

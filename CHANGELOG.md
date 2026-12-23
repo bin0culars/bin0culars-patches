@@ -1,3 +1,9 @@
+## [1.27.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.26.0...v1.27.0-dev.1) (2026-12-20)
+
+### ✨ New Features
+
+* **reddit:** Navigation icon size slider ([#213](https://github.com/bin0culars/bin0culars-patches/issues/213)) ([44fdfb0](https://github.com/bin0culars/bin0culars-patches/commit/44fdfb0ff24853fa9f8a3341f302d05ca041653c))
+
 ## [1.26.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0...v1.26.0) (2026-12-19)
 
 ### ✨ New Features
