@@ -8,6 +8,8 @@ import android.view.SurfaceView;
 import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
+import app.bin0culars.extension.reddit.settings.BinocularsMods;
 import java.lang.ref.WeakReference;
 import java.util.Locale;
 import java.util.WeakHashMap;
@@ -27,6 +29,10 @@ final class LiveCaptionsVideoFinder {
     private long lastWalkMs;
     private long chosenVideoTimestamp = Long.MIN_VALUE;
     private long chosenLastChangedMs;
+    private boolean gridEnabled;
+    private long lastGridCheckMs;
+    private int cachedHostWidth;
+    private int cachedColumns;
 
     static boolean isFullScreen(Activity activity) {
         return activity != null
@@ -38,6 +44,10 @@ final class LiveCaptionsVideoFinder {
         lastWalkMs = 0L;
         chosenVideoTimestamp = Long.MIN_VALUE;
         chosenLastChangedMs = 0L;
+        gridEnabled = false;
+        lastGridCheckMs = 0L;
+        cachedHostWidth = 0;
+        cachedColumns = 0;
     }
 
     View resolve(View decor, boolean allowSearch, boolean fullScreen, Rect outRect) {
@@ -179,6 +189,7 @@ final class LiveCaptionsVideoFinder {
         long totalArea = (long) w * h;
         // Compose crops tall feed videos to a centred 3:4 frame without reporting it to the View.
         if (!fullScreen) {
+            int frameH = h;
             int maxFrameH = (int) ((long) w * 4 / 3);
             if (h > maxFrameH) {
                 v.getLocationInWindow(location);
@@ -187,11 +198,80 @@ final class LiveCaptionsVideoFinder {
                 if (!outRect.intersect(frameRect)) {
                     return false;
                 }
-                totalArea = (long) w * maxFrameH;
+                frameH = maxFrameH;
+                totalArea = (long) w * frameH;
+            }
+            // In the tablet grid feed Compose also crops wide videos to the column width.
+            if (isGridEnabled()) {
+                ViewParent parent = v.getParent();
+                View host = null;
+                while (parent instanceof View) {
+                    View p = (View) parent;
+                    if (p.getWidth() > w) {
+                        host = p;
+                        break;
+                    }
+                    parent = p.getParent();
+                }
+                if (host != null) {
+                    int hostW = host.getWidth();
+                    float density = v.getResources().getDisplayMetrics().density;
+                    int dp16 = Math.round(16f * density);
+                    int dp32 = Math.round(32f * density);
+                    int dp64 = Math.round(64f * density);
+                    int available = hostW - dp32;
+                    int n = columnsForHostWidth(hostW, available);
+                    float lane = n > 0 ? (available + dp16) / (float) n : 0f;
+                    int maxFrameW = Math.round(lane - dp16);
+                    if (maxFrameW > 0 && w > maxFrameW + 2 && w < hostW - dp64) {
+                        v.getLocationInWindow(location);
+                        int videoCentre = location[0] + w / 2;
+                        host.getLocationInWindow(location);
+                        int hostLeft = location[0];
+                        boolean aligned = false;
+                        for (int i = 0; i < n; i++) {
+                            float laneCentre = hostLeft + dp16 + (lane - dp16) / 2f + lane * i;
+                            if (Math.abs(videoCentre - laneCentre) <= 4f) {
+                                aligned = true;
+                                break;
+                            }
+                        }
+                        if (aligned) {
+                            int frameW = Math.min(maxFrameW, Math.round(h * 8f / 9f));
+                            if (frameW > 0) {
+                                int frameLeft = videoCentre - frameW / 2;
+                                frameRect.set(frameLeft, outRect.top, frameLeft + frameW, outRect.bottom);
+                                if (!outRect.intersect(frameRect)) {
+                                    return false;
+                                }
+                                totalArea = (long) frameW * frameH;
+                            }
+                        }
+                    }
+                }
             }
         }
         long visArea = (long) outRect.width() * outRect.height();
         return visArea > 0 && visArea >= totalArea * MIN_VISIBLE_FRACTION;
+    }
+
+    private boolean isGridEnabled() {
+        long now = SystemClock.elapsedRealtime();
+        if (lastGridCheckMs == 0L || now - lastGridCheckMs >= SEARCH_INTERVAL_MS) {
+            lastGridCheckMs = now;
+            cachedHostWidth = 0;
+            gridEnabled = BinocularsMods.isEnabled("tablet_grid_feed")
+                    && TabletGridFeedPatch.columns() > 1;
+        }
+        return gridEnabled;
+    }
+
+    private int columnsForHostWidth(int hostW, int available) {
+        if (hostW != cachedHostWidth) {
+            cachedHostWidth = hostW;
+            cachedColumns = TabletGridFeedPatch.columnsForWidth(available, 2);
+        }
+        return cachedColumns;
     }
 
     private static final class TimestampSample {
