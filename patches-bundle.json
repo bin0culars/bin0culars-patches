@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-20T08:36:29",
-  "description": "## [1.27.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.26.0...v1.27.0-dev.1) (2026-12-20)\n\n### ✨ New Features\n\n* **reddit:** Navigation icon size slider ([#213](https://github.com/bin0culars/bin0culars-patches/issues/213)) ([44fdfb0](https://github.com/bin0culars/bin0culars-patches/commit/44fdfb0ff24853fa9f8a3341f302d05ca041653c))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.1/patches-1.27.0-dev.1.mpp",
+  "created_at": "2026-12-27T13:11:30",
+  "description": "## [1.27.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.1...v1.27.0-dev.2) (2026-12-27)\n\n### ✨ New Features\n\n* **reddit:** Auto captions for videos, made on the phone ([#216](https://github.com/bin0culars/bin0culars-patches/issues/216)) ([2ff7ef9](https://github.com/bin0culars/bin0culars-patches/commit/2ff7ef938faf06df7017453d3c5270283518e9a4))\n\n### 🐛 Bug Fixes\n\n* **reddit:** support 2026.52.0 ([#217](https://github.com/bin0culars/bin0culars-patches/issues/217)) ([93876de](https://github.com/bin0culars/bin0culars-patches/commit/93876dea13111c413603c9c535db2316e51a21a6))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.2/patches-1.27.0-dev.2.mpp",
   "signature_download_url": "",
-  "version": "1.27.0-dev.1",
+  "version": "1.27.0-dev.2",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }

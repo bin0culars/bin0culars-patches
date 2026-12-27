@@ -1,3 +1,13 @@
+## [1.27.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.1...v1.27.0-dev.2) (2026-12-27)
+
+### ✨ New Features
+
+* **reddit:** Auto captions for videos, made on the phone ([#216](https://github.com/bin0culars/bin0culars-patches/issues/216)) ([2ff7ef9](https://github.com/bin0culars/bin0culars-patches/commit/2ff7ef938faf06df7017453d3c5270283518e9a4))
+
+### 🐛 Bug Fixes
+
+* **reddit:** support 2026.52.0 ([#217](https://github.com/bin0culars/bin0culars-patches/issues/217)) ([93876de](https://github.com/bin0culars/bin0culars-patches/commit/93876dea13111c413603c9c535db2316e51a21a6))
+
 ## [1.27.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.26.0...v1.27.0-dev.1) (2026-12-20)
 
 ### ✨ New Features

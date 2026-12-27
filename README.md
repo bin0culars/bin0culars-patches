@@ -17,22 +17,23 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.27.0-dev.1](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.27.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;80 patches total
+> **[v1.27.0-dev.2](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.27.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;81 patches total
 <details open>
-<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;48 patches</summary>
+<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;49 patches</summary>
 <br>
 
 **Package name:** `com.reddit.frontpage`
 
 **🎯 Supported versions:**
 
-| 2026.51.0 | 2026.50.0 | 2026.49.0 | 2026.48.0 | 2026.47.0 | 2026.46.0 | 2026.45.0 |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 2026.52.0 | 2026.51.0 | 2026.50.0 | 2026.49.0 | 2026.48.0 | 2026.47.0 | 2026.46.0 | 2026.45.0 |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Account switcher private mode](#account-switcher-private-mode) | Lets you choose whether the account switcher offers Anonymous Browsing or Incognito, even with one account. Choose in Settings → bin0culars mods. |  |
 | [Always show Hide](#always-show-hide) | Keeps the Hide option in the post menu on Home, even when Reddit swaps it for recommendation options. Turn it on in Settings → bin0culars mods. |  |
+| [Auto captions](#auto-captions) | Shows captions made on your phone over videos as they play. Turn it on in Settings → bin0culars mods. |  |
 | [AutoModerator comments](#automoderator-comments) | Collapses or hides comments from u/AutoModerator, other bot accounts and comments moderators pin at the top. Choose in Settings → bin0culars mods. |  |
 | [Change share domain](#change-share-domain) | Replaces reddit.com in shared links with vxreddit.com, redditez.com or a custom domain. Configure in Settings → bin0culars mods. |  |
 | [Chat bubbles](#chat-bubbles) | Adds Open as bubble to the long-press menu of a chat, so the chat opens in a floating window over other apps. Needs bubbles allowed for Reddit in Android settings. |  |
