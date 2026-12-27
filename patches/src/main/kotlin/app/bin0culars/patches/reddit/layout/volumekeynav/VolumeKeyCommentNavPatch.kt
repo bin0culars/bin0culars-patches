@@ -494,11 +494,7 @@ val volumeKeyCommentNavPatch = patch(
             .mapNotNull { (it as? ReferenceInstruction)?.reference as? FieldReference }
             .filter { it.definingClass == itemClass && it.type == "I" }
             .toList()
-        val secondOffsetIdx = itemIntGets.drop(1).indexOfFirst { it.name == itemOffsetField.name }
-        if (secondOffsetIdx == -1) {
-            throw PatchException("Could not find second item offset read on $itemClass")
-        }
-        val itemSizeField = itemIntGets.getOrNull(secondOffsetIdx + 2)
+        val itemSizeField = itemIntGets.firstOrNull { it.name != itemOffsetField.name }
             ?: throw PatchException("Could not find item size field on $itemClass")
         val itemIndexField = itemIntGets.firstOrNull {
             it.name != itemOffsetField.name && it.name != itemSizeField.name
