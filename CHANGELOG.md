@@ -1,3 +1,9 @@
+## [1.27.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.5...v1.27.0-dev.6) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **reddit:** Post card style on posts that show their text ([#221](https://github.com/bin0culars/bin0culars-patches/issues/221)) ([5cbef4b](https://github.com/bin0culars/bin0culars-patches/commit/5cbef4bd16ff6f031c88bcbb50a5e1befe6c6220))
+
 ## [1.27.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.4...v1.27.0-dev.5) (2026-12-28)
 
 ### ✨ New Features
