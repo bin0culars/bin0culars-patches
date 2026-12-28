@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-28T16:34:23",
-  "description": "## [1.27.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.7...v1.27.0-dev.8) (2026-12-28)\n\n### ✨ New Features\n\n* **reddit:** Refresh button in the post bottom sheet ([#223](https://github.com/bin0culars/bin0culars-patches/issues/223)) ([acad615](https://github.com/bin0culars/bin0culars-patches/commit/acad6151b72892620b32bb17ac5763d2ea2aaafb))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.8/patches-1.27.0-dev.8.mpp",
+  "created_at": "2026-12-28T16:55:37",
+  "description": "## [1.27.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.8...v1.27.0-dev.9) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* **reddit:** Post card style fails with Full width feed media ([#224](https://github.com/bin0culars/bin0culars-patches/issues/224)) ([ad2d981](https://github.com/bin0culars/bin0culars-patches/commit/ad2d9816f775c86002f179bc0e4a260a5f682b4b))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.9/patches-1.27.0-dev.9.mpp",
   "signature_download_url": "",
-  "version": "1.27.0-dev.8",
+  "version": "1.27.0-dev.9",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }

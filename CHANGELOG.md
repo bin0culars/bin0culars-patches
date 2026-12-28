@@ -1,3 +1,9 @@
+## [1.27.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.8...v1.27.0-dev.9) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **reddit:** Post card style fails with Full width feed media ([#224](https://github.com/bin0culars/bin0culars-patches/issues/224)) ([ad2d981](https://github.com/bin0culars/bin0culars-patches/commit/ad2d9816f775c86002f179bc0e4a260a5f682b4b))
+
 ## [1.27.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.7...v1.27.0-dev.8) (2026-12-28)
 
 ### ✨ New Features
