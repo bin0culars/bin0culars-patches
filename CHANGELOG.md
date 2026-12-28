@@ -1,3 +1,9 @@
+## [1.27.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.4...v1.27.0-dev.5) (2026-12-28)
+
+### ✨ New Features
+
+* **reddit:** Post card styles with glass buttons ([#220](https://github.com/bin0culars/bin0culars-patches/issues/220)) ([29683c2](https://github.com/bin0culars/bin0culars-patches/commit/29683c2889b6115c2eacf54175387dcf35948fdb))
+
 ## [1.27.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.3...v1.27.0-dev.4) (2026-12-28)
 
 ### ✨ New Features

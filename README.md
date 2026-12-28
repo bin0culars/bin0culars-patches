@@ -17,9 +17,9 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.27.0-dev.4](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.27.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;83 patches total
+> **[v1.27.0-dev.5](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.27.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;84 patches total
 <details open>
-<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;51 patches</summary>
+<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;52 patches</summary>
 <br>
 
 **Package name:** `com.reddit.frontpage`
@@ -66,6 +66,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Navigation bar editor](#navigation-bar-editor) | Adds an editor to reorder, remove and add back navigation bar buttons or add shortcuts, and an option to move You to the Home top bar. Turn it on in Settings → bin0culars mods. |  |
 | [Navigation icon size](#navigation-icon-size) | Makes the icons in the bottom navigation bar bigger or smaller. Change it in Settings → bin0culars mods → Navigation bar. |  |
 | [Navigation label size](#navigation-label-size) | Makes the button names in the bottom navigation bar bigger or smaller. Change it in Settings → bin0culars mods → Navigation bar. |  |
+| [Post card style](#post-card-style) | Adds an option to restyle feed posts: the picture blends into the title and the buttons float over it as glass. |  |
 | [Post quick buttons](#post-quick-buttons) | Adds options to choose the two buttons on the right of the bar under posts (Repost, Share, Download, Copy link, Copy text, Award, Save, Follow post, Hide) or hide them. Set them in Settings → bin0culars mods. |  |
 | [Post side panel](#post-side-panel) | Opens posts in a panel on the right on tablets in landscape, or in a bottom sheet on phones. Each can be turned on or off in Settings → bin0culars mods. |  |
 | [Rounded post cards](#rounded-post-cards) | Adds an option to show feed posts as rounded cards with space between them. |  |
