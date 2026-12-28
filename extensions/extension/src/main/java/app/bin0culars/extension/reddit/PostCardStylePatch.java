@@ -517,7 +517,7 @@ public final class PostCardStylePatch {
             }
             try {
                 state.setMediaCoords(coords);
-                long pos = positionInParent(coords);
+                long pos = positionInParent(coords, null);
                 float top = Float.intBitsToFloat((int) (pos & 0xFFFFFFFFL));
                 long size = coordsSize(coords, null);
                 float w = (float) (int) (size >>> 32);
@@ -892,7 +892,7 @@ public final class PostCardStylePatch {
         return 0L;
     }
 
-    private static long positionInParent(Object coords) {
+    private static long positionInParent(Object coords, Object scratch) {
         return 0L;
     }
 

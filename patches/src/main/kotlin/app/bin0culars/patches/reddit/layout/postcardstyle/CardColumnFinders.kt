@@ -11,6 +11,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private val TEST_TAG_PARAMS = listOf("L", "Ljava/lang/String;")
+private val TEST_TAG_HELPER_PARAMS = listOf("L", "Ljava/lang/String;", "L")
 
 internal fun Instruction.staticCallRef(): MethodReference? =
     if (opcode == Opcode.INVOKE_STATIC || opcode == Opcode.INVOKE_STATIC_RANGE) {
@@ -32,8 +33,24 @@ internal fun findTestTagRef(
     unitStrIdx: Int,
 ): MethodReference = (unitStrIdx + 1 until insts.size).firstNotNullOfOrNull { i ->
     val ref = insts[i].staticCallRef()
-    if (ref != null && ref.matchesParams(TEST_TAG_PARAMS) && ref.returnType == ref.parameterTypes[0].toString()) {
+    if (ref == null) {
+        null
+    } else if (ref.matchesParams(TEST_TAG_PARAMS) && ref.returnType == ref.parameterTypes[0].toString()) {
         ref
+    } else if (ref.matchesParams(TEST_TAG_HELPER_PARAMS) && ref.returnType == ref.parameterTypes[2].toString()) {
+        val helperParams = ref.parameterTypes.map { it.toString() }
+        val helper = classDefByOrNull(ref.definingClass)?.methods?.firstOrNull {
+            it.name == ref.name &&
+                it.returnType == ref.returnType &&
+                it.parameterTypes.map { p -> p.toString() } == helperParams
+        }
+        helper?.implementation?.instructions?.toList().orEmpty().firstNotNullOfOrNull { inst ->
+            val inner = inst.staticCallRef()
+            val matches = inner != null &&
+                inner.matchesParams(TEST_TAG_PARAMS) &&
+                inner.returnType == inner.parameterTypes[0].toString()
+            if (matches) inner else null
+        }
     } else {
         null
     }

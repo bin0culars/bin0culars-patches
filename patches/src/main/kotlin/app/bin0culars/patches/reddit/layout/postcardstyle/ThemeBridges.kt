@@ -45,6 +45,9 @@ internal fun hookThemeBridges(composerType: String) {
             val maskLiteral = darkMask
                 .orThrow("Could not determine mask literal for ${darkRef.toSmali()}")
             """
+                check-cast p1, ${darkRef.parameterTypes[0]}
+                check-cast p2, ${darkRef.parameterTypes[1]}
+                check-cast p3, ${darkRef.parameterTypes[2]}
                 const p4, $maskLiteral
                 invoke-static { p1, p2, p3, p4 }, ${darkRef.toSmali()}
                 move-result-object p0
@@ -60,6 +63,9 @@ internal fun hookThemeBridges(composerType: String) {
         "withColors",
         """
             check-cast p0, $colorsType
+            check-cast p1, ${wrapperRef.parameterTypes[1]}
+            check-cast p2, ${wrapperRef.parameterTypes[2]}
+            check-cast p3, ${wrapperRef.parameterTypes[3]}
             check-cast p4, $COMPOSABLE_LAMBDA_TYPE
             check-cast p5, $composerType
             invoke-static/range { p0 .. p7 }, ${wrapperRef.toSmali()}
