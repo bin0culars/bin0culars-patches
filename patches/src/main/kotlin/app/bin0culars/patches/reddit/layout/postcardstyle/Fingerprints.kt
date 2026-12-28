@@ -38,3 +38,11 @@ object FbpHorizontalPagerFingerprint : Fingerprint(
         classDef.type.startsWith("Lcom/reddit/fullbleedplayer/ui/composables/")
     },
 )
+
+object YoutubeVideoSectionFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(
+        string("post_youtube_video"),
+        string("post_youtube_play_icon"),
+    ),
+)

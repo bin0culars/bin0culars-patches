@@ -72,6 +72,7 @@ val postCardStylePatch = patch(
         cardRefs = refs
         hookTestTag(refs.testTagRef)
         hookInsetMedia(refs.sectionType, refs.drawSectionRef)
+        hookYoutubeMedia()
         hookPostCardBridges(
             refs.selfType,
             refs.sectionsField,

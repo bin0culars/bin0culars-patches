@@ -23,7 +23,6 @@ final class PostCardPreview {
     private static final int WATER_BOTTOM_COLOR = 0xFF23405A;
     private static final int WATER_GLINT_COLOR = 0x44FFF0D4;
 
-    private static final int MATCH_OVERLAY_ALPHA = Math.round(0.62f * 255f);
     private static final int FULL_TOP_COLOR = 0xC7000000;
     private static final int FULL_MID_COLOR = 0xA8000000;
 
@@ -33,6 +32,7 @@ final class PostCardPreview {
     private static final int PILL_COLOUR = 0xB0234A70;
 
     private static final float OVERLAP_DP = 24f;
+    private static final float MATCH_OVERLAP_DP = 40f;
     private static final float FADE_INSET_DP = 28f;
     private static final float FULL_MID_INSET_DP = 12f;
     private static final float FULL_OVERLAP_DP = 48f;
@@ -238,10 +238,11 @@ final class PostCardPreview {
             overlayPaint.setShader(new LinearGradient(
                     0f, startY, 0f, overlayEndY, bg, bgTransparent, Shader.TileMode.CLAMP));
         } else if (style == PostCardStylePatch.STYLE_MATCH) {
-            overlayEndY = mediaTop + OVERLAP_DP * d;
-            int washColor = (MATCH_OVERLAY_ALPHA << 24) | bgTransparent;
+            overlayEndY = mediaTop + MATCH_OVERLAP_DP * d;
+            int tint = PostCardDraw.matchTint(
+                    SKY_TOP_COLOR, bg, PostCardStylePatch.isDarkColor(bg));
             overlayPaint.setShader(new LinearGradient(
-                    0f, mediaTop, 0f, overlayEndY, washColor, bgTransparent, Shader.TileMode.CLAMP));
+                    0f, mediaTop, 0f, overlayEndY, tint, tint & 0x00FFFFFF, Shader.TileMode.CLAMP));
         } else if (style == PostCardStylePatch.STYLE_FULL) {
             overlayEndY = mediaTop + FULL_OVERLAP_DP * d;
             float span = overlayEndY - sheetTop;
@@ -307,7 +308,8 @@ final class PostCardPreview {
         int saveCount = canvas.save();
         canvas.clipPath(sheetClipPath);
         if (style == PostCardStylePatch.STYLE_MATCH) {
-            fillPaint.setColor((MATCH_OVERLAY_ALPHA << 24) | (background & 0x00FFFFFF));
+            fillPaint.setColor(PostCardDraw.matchTint(
+                    SKY_TOP_COLOR, background, PostCardStylePatch.isDarkColor(background)));
             canvas.drawRect(0f, sheetTop, sceneWidth, imageRect.top, fillPaint);
             canvas.drawRect(0f, imageRect.top, sceneWidth, Math.min(overlayEndY, imageRect.bottom), overlayPaint);
         } else {

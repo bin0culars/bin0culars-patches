@@ -120,6 +120,14 @@ public final class PostCardStylePatch {
         return false;
     }
 
+    public static float youtubeInset(float inset) {
+        return STYLE == STYLE_REDDIT ? inset : 0f;
+    }
+
+    public static Object youtubeShape(Object modifier) {
+        return STYLE == STYLE_REDDIT ? roundMedia(modifier) : modifier;
+    }
+
     public static boolean beginCard(Object self, boolean own) {
         if (STYLE == STYLE_REDDIT) {
             return own;
@@ -929,6 +937,10 @@ public final class PostCardStylePatch {
 
     private static Object padding(
             Object modifier, float start, float top, float end, float bottom, int mask) {
+        return modifier;
+    }
+
+    private static Object roundMedia(Object modifier) {
         return modifier;
     }
 

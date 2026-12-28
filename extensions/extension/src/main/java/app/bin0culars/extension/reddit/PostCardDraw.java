@@ -18,8 +18,10 @@ import android.os.Build;
 final class PostCardDraw {
 
     private static final float DENSITY = Resources.getSystem().getDisplayMetrics().density;
-    private static final float OVERLAP_PX = 24f * DENSITY;
-    private static final float BOTTOM_SEAM_PX = 16f * DENSITY;
+    private static final float OVERLAP_PX =
+            (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH ? 40f : 24f) * DENSITY;
+    private static final float BOTTOM_SEAM_PX =
+            (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH ? 24f : 16f) * DENSITY;
     private static final float FADE_END_INSET_PX = 28f * DENSITY;
     private static final float FULL_MID_INSET_PX = 12f * DENSITY;
     private static final float FULL_OVERLAP_PX = 48f * DENSITY;
@@ -27,7 +29,11 @@ final class PostCardDraw {
     private static final float BLUR_FADE_FULL_PX = 24f * DENSITY;
     private static final float BLUR_MATCH_PX = 72f * DENSITY;
 
-    private static final int MATCH_OVERLAY_ALPHA = Math.round(0.62f * 255f);
+    private static final float MATCH_TINT_LIGHT = 1.0f;
+    private static final float MATCH_TINT_DARK = 0.7f;
+    private static final float LUMA_R = 0.2126f;
+    private static final float LUMA_G = 0.7152f;
+    private static final float LUMA_B = 0.0722f;
     private static final int FULL_TOP_COLOR = 0xC7000000;
     private static final int FULL_MID_COLOR = 0xA8000000;
     private static final int FULL_LEGACY_COLOR = 0xFF14181E;
@@ -47,6 +53,9 @@ final class PostCardDraw {
     private static final float[] FULL_POSITIONS = new float[3];
 
     private static RenderEffect sharedContinuationEffect;
+    private static RenderEffect sharedMatchEffect;
+    private static int sharedMatchCardArgb;
+    private static boolean sharedMatchCardDark;
     private static RenderEffect sharedPillEffect;
     private static Paint sharedSeamFadePaint;
     private static Paint sharedBottomSeamFadePaint;
@@ -62,9 +71,15 @@ final class PostCardDraw {
     private int topBlurW;
     private int topBlurH;
     private float topBlurMediaTop;
+    private int topBlurCardArgb;
+    private boolean topBlurCardDark;
+    private boolean topBlurEffectSet;
     private int bottomBlurW;
     private int bottomBlurH;
     private boolean bottomNodeValid;
+    private int bottomBlurCardArgb;
+    private boolean bottomBlurCardDark;
+    private boolean bottomBlurEffectSet;
 
     private int cardArgb = 0xFFFFFFFF;
     private boolean cardDark;
@@ -206,9 +221,6 @@ final class PostCardDraw {
                 ensureFadeTopShader(mediaTop);
                 canvas.drawRect(0f, 0f, cardW, mediaTop, fadeTopPaint);
                 break;
-            case PostCardStylePatch.STYLE_MATCH:
-                drawMatchWash(canvas, cardW, mediaTop);
-                break;
             case PostCardStylePatch.STYLE_FULL:
                 ensureFullTopShader(mediaTop);
                 canvas.drawRect(0f, 0f, cardW, mediaTop, fullTopPaint);
@@ -254,9 +266,6 @@ final class PostCardDraw {
                     canvas.translate(0f, -mediaTop);
                     canvas.drawRenderNode(topBlurNode);
                     canvas.restore();
-                    if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH) {
-                        drawMatchWash(canvas, w, overlap);
-                    }
                     canvas.drawRect(0f, 0f, w, overlap, seamFadePaint());
                 } finally {
                     canvas.restoreToCount(sc);
@@ -351,13 +360,6 @@ final class PostCardDraw {
         switch (PostCardStylePatch.STYLE) {
             case PostCardStylePatch.STYLE_FADE:
                 ensureBottomOverlayShader(h, cardArgb & 0x00FFFFFF, cardArgb);
-                canvas.drawRect(0f, 0f, w, h, bottomOverlayPaint);
-                break;
-            case PostCardStylePatch.STYLE_MATCH:
-                ensureBottomOverlayShader(
-                        h,
-                        cardArgb & 0x00FFFFFF,
-                        (MATCH_OVERLAY_ALPHA << 24) | (cardArgb & 0x00FFFFFF));
                 canvas.drawRect(0f, 0f, w, h, bottomOverlayPaint);
                 break;
             case PostCardStylePatch.STYLE_FULL:
@@ -502,7 +504,15 @@ final class PostCardDraw {
         }
         if (topBlurNode == null) {
             topBlurNode = new RenderNode("bin0culars_post_top_blur");
-            topBlurNode.setRenderEffect(continuationEffect());
+            topBlurEffectSet = false;
+        }
+        if (!topBlurEffectSet
+                || (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH
+                        && (topBlurCardArgb != cardArgb || topBlurCardDark != cardDark))) {
+            topBlurNode.setRenderEffect(continuationEffect(cardArgb, cardDark));
+            topBlurCardArgb = cardArgb;
+            topBlurCardDark = cardDark;
+            topBlurEffectSet = true;
         }
         topBlurNode.setPosition(0, 0, targetW, targetH);
         RecordingCanvas rec = topBlurNode.beginRecording(targetW, targetH);
@@ -552,7 +562,15 @@ final class PostCardDraw {
         }
         if (bottomBlurNode == null) {
             bottomBlurNode = new RenderNode("bin0culars_post_bottom_blur");
-            bottomBlurNode.setRenderEffect(continuationEffect());
+            bottomBlurEffectSet = false;
+        }
+        if (!bottomBlurEffectSet
+                || (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH
+                        && (bottomBlurCardArgb != cardArgb || bottomBlurCardDark != cardDark))) {
+            bottomBlurNode.setRenderEffect(continuationEffect(cardArgb, cardDark));
+            bottomBlurCardArgb = cardArgb;
+            bottomBlurCardDark = cardDark;
+            bottomBlurEffectSet = true;
         }
         bottomBlurNode.setPosition(0, 0, targetW, targetH);
         RecordingCanvas rec = bottomBlurNode.beginRecording(targetW, targetH);
@@ -591,9 +609,39 @@ final class PostCardDraw {
         bottomDirty = false;
     }
 
-    private void drawMatchWash(Canvas canvas, float w, float h) {
-        solidPaint.setColor((MATCH_OVERLAY_ALPHA << 24) | (cardArgb & 0x00FFFFFF));
-        canvas.drawRect(0f, 0f, w, h, solidPaint);
+    private static ColorMatrix matchMatrix(int card, boolean dark) {
+        float k = dark ? MATCH_TINT_DARK : MATCH_TINT_LIGHT;
+        float cr = (card >>> 16) & 0xFF;
+        float cg = (card >>> 8) & 0xFF;
+        float cb = card & 0xFF;
+        return new ColorMatrix(new float[] {
+            k * (1f - LUMA_R), -k * LUMA_G, -k * LUMA_B, 0f, cr,
+            -k * LUMA_R, k * (1f - LUMA_G), -k * LUMA_B, 0f, cg,
+            -k * LUMA_R, -k * LUMA_G, k * (1f - LUMA_B), 0f, cb,
+            0f, 0f, 0f, 1f, 0f
+        });
+    }
+
+    static int matchTint(int argb, int card, boolean dark) {
+        float k = dark ? MATCH_TINT_DARK : MATCH_TINT_LIGHT;
+        int r = (argb >>> 16) & 0xFF;
+        int g = (argb >>> 8) & 0xFF;
+        int b = argb & 0xFF;
+        float luma = LUMA_R * r + LUMA_G * g + LUMA_B * b;
+        int outR = clampByte(Math.round(((card >>> 16) & 0xFF) + k * (r - luma)));
+        int outG = clampByte(Math.round(((card >>> 8) & 0xFF) + k * (g - luma)));
+        int outB = clampByte(Math.round((card & 0xFF) + k * (b - luma)));
+        return 0xFF000000 | (outR << 16) | (outG << 8) | outB;
+    }
+
+    private static int clampByte(int value) {
+        if (value < 0) {
+            return 0;
+        }
+        if (value > 255) {
+            return 255;
+        }
+        return value;
     }
 
     private void ensureFadeTopShader(float mediaTop) {
@@ -679,13 +727,28 @@ final class PostCardDraw {
         return paint;
     }
 
-    private static RenderEffect continuationEffect() {
+    private static RenderEffect continuationEffect(int cardArgb, boolean cardDark) {
+        if (Build.VERSION.SDK_INT < 31) {
+            return null;
+        }
+        if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH) {
+            if (sharedMatchEffect == null
+                    || sharedMatchCardArgb != cardArgb
+                    || sharedMatchCardDark != cardDark) {
+                sharedMatchEffect = RenderEffect.createChainEffect(
+                        RenderEffect.createBlurEffect(
+                                BLUR_MATCH_PX, BLUR_MATCH_PX, Shader.TileMode.CLAMP),
+                        RenderEffect.createColorFilterEffect(
+                                new ColorMatrixColorFilter(matchMatrix(cardArgb, cardDark))));
+                sharedMatchCardArgb = cardArgb;
+                sharedMatchCardDark = cardDark;
+            }
+            return sharedMatchEffect;
+        }
         RenderEffect effect = sharedContinuationEffect;
-        if (effect == null && Build.VERSION.SDK_INT >= 31) {
-            float blurPx = PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH
-                    ? BLUR_MATCH_PX
-                    : BLUR_FADE_FULL_PX;
-            effect = RenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP);
+        if (effect == null) {
+            effect = RenderEffect.createBlurEffect(
+                    BLUR_FADE_FULL_PX, BLUR_FADE_FULL_PX, Shader.TileMode.CLAMP);
             sharedContinuationEffect = effect;
         }
         return effect;
