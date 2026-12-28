@@ -137,33 +137,8 @@ public final class PostCardStylePatch {
         }
         try {
             int count = sections.size();
-            int mediaCount = 0;
-            int mediaIndex = -1;
-            String mediaKey = null;
-            String nextKey = null;
-
-            for (int i = 0; i < count; i++) {
-                Object section = sections.get(i);
-                String key = section != null ? sectionKey(section) : null;
-                if (key == null) {
-                    continue;
-                }
-                if (mediaCount == 1 && i == mediaIndex + 1) {
-                    nextKey = key;
-                }
-                if (isMediaKey(key)) {
-                    mediaCount++;
-                    mediaIndex = i;
-                    mediaKey = key;
-                }
-            }
-
-            int actionsIndex = mediaIndex + 1;
-            if (mediaCount != 1
-                    || mediaIndex <= 0
-                    || mediaKey == null
-                    || nextKey == null
-                    || !nextKey.startsWith(ACTIONS_PREFIX)) {
+            int mediaIndex = findEligibleMediaIndex(sections, count);
+            if (mediaIndex < 0) {
                 for (int i = 0; i < count; i++) {
                     Object section = sections.get(i);
                     if (section != null) {
@@ -171,6 +146,19 @@ public final class PostCardStylePatch {
                     }
                 }
                 return own;
+            }
+
+            String mediaKey = sectionKey(sections.get(mediaIndex));
+            if (mediaKey == null) {
+                return own;
+            }
+            int actionsIndex = -1;
+            if (mediaIndex + 1 < count) {
+                Object next = sections.get(mediaIndex + 1);
+                String nextKey = next != null ? sectionKey(next) : null;
+                if (nextKey != null && nextKey.startsWith(ACTIONS_PREFIX)) {
+                    actionsIndex = mediaIndex + 1;
+                }
             }
 
             boolean isGalleryOrVideo = !mediaKey.startsWith(SELF_IMAGE_PREFIX);
@@ -214,6 +202,40 @@ public final class PostCardStylePatch {
         } catch (Throwable ignored) {
             return own;
         }
+    }
+
+    private static int findEligibleMediaIndex(List<?> sections, int count) {
+        int mediaCount = 0;
+        int mediaIndex = -1;
+        int lastKeyedIndex = -1;
+        boolean hasActions = false;
+        boolean actionsFollowsMedia = false;
+
+        for (int i = 0; i < count; i++) {
+            Object section = sections.get(i);
+            String key = section != null ? sectionKey(section) : null;
+            if (key == null) {
+                continue;
+            }
+            lastKeyedIndex = i;
+            if (key.startsWith(ACTIONS_PREFIX)) {
+                hasActions = true;
+                if (mediaCount == 1 && i == mediaIndex + 1) {
+                    actionsFollowsMedia = true;
+                }
+            }
+            if (isMediaKey(key)) {
+                mediaCount++;
+                mediaIndex = i;
+            }
+        }
+
+        if (mediaCount != 1 || mediaIndex <= 0) {
+            return -1;
+        }
+        // Style normal cards with an action bar after media, and repost inner cards without one.
+        boolean repostInner = !hasActions && mediaIndex == lastKeyedIndex;
+        return (actionsFollowsMedia || repostInner) ? mediaIndex : -1;
     }
 
     public static Object sectionModifier(Object modifier, Object section) {
