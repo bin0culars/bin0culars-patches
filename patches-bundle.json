@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-28T14:39:04",
-  "description": "## [1.27.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.5...v1.27.0-dev.6) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* **reddit:** Post card style on posts that show their text ([#221](https://github.com/bin0culars/bin0culars-patches/issues/221)) ([5cbef4b](https://github.com/bin0culars/bin0culars-patches/commit/5cbef4bd16ff6f031c88bcbb50a5e1befe6c6220))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.6/patches-1.27.0-dev.6.mpp",
+  "created_at": "2026-12-28T15:25:10",
+  "description": "## [1.27.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.6...v1.27.0-dev.7) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* **reddit:** Run quick button actions without showing the share sheet ([#222](https://github.com/bin0culars/bin0culars-patches/issues/222)) ([2e45665](https://github.com/bin0culars/bin0culars-patches/commit/2e456659eebb46ca09b677ef9276282a90e83c1e))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.7/patches-1.27.0-dev.7.mpp",
   "signature_download_url": "",
-  "version": "1.27.0-dev.6",
+  "version": "1.27.0-dev.7",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }

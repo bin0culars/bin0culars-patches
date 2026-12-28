@@ -1,3 +1,9 @@
+## [1.27.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.6...v1.27.0-dev.7) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **reddit:** Run quick button actions without showing the share sheet ([#222](https://github.com/bin0culars/bin0culars-patches/issues/222)) ([2e45665](https://github.com/bin0culars/bin0culars-patches/commit/2e456659eebb46ca09b677ef9276282a90e83c1e))
+
 ## [1.27.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.5...v1.27.0-dev.6) (2026-12-28)
 
 ### 🐛 Bug Fixes
