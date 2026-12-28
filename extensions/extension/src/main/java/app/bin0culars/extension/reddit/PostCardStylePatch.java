@@ -179,10 +179,11 @@ public final class PostCardStylePatch {
                 Object topState = newFloatState(0f);
                 Object widthState = newFloatState(0f);
                 Object heightState = newFloatState(0f);
-                if (topState == null || widthState == null || heightState == null) {
+                Object actionsHeightState = newFloatState(0f);
+                if (topState == null || widthState == null || heightState == null || actionsHeightState == null) {
                     return own;
                 }
-                state = new CardState(topState, widthState, heightState, isGalleryOrVideo);
+                state = new CardState(topState, widthState, heightState, actionsHeightState, isGalleryOrVideo);
                 CARD_STATES.put(sections, state);
             } else {
                 state.isGalleryOrVideo = isGalleryOrVideo;
@@ -239,19 +240,19 @@ public final class PostCardStylePatch {
                     return drawn != null ? drawn : modifier;
                 }
                 case ROLE_ACTIONS: {
-                    Object current = onPositioned(modifier, new ActionsPositioned(state));
-                    if (current == null) {
-                        return modifier;
-                    }
                     if (state.isGalleryOrVideo) {
-                        Object drawn = drawWithContent(current, new BottomBackgroundDraw(state));
-                        return drawn != null ? drawn : current;
+                        Object positioned = onPositioned(modifier, new ActionsPositioned(state));
+                        if (positioned == null) {
+                            return modifier;
+                        }
+                        Object drawn = drawWithContent(positioned, new BottomBackgroundDraw(state));
+                        return drawn != null ? drawn : positioned;
                     }
                     Object align = getBottomAlign();
                     if (align == null) {
                         return modifier;
                     }
-                    Object zeroH = requiredHeight(current, 0f);
+                    Object zeroH = requiredHeight(modifier, 0f);
                     if (zeroH == null) {
                         return modifier;
                     }
@@ -260,7 +261,10 @@ public final class PostCardStylePatch {
                         return modifier;
                     }
                     Object padded = padding(wrapped, 0f, 0f, 0f, BOTTOM_PADDING_DP, 0);
-                    return padded != null ? padded : wrapped;
+                    Object chain = padded != null ? padded : wrapped;
+                    // Put onPositioned last so parentCoords from pills reaches the registered inner coords.
+                    Object positioned = onPositioned(chain, new ActionsPositioned(state));
+                    return positioned != null ? positioned : chain;
                 }
                 default:
                     return modifier;
@@ -408,11 +412,14 @@ public final class PostCardStylePatch {
         final Object mediaTopState;
         final Object mediaWidthState;
         final Object mediaHeightState;
+        final Object actionsHeightState;
         final PostCardDraw draw = new PostCardDraw();
         boolean isGalleryOrVideo;
         float mediaTop;
         float mediaWidth;
         float mediaHeight;
+        float actionsWidth;
+        float actionsHeight;
         WeakReference<Object> mediaCoords;
         WeakReference<Object> actionsCoords;
 
@@ -420,10 +427,12 @@ public final class PostCardStylePatch {
                 Object mediaTopState,
                 Object mediaWidthState,
                 Object mediaHeightState,
+                Object actionsHeightState,
                 boolean isGalleryOrVideo) {
             this.mediaTopState = mediaTopState;
             this.mediaWidthState = mediaWidthState;
             this.mediaHeightState = mediaHeightState;
+            this.actionsHeightState = actionsHeightState;
             this.isGalleryOrVideo = isGalleryOrVideo;
             boolean dark = isAppNightMode();
             this.draw.setCardColor(dark ? 0xFF121212 : 0xFFFFFFFF, dark);
@@ -552,6 +561,9 @@ public final class PostCardStylePatch {
             boolean drawn = false;
             try {
                 float mediaTop = readFloatState(state.mediaTopState);
+                // Subscribe to action row height so gallery/video bottom seam draws once known.
+                float actionsH = state.isGalleryOrVideo ? readFloatState(state.actionsHeightState) : 0f;
+                float actionsW = state.isGalleryOrVideo ? state.actionsWidth : 0f;
                 Object cc = composeCanvas(scope);
                 Canvas real = cc != null ? nativeCanvas(cc) : null;
                 long size = drawScopeSize(scope);
@@ -563,7 +575,8 @@ public final class PostCardStylePatch {
                     drawn = true;
                     drawContent(scope);
                     if (real != null && wFloat > 0f && hFloat > 0f) {
-                        state.draw.drawMediaOverlay(real, wFloat, hFloat, mediaTop);
+                        state.draw.drawMediaOverlay(
+                                real, wFloat, hFloat, mediaTop, state.isGalleryOrVideo, actionsW, actionsH);
                     }
                     return null;
                 }
@@ -577,7 +590,8 @@ public final class PostCardStylePatch {
                     setNativeCanvas(cc, real);
                     state.draw.endMediaRecording();
                 }
-                state.draw.drawMediaAndOverlay(real, wFloat, hFloat, mediaTop);
+                state.draw.drawMediaAndOverlay(
+                        real, wFloat, hFloat, mediaTop, state.isGalleryOrVideo, actionsW, actionsH);
             } catch (Throwable ignored) {
                 if (!drawn) {
                     try {
@@ -604,6 +618,18 @@ public final class PostCardStylePatch {
             }
             try {
                 state.setActionsCoords(coords);
+                if (state.isGalleryOrVideo) {
+                    long size = coordsSize(coords, null);
+                    float w = (float) (int) (size >>> 32);
+                    float h = (float) (int) (size & 0xFFFFFFFFL);
+                    if (w > 0f && h > 0f) {
+                        state.actionsWidth = w;
+                        if (Math.abs(h - state.actionsHeight) >= 0.5f) {
+                            state.actionsHeight = h;
+                            setStateValue(state.actionsHeightState, Float.valueOf(h));
+                        }
+                    }
+                }
             } catch (Throwable ignored) {
             }
             return null;

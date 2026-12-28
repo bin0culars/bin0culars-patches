@@ -19,6 +19,7 @@ final class PostCardDraw {
 
     private static final float DENSITY = Resources.getSystem().getDisplayMetrics().density;
     private static final float OVERLAP_PX = 24f * DENSITY;
+    private static final float BOTTOM_SEAM_PX = 16f * DENSITY;
     private static final float FADE_END_INSET_PX = 28f * DENSITY;
     private static final float FULL_MID_INSET_PX = 12f * DENSITY;
     private static final float FULL_OVERLAP_PX = 48f * DENSITY;
@@ -48,6 +49,7 @@ final class PostCardDraw {
     private static RenderEffect sharedContinuationEffect;
     private static RenderEffect sharedPillEffect;
     private static Paint sharedSeamFadePaint;
+    private static Paint sharedBottomSeamFadePaint;
 
     private RenderNode mediaNode;
     private RenderNode topBlurNode;
@@ -138,11 +140,18 @@ final class PostCardDraw {
         }
     }
 
-    void drawMediaAndOverlay(Canvas real, float w, float h, float mediaTop) {
+    void drawMediaAndOverlay(
+            Canvas real,
+            float w,
+            float h,
+            float mediaTop,
+            boolean isGalleryOrVideo,
+            float actionsW,
+            float actionsH) {
         if (mediaNode != null && mediaValid) {
             real.drawRenderNode(mediaNode);
         }
-        drawMediaOverlay(real, w, h, mediaTop);
+        drawMediaOverlay(real, w, h, mediaTop, isGalleryOrVideo, actionsW, actionsH);
     }
 
     void drawTitleBackground(Canvas canvas, float cardW, float mediaTop, float nodeWFloat, float nodeHFloat) {
@@ -209,7 +218,14 @@ final class PostCardDraw {
         }
     }
 
-    void drawMediaOverlay(Canvas canvas, float w, float h, float mediaTop) {
+    void drawMediaOverlay(
+            Canvas canvas,
+            float w,
+            float h,
+            float mediaTop,
+            boolean isGalleryOrVideo,
+            float actionsW,
+            float actionsH) {
         if (w <= 0f || h <= 0f) {
             return;
         }
@@ -228,48 +244,78 @@ final class PostCardDraw {
             canvas.drawRect(0f, 0f, w, legH, legacyOverlayPaint);
             return;
         }
-        if (mediaTop <= 0f) {
+        if (mediaTop > 0f) {
+            ensureTopBlur(mediaTop);
+            float overlap = Math.min(OVERLAP_PX, h);
+            if (topBlurNode != null && overlap > 0f) {
+                int sc = canvas.saveLayer(0f, 0f, w, overlap, null);
+                try {
+                    canvas.save();
+                    canvas.translate(0f, -mediaTop);
+                    canvas.drawRenderNode(topBlurNode);
+                    canvas.restore();
+                    if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH) {
+                        drawMatchWash(canvas, w, overlap);
+                    }
+                    canvas.drawRect(0f, 0f, w, overlap, seamFadePaint());
+                } finally {
+                    canvas.restoreToCount(sc);
+                }
+            }
+
+            // Reuse the title shaders translated by -mediaTop so the seam is exact.
+            if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_FADE) {
+                ensureFadeTopShader(mediaTop);
+                int sc = canvas.save();
+                try {
+                    canvas.translate(0f, -mediaTop);
+                    canvas.drawRect(0f, mediaTop, w, mediaTop + overlap, fadeTopPaint);
+                } finally {
+                    canvas.restoreToCount(sc);
+                }
+            } else if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_FULL) {
+                ensureFullTopShader(mediaTop);
+                float fullOv = Math.min(FULL_OVERLAP_PX, h);
+                int sc = canvas.save();
+                try {
+                    canvas.translate(0f, -mediaTop);
+                    canvas.drawRect(0f, mediaTop, w, mediaTop + fullOv, fullTopPaint);
+                } finally {
+                    canvas.restoreToCount(sc);
+                }
+            }
+        }
+
+        drawBottomSeam(canvas, w, h, isGalleryOrVideo, actionsW, actionsH);
+    }
+
+    private void drawBottomSeam(
+            Canvas canvas, float w, float h, boolean isGalleryOrVideo, float actionsW, float actionsH) {
+        if (!isGalleryOrVideo || actionsW <= 0f || actionsH <= 0f) {
             return;
         }
-
-        ensureTopBlur(mediaTop);
-        float overlap = Math.min(OVERLAP_PX, h);
-        if (topBlurNode != null && overlap > 0f) {
-            int sc = canvas.saveLayer(0f, 0f, w, overlap, null);
-            try {
-                canvas.save();
-                canvas.translate(0f, -mediaTop);
-                canvas.drawRenderNode(topBlurNode);
-                canvas.restore();
-                if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH) {
-                    drawMatchWash(canvas, w, overlap);
-                }
-                canvas.drawRect(0f, 0f, w, overlap, seamFadePaint());
-            } finally {
-                canvas.restoreToCount(sc);
-            }
+        int overlap = Math.round(OVERLAP_PX);
+        ensureBottomBlur((int) Math.ceil(actionsW), (int) Math.ceil(actionsH), overlap);
+        if (bottomBlurNode == null || !bottomNodeValid) {
+            return;
         }
-
-        // Reuse the title shaders translated by -mediaTop so the seam is exact.
-        if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_FADE) {
-            ensureFadeTopShader(mediaTop);
-            int sc = canvas.save();
-            try {
-                canvas.translate(0f, -mediaTop);
-                canvas.drawRect(0f, mediaTop, w, mediaTop + overlap, fadeTopPaint);
-            } finally {
-                canvas.restoreToCount(sc);
-            }
-        } else if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_FULL) {
-            ensureFullTopShader(mediaTop);
-            float fullOv = Math.min(FULL_OVERLAP_PX, h);
-            int sc = canvas.save();
-            try {
-                canvas.translate(0f, -mediaTop);
-                canvas.drawRect(0f, mediaTop, w, mediaTop + fullOv, fullTopPaint);
-            } finally {
-                canvas.restoreToCount(sc);
-            }
+        float seam = Math.min(BOTTOM_SEAM_PX, Math.min(overlap, h));
+        if (seam <= 0f) {
+            return;
+        }
+        float topY = h - seam;
+        int sc = canvas.saveLayer(0f, topY, w, h, null);
+        try {
+            canvas.save();
+            canvas.translate(0f, h - overlap);
+            canvas.drawRenderNode(bottomBlurNode);
+            canvas.restore();
+            canvas.save();
+            canvas.translate(0f, h - BOTTOM_SEAM_PX);
+            canvas.drawRect(0f, 0f, w, BOTTOM_SEAM_PX, bottomSeamFadePaint());
+            canvas.restore();
+        } finally {
+            canvas.restoreToCount(sc);
         }
     }
 
@@ -617,6 +663,18 @@ final class PostCardDraw {
                     0f, 0f, 0f, OVERLAP_PX, 0xFF000000, 0x00000000, Shader.TileMode.CLAMP));
             paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
             sharedSeamFadePaint = paint;
+        }
+        return paint;
+    }
+
+    private static Paint bottomSeamFadePaint() {
+        Paint paint = sharedBottomSeamFadePaint;
+        if (paint == null) {
+            paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            paint.setShader(new LinearGradient(
+                    0f, 0f, 0f, BOTTOM_SEAM_PX, 0x00000000, 0xFF000000, Shader.TileMode.CLAMP));
+            paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+            sharedBottomSeamFadePaint = paint;
         }
         return paint;
     }
