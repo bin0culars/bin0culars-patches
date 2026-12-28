@@ -7,6 +7,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.registersUsed
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
@@ -22,11 +23,7 @@ internal fun hookYoutubeMedia() {
     val method = match.method
     val insts = method.instructions
     val playIconIdx = match.instructionMatches[1].index
-    val roundIdx = playIconIdx - 2
-    if (roundIdx < 0) {
-        throw PatchException("post_youtube_play_icon appears too early in ${method.definingClass}->${method.name}")
-    }
-    val roundRef = insts[roundIdx].staticCallRef()
+    val roundRef = insts.getOrNull(playIconIdx - 2)?.staticCallRef()
         ?.takeIf {
             it.parameterTypes.size == 1 &&
                 it.parameterTypes[0].toString() == it.returnType &&
@@ -36,40 +33,19 @@ internal fun hookYoutubeMedia() {
     val modifierType = roundRef.returnType
     val roundSmali = roundRef.toSmali()
 
-    val roundIndices = insts.indices.filter { insts[it].staticCallRef()?.toSmali() == roundSmali }
-    if (roundIndices.size != 2) {
-        throw PatchException("Expected 2 calls to $roundSmali in YoutubeVideoSection, found ${roundIndices.size}")
-    }
-
-    val inset16Indices = findFloatConstIndices(insts, FLOAT_16_BITS)
-    if (inset16Indices.size != 1) {
-        throw PatchException("Expected 1 literal 16.0f in YoutubeVideoSection, found ${inset16Indices.size}")
-    }
-    val inset32Indices = findFloatConstIndices(insts, FLOAT_32_BITS)
-    if (inset32Indices.size != 1) {
-        throw PatchException("Expected 1 literal 32.0f in YoutubeVideoSection, found ${inset32Indices.size}")
-    }
+    val roundIndices = requireCount(
+        insts.indices.filter { insts[it].staticCallRef()?.toSmali() == roundSmali },
+        2,
+        "calls to $roundSmali",
+    )
+    val inset16Idx = requireCount(findFloatConstIndices(insts, FLOAT_16_BITS), 1, "literal 16.0f").single()
+    val inset32Idx = requireCount(findFloatConstIndices(insts, FLOAT_32_BITS), 1, "literal 32.0f").single()
 
     val edits = mutableListOf<Pair<Int, () -> Unit>>()
     for (idx in roundIndices) {
-        val argReg = insts[idx].registersUsed.singleOrNull()
-            .orThrow("Expected 1 register in rounding call at index $idx")
-        val moveIdx = idx + 1
-        val moveInst = insts.getOrNull(moveIdx)
-            ?.takeIf { it.opcode == Opcode.MOVE_RESULT_OBJECT }
-            .orThrow("Expected move-result-object after rounding call at index $idx")
-        val resReg = (moveInst as OneRegisterInstruction).registerA
-        edits.add(
-            idx to {
-                method.addInstructions(moveIdx + 1, "check-cast v$resReg, $modifierType")
-                method.replaceInstruction(
-                    idx,
-                    "invoke-static/range { v$argReg .. v$argReg }, $EXTENSION_CLASS->youtubeShape(Ljava/lang/Object;)Ljava/lang/Object;",
-                )
-            },
-        )
+        edits.add(roundingEdit(method, insts, idx, modifierType))
     }
-    for (idx in listOf(inset16Indices.single(), inset32Indices.single())) {
+    for (idx in listOf(inset16Idx, inset32Idx)) {
         val reg = (insts[idx] as OneRegisterInstruction).registerA
         edits.add(
             idx to {
@@ -90,6 +66,35 @@ internal fun hookYoutubeMedia() {
     }
 
     fillRoundMediaBridge(roundRef, modifierType)
+}
+
+private fun requireCount(indices: List<Int>, count: Int, what: String): List<Int> {
+    if (indices.size != count) {
+        throw PatchException("Expected $count $what in YoutubeVideoSection, found ${indices.size}")
+    }
+    return indices
+}
+
+private fun roundingEdit(
+    method: MutableMethod,
+    insts: List<Instruction>,
+    idx: Int,
+    modifierType: String,
+): Pair<Int, () -> Unit> {
+    val argReg = insts[idx].registersUsed.singleOrNull()
+        .orThrow("Expected 1 register in rounding call at index $idx")
+    val moveIdx = idx + 1
+    val moveInst = insts.getOrNull(moveIdx)
+        ?.takeIf { it.opcode == Opcode.MOVE_RESULT_OBJECT }
+        .orThrow("Expected move-result-object after rounding call at index $idx")
+    val resReg = (moveInst as OneRegisterInstruction).registerA
+    return idx to {
+        method.addInstructions(moveIdx + 1, "check-cast v$resReg, $modifierType")
+        method.replaceInstruction(
+            idx,
+            "invoke-static/range { v$argReg .. v$argReg }, $EXTENSION_CLASS->youtubeShape(Ljava/lang/Object;)Ljava/lang/Object;",
+        )
+    }
 }
 
 private fun fillRoundMediaBridge(roundRef: MethodReference, modifierType: String) {
