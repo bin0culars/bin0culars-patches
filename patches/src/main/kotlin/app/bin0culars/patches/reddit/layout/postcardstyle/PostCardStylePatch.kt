@@ -72,7 +72,6 @@ val postCardStylePatch = patch(
         cardRefs = refs
         hookTestTag(refs.testTagRef)
         hookInsetMedia(refs.sectionType, refs.drawSectionRef)
-        hookYoutubeMedia()
         hookPostCardBridges(
             refs.selfType,
             refs.sectionsField,
@@ -84,6 +83,8 @@ val postCardStylePatch = patch(
 
     finalize {
         val refs = cardRefs ?: return@finalize
+        // Finalize also runs after Full width feed media, which wraps the YouTube rounding calls.
+        hookYoutubeMedia()
         // Finalize runs after Rounded post cards, so we observe the final card colour.
         hookCardColorObserver(refs.selfType, refs.methodName, refs.methodParams)
     }
