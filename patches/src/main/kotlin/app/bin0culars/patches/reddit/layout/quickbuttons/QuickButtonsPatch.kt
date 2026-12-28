@@ -319,6 +319,8 @@ val quickButtonsPatch =
                 """,
             )
 
+            hideShareSheet(eventHandlerType, shareActionHandlerField.name, launchMethod)
+
             val loadLinkMethod = ShareSheetLoadLinkFingerprint.method
             val copyLinkMethod = CopyLinkSheetItemFingerprint.method
             fillSheetIdBridge("copyLinkId", copyLinkMethod, "label_copy_link_v2")

@@ -1,6 +1,9 @@
 package app.bin0culars.extension.reddit;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
@@ -33,11 +36,14 @@ public final class QuickButtonsPatch {
     private static final String CHOICE_COPY_LINK = "copy_link";
     private static final String CHOICE_COPY_TEXT = "copy_text";
     private static final String CHOICE_AWARD = "award";
+    private static final long SHEET_TIMEOUT_MS = 10_000L;
 
     private static final Map<Object, Map<String, WeakReference<Object>>> PROXY_CACHE = new WeakHashMap<>();
     private static final Map<Object, WeakReference<Object>> FORWARD_PROXY_CACHE = new WeakHashMap<>();
     private static final Map<Object, Object> ORIGINAL_ACTIONS = new WeakHashMap<>();
     private static final Map<String, String> STRING_CACHE = new ConcurrentHashMap<>();
+
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     private static volatile boolean migrated;
     private static volatile boolean initDone;
@@ -45,6 +51,12 @@ public final class QuickButtonsPatch {
     private static volatile boolean iconInitDone;
     private static volatile boolean iconInitOk;
     private static volatile String pendingAction;
+    private static volatile long pendingTime;
+    private static volatile boolean hideNextSheet;
+    private static volatile WeakReference<Object> hiddenSheetRef;
+    private static volatile boolean sheetOpen;
+    private static volatile WeakReference<Object> quickSheetScope;
+    private static volatile WeakReference<Object> quickSessionScope;
     private static volatile String pendingFeedAction;
     private static volatile FeedActionCallback pendingFeedCallback;
     private static volatile Field fContinuationThis0;
@@ -109,13 +121,98 @@ public final class QuickButtonsPatch {
         }
     }
 
+    public static boolean hideSheetContent(Object screen) {
+        if (!isShareSheet(screen)) {
+            return false;
+        }
+        WeakReference<Object> currentRef = hiddenSheetRef;
+        // Also true after closing so the sheet cannot flash while it leaves.
+        if (currentRef != null && currentRef.get() == screen) {
+            return true;
+        }
+        if (hideNextSheet && SystemClock.elapsedRealtime() - pendingTime < SHEET_TIMEOUT_MS) {
+            hideNextSheet = false;
+            hiddenSheetRef = new WeakReference<>(screen);
+            sheetOpen = true;
+            try {
+                startSheet(screen);
+            } catch (Throwable ignored) {
+                hiddenSheetRef = null;
+                sheetOpen = false;
+                pendingAction = null;
+                return false;
+            }
+            MAIN_HANDLER.postDelayed(() -> {
+                WeakReference<Object> ref = hiddenSheetRef;
+                if (!sheetOpen || ref == null || ref.get() != screen) {
+                    return;
+                }
+                if (pendingAction != null) {
+                    pendingAction = null;
+                    failHiddenSheet();
+                } else {
+                    closeHiddenSheet();
+                }
+            }, SHEET_TIMEOUT_MS);
+            return true;
+        }
+        hideNextSheet = false;
+        return false;
+    }
+
+    private static void failHiddenSheet() {
+        if (!sheetOpen) {
+            return;
+        }
+        closeHiddenSheet();
+        DownloadAllPatch.showToastDirect(
+                currentApplication(),
+                getRedditString("bin0culars_quick_button_failed"));
+    }
+
+    private static void closeHiddenSheet() {
+        if (!sheetOpen) {
+            return;
+        }
+        sheetOpen = false;
+        WeakReference<Object> screenRef = hiddenSheetRef;
+        Object screen = screenRef != null ? screenRef.get() : null;
+        if (screen != null) {
+            MAIN_HANDLER.post(() -> {
+                try {
+                    closeSheet(screen);
+                } catch (Throwable ignored) {
+                }
+            });
+        }
+    }
+
+    public static Object downloadScope(Object scope) {
+        if (scope == null) {
+            return null;
+        }
+        WeakReference<Object> sheetRef = quickSheetScope;
+        WeakReference<Object> sessionRef = quickSessionScope;
+        if (sheetRef != null && sessionRef != null && sheetRef.get() == scope) {
+            Object session = sessionRef.get();
+            if (session != null) {
+                return session;
+            }
+        }
+        return scope;
+    }
+
     public static void onShareSheetLinkLoaded(Object continuation) {
         String action = pendingAction;
         if (action == null) {
             return;
         }
         pendingAction = null;
+        if (SystemClock.elapsedRealtime() - pendingTime > SHEET_TIMEOUT_MS) {
+            return;
+        }
         if (continuation == null) {
+            failHiddenSheet();
             return;
         }
         try {
@@ -127,14 +224,23 @@ public final class QuickButtonsPatch {
             }
             Object eventHandler = field.get(continuation);
             if (eventHandler == null) {
+                failHiddenSheet();
                 return;
             }
             if (CHOICE_DOWNLOAD.equals(action)) {
+                Object sheet = sheetScope(eventHandler);
+                Object session = sessionScope(eventHandler);
+                quickSheetScope = sheet != null ? new WeakReference<>(sheet) : null;
+                quickSessionScope = session != null ? new WeakReference<>(session) : null;
                 launchDownload(eventHandler);
+                closeHiddenSheet();
                 return;
             }
-            dispatchSheetAction(eventHandler, action);
+            if (!dispatchSheetAction(eventHandler, action)) {
+                failHiddenSheet();
+            }
         } catch (Throwable ignored) {
+            failHiddenSheet();
         }
     }
 
@@ -416,11 +522,11 @@ public final class QuickButtonsPatch {
         }
     }
 
-    private static void dispatchSheetAction(Object eventHandler, String action) throws Throwable {
+    private static boolean dispatchSheetAction(Object eventHandler, String action) throws Throwable {
         WeakReference<Object> vmRef = shareSheetViewModelRef;
         Object vm = vmRef != null ? vmRef.get() : null;
         if (vm == null || !hasFieldWithValue(vm, eventHandler)) {
-            return;
+            return false;
         }
         int id;
         if (CHOICE_COPY_LINK.equals(action)) {
@@ -430,7 +536,7 @@ public final class QuickButtonsPatch {
         } else if (CHOICE_AWARD.equals(action)) {
             id = awardId();
         } else {
-            return;
+            return false;
         }
         String resName = stringResourceName(action);
         String label = resName != null ? getRedditString(resName) : null;
@@ -439,13 +545,14 @@ public final class QuickButtonsPatch {
         }
         Object item = sheetItem(id, label);
         if (item == null) {
-            return;
+            return false;
         }
         Object event = clickEvent(item);
         if (event == null) {
-            return;
+            return false;
         }
         getOnEventMethod(vm.getClass()).invoke(vm, event);
+        return true;
     }
 
     private static Object sheetItem(int id, String label) throws Throwable {
@@ -643,15 +750,23 @@ public final class QuickButtonsPatch {
         }
     }
 
+    private static Context currentApplication() {
+        try {
+            return (Context) Class.forName("android.app.ActivityThread")
+                    .getMethod("currentApplication")
+                    .invoke(null);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     static String getRedditString(String resName) {
         String cached = STRING_CACHE.get(resName);
         if (cached != null) {
             return cached;
         }
         try {
-            Context context = (Context) Class.forName("android.app.ActivityThread")
-                    .getMethod("currentApplication")
-                    .invoke(null);
+            Context context = currentApplication();
             if (context != null) {
                 int resId = context.getResources().getIdentifier(
                         resName, "string", context.getPackageName());
@@ -770,11 +885,19 @@ public final class QuickButtonsPatch {
 
         @Override
         Object onInvoke() throws Throwable {
+            pendingTime = SystemClock.elapsedRealtime();
+            hideNextSheet = true;
             pendingAction = action;
             try {
                 return function0Invoke.invoke(target);
             } catch (InvocationTargetException e) {
+                pendingAction = null;
+                hideNextSheet = false;
                 throw e.getTargetException();
+            } catch (Throwable t) {
+                pendingAction = null;
+                hideNextSheet = false;
+                throw t;
             }
         }
     }
@@ -848,5 +971,28 @@ public final class QuickButtonsPatch {
 
     private static void launchDownload(Object eventHandler) {
         // Modified during patching.
+    }
+
+    private static void startSheet(Object screen) {
+        // Modified during patching.
+    }
+
+    private static void closeSheet(Object screen) {
+        // Modified during patching.
+    }
+
+    private static boolean isShareSheet(Object screen) {
+        // Modified during patching.
+        return false;
+    }
+
+    private static Object sheetScope(Object eventHandler) {
+        // Modified during patching.
+        return null;
+    }
+
+    private static Object sessionScope(Object eventHandler) {
+        // Modified during patching.
+        return null;
     }
 }

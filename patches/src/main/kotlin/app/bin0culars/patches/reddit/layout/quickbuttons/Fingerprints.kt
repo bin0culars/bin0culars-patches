@@ -5,6 +5,7 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.string
+import com.android.tools.smali.dexlib2.AccessFlags
 
 internal const val EXTENSION_CLASS = "Lapp/bin0culars/extension/reddit/QuickButtonsPatch;"
 
@@ -49,4 +50,31 @@ object ShowActionSheetFingerprint : Fingerprint(
     name = "invokeSuspend",
     returnType = "Ljava/lang/Object;",
     parameters = listOf("Ljava/lang/Object;"),
+)
+
+object CloseBottomSheetFingerprint : Fingerprint(
+    definingClass = "Lcom/reddit/screen/ComposeBottomSheetScreen;",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = emptyList(),
+)
+
+object BottomSheetContentFingerprint : Fingerprint(
+    definingClass = "Lcom/reddit/screen/ComposeBottomSheetScreen;",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("L", "I"),
+)
+
+object ActionSheetViewModelFingerprint : Fingerprint(
+    definingClass = "Lcom/reddit/sharing/actions/ActionSheet;",
+    returnType = "Lcom/reddit/sharing/actions/ActionsViewModel;",
+    parameters = emptyList(),
+)
+
+object CompositionViewModelStateFingerprint : Fingerprint(
+    definingClass = "Lcom/reddit/screen/presentation/CompositionViewModel;",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "L",
+    parameters = emptyList(),
 )
