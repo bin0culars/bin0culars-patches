@@ -152,6 +152,11 @@ public final class PostSidePanelPatch {
         return mode != null && mode == MODE_SHEET;
     }
 
+    static boolean isOpenOverFeed(Object screen) {
+        Integer mode = screen != null ? DECISIONS.get(screen) : null;
+        return mode != null && mode != MODE_FULL_SCREEN;
+    }
+
     private static View attachedPostPanel() {
         View requested = requestedPanelView == null ? null : requestedPanelView.get();
         List<Map.Entry<View, Integer>> entries;
