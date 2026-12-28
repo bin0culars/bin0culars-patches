@@ -1,3 +1,9 @@
+## [1.27.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.7...v1.27.0-dev.8) (2026-12-28)
+
+### ✨ New Features
+
+* **reddit:** Refresh button in the post bottom sheet ([#223](https://github.com/bin0culars/bin0culars-patches/issues/223)) ([acad615](https://github.com/bin0culars/bin0culars-patches/commit/acad6151b72892620b32bb17ac5763d2ea2aaafb))
+
 ## [1.27.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.6...v1.27.0-dev.7) (2026-12-28)
 
 ### 🐛 Bug Fixes
