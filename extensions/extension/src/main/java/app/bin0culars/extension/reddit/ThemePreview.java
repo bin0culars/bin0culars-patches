@@ -88,6 +88,8 @@ public final class ThemePreview extends View {
         final int upvoteText;
         final int[] indent;
         final int logoResId;
+        final int postCardStyle;
+        final int postCardGlass;
 
         Style(
                 int background,
@@ -103,7 +105,9 @@ public final class ThemePreview extends View {
                 int upvote,
                 int upvoteText,
                 int[] indent,
-                int logoResId) {
+                int logoResId,
+                int postCardStyle,
+                int postCardGlass) {
             this.background = background;
             this.canvas = canvas;
             this.boxes = boxes;
@@ -118,6 +122,8 @@ public final class ThemePreview extends View {
             this.upvoteText = upvoteText;
             this.indent = indent;
             this.logoResId = logoResId;
+            this.postCardStyle = postCardStyle;
+            this.postCardGlass = postCardGlass;
         }
     }
 
@@ -157,6 +163,7 @@ public final class ThemePreview extends View {
     private final RectF communityIconRect = new RectF();
     private final RectF communityTextRect = new RectF();
     private final RectF joinButtonRect = new RectF();
+    private final RectF moreIconRect = new RectF();
     private final RectF imageAreaRect = new RectF();
     private final RectF linkTextRect = new RectF();
 
@@ -199,6 +206,7 @@ public final class ThemePreview extends View {
     private final Drawable commentIcon;
     private final Drawable shareIcon;
     private final Drawable[] bottomIcons;
+    private final PostCardPreview postCardPreview = new PostCardPreview();
 
     private int cachedLogoResId = -1;
     private Drawable logoDrawable;
@@ -392,11 +400,13 @@ public final class ThemePreview extends View {
                 : "icon_snoo_logo";
         int logoResId = getContext().getResources().getIdentifier(
                 logoName, "drawable", getContext().getPackageName());
+        int postCardStyle = showStock ? PostCardStylePatch.STYLE_REDDIT : PostCardPreview.readStyle();
+        int postCardGlass = showStock ? PostCardStylePatch.GLASS_FROSTED : PostCardPreview.readGlass();
 
         return new Style(
                 background, canvas, boxes, foreground, muted, divider, outline,
                 accentContent, accentButton, accentButtonText, upvote, upvoteText,
-                indent, logoResId
+                indent, logoResId, postCardStyle, postCardGlass
         );
     }
 
@@ -494,6 +504,17 @@ public final class ThemePreview extends View {
                 .setMaxLines(2)
                 .setEllipsize(TextUtils.TruncateAt.END)
                 .build();
+
+        Style snapshot = style;
+        postCardPreview.prepare(
+                snapshot != null ? snapshot.postCardStyle : PostCardStylePatch.STYLE_REDDIT,
+                snapshot != null ? snapshot.postCardGlass : PostCardStylePatch.GLASS_FROSTED,
+                snapshot != null ? snapshot.background : Color.WHITE,
+                darkMode,
+                sceneWidth,
+                sheetRect.top,
+                imageAreaRect,
+                density);
     }
 
     private void layoutTopBar() {
@@ -549,25 +570,40 @@ public final class ThemePreview extends View {
     private void layoutPost() {
         float pad = PADDING_DP * density;
         float rightEdge = sceneWidth - pad;
+        boolean styled = style != null && PostCardPreview.isStyled(style.postCardStyle);
 
         communityIconRect.set(pad, 113 * density, pad + 20 * density, 133 * density);
-        communityTextRect.set(communityIconRect.right + 8 * density, 109 * density,
-                rightEdge - 80 * density, 137 * density);
 
         textPaint.setTextSize(12 * density);
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
         float joinWidth = Math.max(52 * density, textPaint.measureText(joinLabel) + 24 * density);
-        joinButtonRect.set(rightEdge - joinWidth, 110 * density, rightEdge, 136 * density);
+        if (styled) {
+            moreIconRect.set(rightEdge - 20 * density, 111 * density, rightEdge, 135 * density);
+            float joinRight = moreIconRect.left - 4 * density;
+            joinButtonRect.set(joinRight - joinWidth, 110 * density, joinRight, 136 * density);
+            communityTextRect.set(communityIconRect.right + 8 * density, 109 * density,
+                    joinButtonRect.left - 8 * density, 137 * density);
+        } else {
+            moreIconRect.setEmpty();
+            joinButtonRect.set(rightEdge - joinWidth, 110 * density, rightEdge, 136 * density);
+            communityTextRect.set(communityIconRect.right + 8 * density, 109 * density,
+                    rightEdge - 80 * density, 137 * density);
+        }
 
         titleTop = 146 * density;
-        imageAreaRect.set(pad, 198 * density, rightEdge, 348 * density);
-
-        textPaint.setTypeface(Typeface.DEFAULT);
-        float linkWidth = textPaint.measureText(LINK_TEXT);
-        linkTextRect.set(pad, 356 * density, Math.min(rightEdge, pad + linkWidth), 374 * density);
-
-        float rowTop = 384 * density;
         float rowBottom = 416 * density;
+        if (styled) {
+            imageAreaRect.set(0, 198 * density, sceneWidth, rowBottom);
+            linkTextRect.setEmpty();
+            rowBottom -= 8 * density;
+        } else {
+            imageAreaRect.set(pad, 198 * density, rightEdge, 348 * density);
+            textPaint.setTypeface(Typeface.DEFAULT);
+            float linkWidth = textPaint.measureText(LINK_TEXT);
+            linkTextRect.set(pad, 356 * density, Math.min(rightEdge, pad + linkWidth), 374 * density);
+        }
+
+        float rowTop = rowBottom - 32 * density;
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
         float pillGap = 8 * density;
 
@@ -664,6 +700,7 @@ public final class ThemePreview extends View {
         mirror(communityIconRect);
         mirror(communityTextRect);
         mirror(joinButtonRect);
+        mirror(moreIconRect);
         mirror(imageAreaRect);
         mirror(linkTextRect);
 
@@ -691,7 +728,9 @@ public final class ThemePreview extends View {
     }
 
     private void mirror(RectF rect) {
-        rect.set(sceneWidth - rect.right, rect.top, sceneWidth - rect.left, rect.bottom);
+        if (!rect.isEmpty()) {
+            rect.set(sceneWidth - rect.right, rect.top, sceneWidth - rect.left, rect.bottom);
+        }
     }
 
     // endregion
@@ -792,12 +831,22 @@ public final class ThemePreview extends View {
     }
 
     private void drawPost(Canvas canvas, Style s) {
+        boolean styled = PostCardPreview.isStyled(s.postCardStyle);
+        boolean fullStyle = s.postCardStyle == PostCardStylePatch.STYLE_FULL;
+        int headerTextColor = fullStyle ? Color.WHITE : s.foreground;
+
+        if (styled) {
+            postCardPreview.drawTitleSky(canvas, sheetPath);
+            postCardPreview.drawImage(canvas);
+            postCardPreview.drawTitleOverlay(canvas, sheetPath);
+        }
+
         fillPaint.setColor(s.boxes);
         canvas.drawOval(communityIconRect, fillPaint);
 
         textPaint.setTextSize(13 * density);
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        textPaint.setColor(s.foreground);
+        textPaint.setColor(headerTextColor);
         drawAlignedText(canvas, SUBREDDIT_TEXT, communityTextRect, textPaint);
 
         fillPaint.setColor(s.accentButton);
@@ -807,29 +856,56 @@ public final class ThemePreview extends View {
         textPaint.setColor(s.accentButtonText);
         drawCenteredText(canvas, joinLabel, joinButtonRect, textPaint);
 
+        if (styled) {
+            postCardPreview.drawMoreIcon(canvas, moreIconRect, headerTextColor);
+        }
+
         if (titleLayout != null) {
-            titlePaint.setColor(s.foreground);
+            titlePaint.setColor(headerTextColor);
             canvas.save();
             canvas.translate(PADDING_DP * density, titleTop);
             titleLayout.draw(canvas);
             canvas.restore();
         }
 
-        fillPaint.setColor(s.boxes);
-        canvas.drawRoundRect(imageAreaRect, 12 * density, 12 * density, fillPaint);
+        if (!styled) {
+            postCardPreview.drawImage(canvas);
 
-        textPaint.setTextSize(12 * density);
-        textPaint.setTypeface(Typeface.DEFAULT);
-        textPaint.setColor(s.accentButton);
-        drawAlignedText(canvas, LINK_TEXT, linkTextRect, textPaint);
+            textPaint.setTextSize(12 * density);
+            textPaint.setTypeface(Typeface.DEFAULT);
+            textPaint.setColor(s.accentButton);
+            drawAlignedText(canvas, LINK_TEXT, linkTextRect, textPaint);
+        }
 
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        drawActionPill(canvas, upvotePillRect, upvoteIconRect, upvoteTextRect,
-                s.upvote, s.upvoteText, false, upvoteIcon, UPVOTE_COUNT_TEXT, 0);
-        drawActionPill(canvas, commentsPillRect, commentsIconRect, commentsTextRect,
-                s.outline, s.foreground, true, commentIcon, COMMENT_COUNT_TEXT, 1);
-        drawActionPill(canvas, sharePillRect, shareIconRect, shareTextRect,
-                s.outline, s.foreground, true, shareIcon, shareLabel, 2);
+        if (styled) {
+            int pillContent = PostCardPreview.pillContentColor(s.postCardGlass, s.foreground);
+            drawGlassActionPill(canvas, upvotePillRect, upvoteIconRect, upvoteTextRect,
+                    pillContent, upvoteIcon, UPVOTE_COUNT_TEXT, 0);
+            drawGlassActionPill(canvas, commentsPillRect, commentsIconRect, commentsTextRect,
+                    pillContent, commentIcon, COMMENT_COUNT_TEXT, 1);
+            drawGlassActionPill(canvas, sharePillRect, shareIconRect, shareTextRect,
+                    pillContent, shareIcon, shareLabel, 2);
+        } else {
+            drawActionPill(canvas, upvotePillRect, upvoteIconRect, upvoteTextRect,
+                    s.upvote, s.upvoteText, false, upvoteIcon, UPVOTE_COUNT_TEXT, 0);
+            drawActionPill(canvas, commentsPillRect, commentsIconRect, commentsTextRect,
+                    s.outline, s.foreground, true, commentIcon, COMMENT_COUNT_TEXT, 1);
+            drawActionPill(canvas, sharePillRect, shareIconRect, shareTextRect,
+                    s.outline, s.foreground, true, shareIcon, shareLabel, 2);
+        }
+    }
+
+    private void drawGlassActionPill(Canvas canvas, RectF pillRect, RectF iconRect, RectF textRect,
+                                     int contentColor, Drawable icon, String text, int fallbackType) {
+        postCardPreview.drawGlassPill(canvas, pillRect);
+        if (icon != null) {
+            drawDrawable(canvas, icon, iconRect, contentColor);
+        } else {
+            drawFallbackActionIcon(canvas, iconRect, contentColor, fallbackType);
+        }
+        textPaint.setColor(contentColor);
+        drawCenteredText(canvas, text, textRect, textPaint);
     }
 
     private void drawActionPill(Canvas canvas, RectF pillRect, RectF iconRect, RectF textRect,
@@ -994,7 +1070,9 @@ public final class ThemePreview extends View {
                 drawPartOutline(canvas, avatarRingRect);
                 drawPartOutline(canvas, selectedTabRect);
                 drawPartOutline(canvas, joinButtonRect);
-                drawPartOutline(canvas, linkTextRect);
+                if (!linkTextRect.isEmpty()) {
+                    drawPartOutline(canvas, linkTextRect);
+                }
                 drawPartOutline(canvas, upvotePillRect);
                 drawPartOutline(canvas, selectedBottomTabRect);
                 break;
@@ -1063,7 +1141,7 @@ public final class ThemePreview extends View {
         if (accentTappable && upvotePillRect.contains(x, y)) {
             return Part.ACCENT;
         }
-        if (accentTappable && hitWithSlop(linkTextRect, x, y, 4 * density)) {
+        if (accentTappable && !linkTextRect.isEmpty() && hitWithSlop(linkTextRect, x, y, 4 * density)) {
             return Part.ACCENT;
         }
         if (imageAreaRect.contains(x, y)) {

@@ -2217,6 +2217,10 @@ public final class BinocularsMods {
             state.restartBanner.setVisibility(View.VISIBLE);
         }
         refreshVisibleRows(state);
+        if (state.themeEditor != null && entry != null
+                && ("post_card_style".equals(entry.key) || "post_card_glass".equals(entry.key))) {
+            state.themeEditor.revealPreview();
+        }
         if (entry != null && "settings_assistant".equals(entry.key)) {
             SettingsAssistant.onToggleChanged(state);
             updateSearchButton(state, !state.searching && SettingsAssistant.isEnabled(state.context));
