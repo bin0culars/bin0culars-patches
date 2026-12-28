@@ -1,9 +1,13 @@
 package app.bin0culars.patches.reddit.layout.postpanel
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
 import app.morphe.patcher.anyInstruction
+import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.newInstance
+import app.morphe.patcher.opcode
+import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 
@@ -101,6 +105,30 @@ object ScreenPushFingerprint : Fingerprint(
             opcode = Opcode.INVOKE_INTERFACE,
             parameters = listOf("L", "L", "Z"),
             returnType = "V",
+        ),
+    ),
+)
+
+object SearchCommentsButtonFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("J", "Lkotlin/jvm/functions/Function1;", "L", "L", "I"),
+    filters = listOf(
+        string("action_search_comments"),
+    ),
+)
+
+object PostTopBarActionsFingerprint : Fingerprint(
+    name = "invoke",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;"),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IGET_OBJECT, type = "Lkotlin/jvm/functions/Function1;"),
+        opcode(Opcode.IF_NEZ, location = MatchAfterImmediately()),
+        methodCall(
+            opcode = Opcode.INVOKE_STATIC_RANGE,
+            returnType = "V",
+            parameters = listOf("J", "Lkotlin/jvm/functions/Function1;", "L", "L", "I"),
         ),
     ),
 )
