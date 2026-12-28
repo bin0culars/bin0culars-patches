@@ -22,6 +22,8 @@ final class PostCardDraw {
             (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH ? 40f : 24f) * DENSITY;
     private static final float BOTTOM_SEAM_PX =
             (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_MATCH ? 24f : 16f) * DENSITY;
+    private static final float TEXT_RAMP_PX = 32f * DENSITY;
+    private static final int FADE_TEXT_TOP_ALPHA = 0xCC;
     private static final float FADE_END_INSET_PX = 28f * DENSITY;
     private static final float FULL_MID_INSET_PX = 12f * DENSITY;
     private static final float FULL_OVERLAP_PX = 48f * DENSITY;
@@ -89,6 +91,8 @@ final class PostCardDraw {
     private final Paint fullTopPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint legacyOverlayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bottomOverlayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint textRampPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fadeTextStripPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private LinearGradient fadeTopShader;
     private float cachedFadeTopH = -1f;
@@ -105,6 +109,15 @@ final class PostCardDraw {
     private float cachedBottomH = -1f;
     private int cachedBottomColor;
 
+    private LinearGradient textRampShader;
+    private float cachedTextRampH = -1f;
+    private int cachedTextRampColor;
+
+    private LinearGradient fadeTextStripShader;
+    private float cachedFadeTextStripH = -1f;
+    private float cachedFadeTextStripFadeEnd = -1f;
+    private int cachedFadeTextStripColor;
+
     static final class PillDraw {
         RenderNode blurNode;
         final Path clipPath = new Path();
@@ -120,6 +133,8 @@ final class PostCardDraw {
         fullTopPaint.setStyle(Paint.Style.FILL);
         legacyOverlayPaint.setStyle(Paint.Style.FILL);
         bottomOverlayPaint.setStyle(Paint.Style.FILL);
+        textRampPaint.setStyle(Paint.Style.FILL);
+        fadeTextStripPaint.setStyle(Paint.Style.FILL);
     }
 
     void setCardColor(int argb, boolean dark) {
@@ -129,6 +144,10 @@ final class PostCardDraw {
             this.topDirty = true;
             this.bottomDirty = true;
         }
+    }
+
+    boolean isCardDark() {
+        return cardDark;
     }
 
     void markDirty() {
@@ -160,13 +179,14 @@ final class PostCardDraw {
             float w,
             float h,
             float mediaTop,
-            boolean isGalleryOrVideo,
-            float actionsW,
-            float actionsH) {
+            boolean stripBelow,
+            boolean hasText,
+            float stripW,
+            float stripH) {
         if (mediaNode != null && mediaValid) {
             real.drawRenderNode(mediaNode);
         }
-        drawMediaOverlay(real, w, h, mediaTop, isGalleryOrVideo, actionsW, actionsH);
+        drawMediaOverlay(real, w, h, mediaTop, stripBelow, hasText, stripW, stripH);
     }
 
     void drawTitleBackground(Canvas canvas, float cardW, float mediaTop, float nodeWFloat, float nodeHFloat) {
@@ -235,9 +255,10 @@ final class PostCardDraw {
             float w,
             float h,
             float mediaTop,
-            boolean isGalleryOrVideo,
-            float actionsW,
-            float actionsH) {
+            boolean stripBelow,
+            boolean hasText,
+            float stripW,
+            float stripH) {
         if (w <= 0f || h <= 0f) {
             return;
         }
@@ -295,16 +316,43 @@ final class PostCardDraw {
             }
         }
 
-        drawBottomSeam(canvas, w, h, isGalleryOrVideo, actionsW, actionsH);
+        drawBottomSeam(canvas, w, h, stripBelow, stripW, stripH);
+        if (hasText) {
+            drawTextMediaRamp(canvas, w, h);
+        }
+    }
+
+    private void drawTextMediaRamp(Canvas canvas, float w, float h) {
+        float rampH = Math.min(TEXT_RAMP_PX, h);
+        if (rampH <= 0f) {
+            return;
+        }
+        int endColor;
+        if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_FULL) {
+            endColor = FULL_MID_COLOR;
+        } else if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_FADE) {
+            endColor = (FADE_TEXT_TOP_ALPHA << 24) | (cardArgb & 0x00FFFFFF);
+        } else {
+            return;
+        }
+        int startColor = endColor & 0x00FFFFFF;
+        ensureTextRampShader(rampH, startColor, endColor);
+        int sc = canvas.save();
+        try {
+            canvas.translate(0f, h - rampH);
+            canvas.drawRect(0f, 0f, w, rampH, textRampPaint);
+        } finally {
+            canvas.restoreToCount(sc);
+        }
     }
 
     private void drawBottomSeam(
-            Canvas canvas, float w, float h, boolean isGalleryOrVideo, float actionsW, float actionsH) {
-        if (!isGalleryOrVideo || actionsW <= 0f || actionsH <= 0f) {
+            Canvas canvas, float w, float h, boolean stripBelow, float stripW, float stripH) {
+        if (!stripBelow || stripW <= 0f || stripH <= 0f) {
             return;
         }
         int overlap = Math.round(OVERLAP_PX);
-        ensureBottomBlur((int) Math.ceil(actionsW), (int) Math.ceil(actionsH), overlap);
+        ensureBottomBlur((int) Math.ceil(stripW), (int) Math.ceil(stripH), overlap);
         if (bottomBlurNode == null || !bottomNodeValid) {
             return;
         }
@@ -328,7 +376,7 @@ final class PostCardDraw {
         }
     }
 
-    void drawBottomBackground(Canvas canvas, float w, float h) {
+    void drawBottomBackground(Canvas canvas, float w, float h, boolean hasText, float textH) {
         if (w <= 0f || h <= 0f) {
             return;
         }
@@ -357,6 +405,19 @@ final class PostCardDraw {
             }
         }
 
+        if (hasText) {
+            if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_FADE) {
+                int topColor = (FADE_TEXT_TOP_ALPHA << 24) | (cardArgb & 0x00FFFFFF);
+                float fadeEnd = textH > 0f ? textH : h;
+                ensureFadeTextStripShader(h, fadeEnd, topColor, cardArgb);
+                canvas.drawRect(0f, 0f, w, h, fadeTextStripPaint);
+            } else if (PostCardStylePatch.STYLE == PostCardStylePatch.STYLE_FULL) {
+                solidPaint.setColor(FULL_MID_COLOR);
+                canvas.drawRect(0f, 0f, w, h, solidPaint);
+            }
+            return;
+        }
+
         switch (PostCardStylePatch.STYLE) {
             case PostCardStylePatch.STYLE_FADE:
                 ensureBottomOverlayShader(h, cardArgb & 0x00FFFFFF, cardArgb);
@@ -376,7 +437,8 @@ final class PostCardDraw {
             PillDraw pill,
             float w,
             float h,
-            boolean isGalleryOrVideo,
+            boolean stripBelow,
+            float textHeight,
             float srcX,
             float srcY,
             boolean hasSrc) {
@@ -391,7 +453,7 @@ final class PostCardDraw {
             pill.cachedH = h;
         }
 
-        RenderNode source = isGalleryOrVideo
+        RenderNode source = stripBelow
                 ? (bottomNodeValid ? bottomBlurNode : null)
                 : (mediaValid ? mediaNode : null);
         boolean canBlur = Build.VERSION.SDK_INT >= 34
@@ -399,7 +461,7 @@ final class PostCardDraw {
                 && source != null
                 && hasSrc;
 
-        float sampleY = isGalleryOrVideo ? srcY + OVERLAP_PX : srcY;
+        float sampleY = stripBelow ? srcY + textHeight + OVERLAP_PX : srcY;
         boolean shineDark;
         int tintColor;
         boolean drawBlur = false;
@@ -700,6 +762,30 @@ final class PostCardDraw {
             bottomOverlayPaint.setShader(bottomOverlayShader);
             cachedBottomH = h;
             cachedBottomColor = key;
+        }
+    }
+
+    private void ensureTextRampShader(float h, int startColor, int endColor) {
+        int key = startColor ^ (endColor * 31);
+        if (textRampShader == null || cachedTextRampH != h || cachedTextRampColor != key) {
+            textRampShader = new LinearGradient(
+                    0f, 0f, 0f, h, startColor, endColor, Shader.TileMode.CLAMP);
+            textRampPaint.setShader(textRampShader);
+            cachedTextRampH = h;
+            cachedTextRampColor = key;
+        }
+    }
+
+    private void ensureFadeTextStripShader(float h, float fadeEnd, int topColor, int bottomColor) {
+        int key = topColor ^ (bottomColor * 31);
+        if (fadeTextStripShader == null || cachedFadeTextStripH != h
+                || cachedFadeTextStripFadeEnd != fadeEnd || cachedFadeTextStripColor != key) {
+            fadeTextStripShader = new LinearGradient(
+                    0f, 0f, 0f, fadeEnd, topColor, bottomColor, Shader.TileMode.CLAMP);
+            fadeTextStripPaint.setShader(fadeTextStripShader);
+            cachedFadeTextStripH = h;
+            cachedFadeTextStripFadeEnd = fadeEnd;
+            cachedFadeTextStripColor = key;
         }
     }
 
