@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-27T13:11:30",
-  "description": "## [1.27.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.1...v1.27.0-dev.2) (2026-12-27)\n\n### ✨ New Features\n\n* **reddit:** Auto captions for videos, made on the phone ([#216](https://github.com/bin0culars/bin0culars-patches/issues/216)) ([2ff7ef9](https://github.com/bin0culars/bin0culars-patches/commit/2ff7ef938faf06df7017453d3c5270283518e9a4))\n\n### 🐛 Bug Fixes\n\n* **reddit:** support 2026.52.0 ([#217](https://github.com/bin0culars/bin0culars-patches/issues/217)) ([93876de](https://github.com/bin0culars/bin0culars-patches/commit/93876dea13111c413603c9c535db2316e51a21a6))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.2/patches-1.27.0-dev.2.mpp",
+  "created_at": "2026-12-28T09:28:43",
+  "description": "## [1.27.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.2...v1.27.0-dev.3) (2026-12-28)\n\n### ✨ New Features\n\n* **reddit:** Feed follows swiped posts ([#218](https://github.com/bin0culars/bin0culars-patches/issues/218)) ([b734450](https://github.com/bin0culars/bin0culars-patches/commit/b7344506b5996a179fec86cb191048c6b9c2e3e6))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.3/patches-1.27.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.27.0-dev.2",
+  "version": "1.27.0-dev.3",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }

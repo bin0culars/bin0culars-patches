@@ -1,3 +1,9 @@
+## [1.27.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.2...v1.27.0-dev.3) (2026-12-28)
+
+### ✨ New Features
+
+* **reddit:** Feed follows swiped posts ([#218](https://github.com/bin0culars/bin0culars-patches/issues/218)) ([b734450](https://github.com/bin0culars/bin0culars-patches/commit/b7344506b5996a179fec86cb191048c6b9c2e3e6))
+
 ## [1.27.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.1...v1.27.0-dev.2) (2026-12-27)
 
 ### ✨ New Features
