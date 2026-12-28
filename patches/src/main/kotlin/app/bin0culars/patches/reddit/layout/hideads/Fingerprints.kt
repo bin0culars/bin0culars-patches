@@ -9,13 +9,22 @@ import com.android.tools.smali.dexlib2.Opcode
 internal const val EXTENSION_CLASS = "Lapp/bin0culars/extension/reddit/HideAdsPatch;"
 internal const val LINK_CLASS = "Lcom/reddit/domain/model/Link;"
 
-internal object FeedStoreAddPageFingerprint : Fingerprint(
-    isStatic = false,
+internal object FeedDataConstructorFingerprint : Fingerprint(
+    name = "<init>",
     returnType = "V",
-    filters = listOf(string("ad_post_section__")),
-    custom = { method, _ ->
-        method.parameterTypes.firstOrNull()?.toString() == "Ljava/util/List;"
-    },
+    parameters = listOf(
+        "Ljava/util/List;",
+        "Lcom/reddit/feeds/caching/data/DataSourceType;",
+        "Ljava/lang/String;",
+        "Ljava/lang/Integer;",
+        "Ljava/lang/Integer;",
+        "Ljava/time/Instant;",
+        "Ljava/lang/Long;",
+        "Ljava/time/Instant;",
+        "L",
+        "Lcom/reddit/feeds/data/paging/ChunkLoadingPhase;",
+        "Ljava/util/List;",
+    ),
 )
 
 internal object AdElementFingerprint : Fingerprint(

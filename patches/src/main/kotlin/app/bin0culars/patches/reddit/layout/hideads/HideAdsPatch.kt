@@ -28,7 +28,7 @@ val hideAdsPatch =
             registerSettings()
             fillIsAdElementBridge()
             fillIsPromotedLinkBridge()
-            hookFeedStore()
+            hookFeedData()
             hookPostDetailAdLoader()
             hookListingConstructor()
         }
@@ -91,8 +91,8 @@ private fun fillIsPromotedLinkBridge() {
     fillBridge("isPromotedLink", smali, EXTENSION_CLASS)
 }
 
-private fun hookFeedStore() {
-    FeedStoreAddPageFingerprint.method.addInstructions(
+private fun hookFeedData() {
+    FeedDataConstructorFingerprint.method.addInstructions(
         0,
         """
             invoke-static/range { p1 .. p1 }, $EXTENSION_CLASS->filterElements(Ljava/util/List;)Ljava/util/List;
