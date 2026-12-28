@@ -70,6 +70,7 @@ public final class PostCardStylePatch {
     private static long lastCardColor;
     private static Object cachedBottomAlign;
     private static Context appContext;
+    private static boolean youtubeInRepost;
 
     private PostCardStylePatch() {}
 
@@ -120,8 +121,28 @@ public final class PostCardStylePatch {
         return false;
     }
 
+    public static void beginYoutube(Object section) {
+        if (STYLE == STYLE_REDDIT) {
+            return;
+        }
+        try {
+            SectionPlan plan = section != null ? SECTION_PLANS.get(section) : null;
+            youtubeInRepost = plan != null && plan.state.repostInner;
+        } catch (Throwable ignored) {
+            youtubeInRepost = false;
+        }
+    }
+
     public static float youtubeInset(float inset) {
         return STYLE == STYLE_REDDIT ? inset : 0f;
+    }
+
+    // Reddit sizes the video from window width, so subtract card spacing and repost padding.
+    public static float youtubeWidthInset(float inset) {
+        if (STYLE == STYLE_REDDIT) {
+            return inset;
+        }
+        return 2f * FeedCardsPatch.SPACING_DP + (youtubeInRepost ? inset : 0f);
     }
 
     public static Object youtubeShape(Object modifier) {
@@ -170,6 +191,7 @@ public final class PostCardStylePatch {
             }
 
             boolean isGalleryOrVideo = !mediaKey.startsWith(SELF_IMAGE_PREFIX);
+            boolean repostInner = actionsIndex < 0;
             CardState state = CARD_STATES.get(sections);
             if (state == null) {
                 Object topState = newFloatState(0f);
@@ -179,10 +201,12 @@ public final class PostCardStylePatch {
                 if (topState == null || widthState == null || heightState == null || actionsHeightState == null) {
                     return own;
                 }
-                state = new CardState(topState, widthState, heightState, actionsHeightState, isGalleryOrVideo);
+                state = new CardState(
+                        topState, widthState, heightState, actionsHeightState, isGalleryOrVideo, repostInner);
                 CARD_STATES.put(sections, state);
             } else {
                 state.isGalleryOrVideo = isGalleryOrVideo;
+                state.repostInner = repostInner;
             }
             state.updateColor(lastCardColor);
 
@@ -445,6 +469,7 @@ public final class PostCardStylePatch {
         final Object actionsHeightState;
         final PostCardDraw draw = new PostCardDraw();
         boolean isGalleryOrVideo;
+        boolean repostInner;
         float mediaTop;
         float mediaWidth;
         float mediaHeight;
@@ -458,12 +483,14 @@ public final class PostCardStylePatch {
                 Object mediaWidthState,
                 Object mediaHeightState,
                 Object actionsHeightState,
-                boolean isGalleryOrVideo) {
+                boolean isGalleryOrVideo,
+                boolean repostInner) {
             this.mediaTopState = mediaTopState;
             this.mediaWidthState = mediaWidthState;
             this.mediaHeightState = mediaHeightState;
             this.actionsHeightState = actionsHeightState;
             this.isGalleryOrVideo = isGalleryOrVideo;
+            this.repostInner = repostInner;
             boolean dark = isAppNightMode();
             this.draw.setCardColor(dark ? 0xFF121212 : 0xFFFFFFFF, dark);
         }

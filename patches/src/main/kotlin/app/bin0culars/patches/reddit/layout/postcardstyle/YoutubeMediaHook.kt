@@ -45,14 +45,14 @@ internal fun hookYoutubeMedia() {
     for (idx in roundIndices) {
         edits.add(roundingEdit(method, insts, idx, modifierType))
     }
-    for (idx in listOf(inset16Idx, inset32Idx)) {
+    for ((idx, helper) in listOf(inset16Idx to "youtubeInset", inset32Idx to "youtubeWidthInset")) {
         val reg = (insts[idx] as OneRegisterInstruction).registerA
         edits.add(
             idx to {
                 method.addInstructions(
                     idx + 1,
                     """
-                        invoke-static/range { v$reg .. v$reg }, $EXTENSION_CLASS->youtubeInset(F)F
+                        invoke-static/range { v$reg .. v$reg }, $EXTENSION_CLASS->$helper(F)F
                         move-result v$reg
                     """.trimIndent(),
                 )
@@ -64,6 +64,10 @@ internal fun hookYoutubeMedia() {
     for ((_, apply) in edits.sortedByDescending { it.first }) {
         apply()
     }
+    method.addInstructions(
+        0,
+        "invoke-static/range { p0 .. p0 }, $EXTENSION_CLASS->beginYoutube(Ljava/lang/Object;)V",
+    )
 
     fillRoundMediaBridge(roundRef, modifierType)
 }
