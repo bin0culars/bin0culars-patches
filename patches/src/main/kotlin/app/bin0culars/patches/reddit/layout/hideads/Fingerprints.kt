@@ -27,6 +27,15 @@ internal object FeedDataConstructorFingerprint : Fingerprint(
     ),
 )
 
+internal object FeedSectionsBuilderFingerprint : Fingerprint(
+    returnType = "Lkotlin/Pair;",
+    parameters = listOf(
+        "Lcom/reddit/feeds/data/FeedType;",
+        "Ljava/util/List;",
+        "Ljava/util/List;",
+    ),
+)
+
 internal object AdElementFingerprint : Fingerprint(
     name = "toString",
     returnType = "Ljava/lang/String;",

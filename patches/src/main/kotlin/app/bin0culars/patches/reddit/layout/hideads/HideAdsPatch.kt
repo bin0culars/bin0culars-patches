@@ -29,6 +29,7 @@ val hideAdsPatch =
             fillIsAdElementBridge()
             fillIsPromotedLinkBridge()
             hookFeedData()
+            hookFeedSections()
             hookPostDetailAdLoader()
             hookListingConstructor()
         }
@@ -97,6 +98,17 @@ private fun hookFeedData() {
         """
             invoke-static/range { p1 .. p1 }, $EXTENSION_CLASS->filterElements(Ljava/util/List;)Ljava/util/List;
             move-result-object p1
+        """.trimIndent(),
+    )
+}
+
+// FeedData only covers the caching pager; this covers both pagers when building feed cards.
+private fun hookFeedSections() {
+    FeedSectionsBuilderFingerprint.method.addInstructions(
+        0,
+        """
+            invoke-static/range { p2 .. p2 }, $EXTENSION_CLASS->filterElements(Ljava/util/List;)Ljava/util/List;
+            move-result-object p2
         """.trimIndent(),
     )
 }
