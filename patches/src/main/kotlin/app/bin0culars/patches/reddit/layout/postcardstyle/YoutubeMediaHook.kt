@@ -23,13 +23,13 @@ internal fun hookYoutubeMedia() {
     val method = match.method
     val insts = method.instructions
     val playIconIdx = match.instructionMatches[1].index
-    val roundRef = insts.getOrNull(playIconIdx - 2)?.staticCallRef()
-        ?.takeIf {
+    val roundRef = (playIconIdx - 1 downTo maxOf(0, playIconIdx - 5)).firstNotNullOfOrNull { i ->
+        insts[i].staticCallRef()?.takeIf {
             it.parameterTypes.size == 1 &&
                 it.parameterTypes[0].toString() == it.returnType &&
                 it.returnType.startsWith("L")
         }
-        .orThrow("Could not find modifier rounding call before post_youtube_play_icon")
+    }.orThrow("Could not find modifier rounding call before post_youtube_play_icon")
     val modifierType = roundRef.returnType
     val roundSmali = roundRef.toSmali()
 
