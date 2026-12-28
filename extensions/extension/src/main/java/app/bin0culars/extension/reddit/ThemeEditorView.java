@@ -16,6 +16,7 @@ import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.SweepGradient;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -194,6 +195,7 @@ public final class ThemeEditorView extends LinearLayout {
     private Integer lastEmittedPickerColor;
     private boolean refreshPosted;
 
+    private final Rect revealRect = new Rect();
     private final Runnable refreshRunnable = () -> {
         refreshPosted = false;
         updateAll();
@@ -289,6 +291,15 @@ public final class ThemeEditorView extends LinearLayout {
         if (!post(refreshRunnable)) {
             refreshPosted = false;
         }
+    }
+
+    public void revealPreview() {
+        post(() -> {
+            if (preview != null && preview.getWidth() > 0 && preview.getHeight() > 0) {
+                revealRect.set(0, 0, preview.getWidth(), preview.getHeight());
+                preview.requestRectangleOnScreen(revealRect, false);
+            }
+        });
     }
 
     @Override

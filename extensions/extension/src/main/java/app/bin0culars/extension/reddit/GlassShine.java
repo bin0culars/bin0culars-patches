@@ -1,5 +1,6 @@
 package app.bin0culars.extension.reddit;
 
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
@@ -86,6 +87,33 @@ final class GlassShine {
             } else if (!GlassStyle.isClear()) {
                 // Draw only the outer hairline outside the clip; the rim replaces the inner stroke.
                 GlassStyle.drawHairline(canvas, left, top, w, h, radius);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static void drawFinish(
+            Canvas canvas, float left, float top, float w, float h, float radius, float shineStrength, boolean dark) {
+        try {
+            if (canvas == null || w <= 0f || h <= 0f) {
+                return;
+            }
+            float s = Math.max(0f, Math.min(1f, shineStrength));
+            if (s <= 0f) {
+                return;
+            }
+            float density = Resources.getSystem().getDisplayMetrics().density;
+            synchronized (DRAW_LOCK) {
+                CLIP_PATH.reset();
+                CLIP_PATH.addRoundRect(left, top, left + w, top + h, radius, radius, Path.Direction.CW);
+                canvas.save();
+                try {
+                    canvas.clipPath(CLIP_PATH);
+                    drawInnerLight(canvas, left, top, w, h, s, dark);
+                    drawRim(canvas, left, top, w, h, radius, s, dark, density);
+                } finally {
+                    canvas.restore();
+                }
             }
         } catch (Throwable ignored) {
         }
