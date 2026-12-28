@@ -48,6 +48,7 @@ enum class BinocularsModsGroup(val section: BinocularsModsSection, val id: Strin
     NAV_BEHAVIOUR(BinocularsModsSection.NAVIGATION, "nav_behaviour", "Behaviour"),
     NAV_TOP_BAR(BinocularsModsSection.NAVIGATION, "nav_top_bar", "Top bar"),
     NAV_SIDEBAR(BinocularsModsSection.NAVIGATION, "nav_sidebar", "Sidebar"),
+    APPEARANCE_CARDS(BinocularsModsSection.APPEARANCE, "appearance_cards", "Post cards"),
     APPEARANCE_THEME(BinocularsModsSection.APPEARANCE, "appearance_theme", "Theme"),
     APPEARANCE_SCREEN(BinocularsModsSection.APPEARANCE, "appearance_screen", "Screen"),
     APPEARANCE_POPUPS(BinocularsModsSection.APPEARANCE, "appearance_popups", "Popups and banners"),
