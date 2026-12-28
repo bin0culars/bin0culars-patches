@@ -5,6 +5,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.RecordingCanvas;
+import android.os.Build;
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
@@ -41,6 +42,7 @@ public final class PostCardStylePatch {
     private static final int ROLE_TOP = 2;
     private static final int ROLE_MEDIA = 3;
     private static final int ROLE_ACTIONS = 4;
+    private static final int ROLE_TEXT = 5;
 
     private static final String[] MEDIA_PREFIXES = {
         "gallery_section_",
@@ -50,6 +52,7 @@ public final class PostCardStylePatch {
         "feed_media_youtube_video_",
     };
     private static final String ACTIONS_PREFIX = "feed_post_score_action_bar_";
+    private static final String SELF_PREFIX = "feed_media_content_self_";
     private static final String SELF_IMAGE_PREFIX = "feed_media_content_self_image_";
 
     private static final Set<String> PILL_TAGS = STYLE == STYLE_REDDIT
@@ -181,32 +184,50 @@ public final class PostCardStylePatch {
             if (mediaKey == null) {
                 return own;
             }
-            int actionsIndex = -1;
+            int textIndex = -1;
             if (mediaIndex + 1 < count) {
                 Object next = sections.get(mediaIndex + 1);
                 String nextKey = next != null ? sectionKey(next) : null;
+                if (nextKey != null && isTextKey(nextKey)) {
+                    textIndex = mediaIndex + 1;
+                }
+            }
+            int actionsIndex = -1;
+            int afterMedia = textIndex >= 0 ? textIndex + 1 : mediaIndex + 1;
+            if (afterMedia < count) {
+                Object next = sections.get(afterMedia);
+                String nextKey = next != null ? sectionKey(next) : null;
                 if (nextKey != null && nextKey.startsWith(ACTIONS_PREFIX)) {
-                    actionsIndex = mediaIndex + 1;
+                    actionsIndex = afterMedia;
                 }
             }
 
-            boolean isGalleryOrVideo = !mediaKey.startsWith(SELF_IMAGE_PREFIX);
+            boolean hasText = textIndex >= 0;
+            boolean stripBelow = hasText || !mediaKey.startsWith(SELF_IMAGE_PREFIX);
             boolean repostInner = actionsIndex < 0;
             CardState state = CARD_STATES.get(sections);
             if (state == null) {
                 Object topState = newFloatState(0f);
                 Object widthState = newFloatState(0f);
                 Object heightState = newFloatState(0f);
+                Object textHeightState = newFloatState(0f);
                 Object actionsHeightState = newFloatState(0f);
-                if (topState == null || widthState == null || heightState == null || actionsHeightState == null) {
+                if (topState == null || widthState == null || heightState == null
+                        || textHeightState == null || actionsHeightState == null) {
                     return own;
                 }
                 state = new CardState(
-                        topState, widthState, heightState, actionsHeightState, isGalleryOrVideo, repostInner);
+                        topState, widthState, heightState, textHeightState, actionsHeightState,
+                        stripBelow, hasText, repostInner);
                 CARD_STATES.put(sections, state);
             } else {
-                state.isGalleryOrVideo = isGalleryOrVideo;
+                state.stripBelow = stripBelow;
+                state.hasText = hasText;
                 state.repostInner = repostInner;
+                if (!hasText && state.textHeight != 0f) {
+                    state.textHeight = 0f;
+                    setStateValue(state.textHeightState, Float.valueOf(0f));
+                }
             }
             state.updateColor(lastCardColor);
 
@@ -222,6 +243,8 @@ public final class PostCardStylePatch {
                     role = ROLE_TOP;
                 } else if (i == mediaIndex) {
                     role = ROLE_MEDIA;
+                } else if (i == textIndex) {
+                    role = ROLE_TEXT;
                 } else if (i == actionsIndex) {
                     role = ROLE_ACTIONS;
                 } else {
@@ -239,6 +262,7 @@ public final class PostCardStylePatch {
     private static int findEligibleMediaIndex(List<?> sections, int count) {
         int mediaCount = 0;
         int mediaIndex = -1;
+        int textIndex = -1;
         int lastKeyedIndex = -1;
         boolean hasActions = false;
         boolean actionsFollowsMedia = false;
@@ -252,9 +276,13 @@ public final class PostCardStylePatch {
             lastKeyedIndex = i;
             if (key.startsWith(ACTIONS_PREFIX)) {
                 hasActions = true;
-                if (mediaCount == 1 && i == mediaIndex + 1) {
+                if (mediaCount == 1
+                        && (i == mediaIndex + 1 || (textIndex == mediaIndex + 1 && i == textIndex + 1))) {
                     actionsFollowsMedia = true;
                 }
+            }
+            if (mediaCount == 1 && i == mediaIndex + 1 && isTextKey(key)) {
+                textIndex = i;
             }
             if (isMediaKey(key)) {
                 mediaCount++;
@@ -265,8 +293,10 @@ public final class PostCardStylePatch {
         if (mediaCount != 1 || mediaIndex <= 0) {
             return -1;
         }
-        // Style normal cards with an action bar after media, and repost inner cards without one.
-        boolean repostInner = !hasActions && mediaIndex == lastKeyedIndex;
+        // Style normal cards with an action bar after media (or media + text),
+        // and repost inner cards without one.
+        int tailIndex = textIndex == mediaIndex + 1 ? textIndex : mediaIndex;
+        boolean repostInner = !hasActions && tailIndex == lastKeyedIndex;
         return (actionsFollowsMedia || repostInner) ? mediaIndex : -1;
     }
 
@@ -293,11 +323,22 @@ public final class PostCardStylePatch {
                     Object drawn = drawWithContent(positioned, new MediaRecordDraw(state));
                     return drawn != null ? drawn : modifier;
                 }
+                case ROLE_TEXT: {
+                    Object positioned = onPositioned(modifier, new TextPositioned(state));
+                    if (positioned == null) {
+                        return modifier;
+                    }
+                    Object drawn = drawWithContent(positioned, new BottomBackgroundDraw(state));
+                    return drawn != null ? drawn : positioned;
+                }
                 case ROLE_ACTIONS: {
-                    if (state.isGalleryOrVideo) {
+                    if (state.stripBelow) {
                         Object positioned = onPositioned(modifier, new ActionsPositioned(state));
                         if (positioned == null) {
                             return modifier;
+                        }
+                        if (state.hasText) {
+                            return positioned;
                         }
                         Object drawn = drawWithContent(positioned, new BottomBackgroundDraw(state));
                         return drawn != null ? drawn : positioned;
@@ -337,7 +378,7 @@ public final class PostCardStylePatch {
         Object lambda = null;
         try {
             SectionPlan plan = section != null ? SECTION_PLANS.get(section) : null;
-            if (plan != null && needsDarkColors(plan.role)) {
+            if (plan != null && needsDarkColors(plan)) {
                 dark = darkColors(composer, null, null, null, 0);
                 if (dark != null) {
                     lambda = newComposableLambda(
@@ -375,14 +416,28 @@ public final class PostCardStylePatch {
         }
     }
 
-    private static boolean needsDarkColors(int role) {
+    private static boolean needsDarkColors(SectionPlan plan) {
+        int role = plan.role;
         if (role == ROLE_TOP_FIRST || role == ROLE_TOP) {
             return STYLE == STYLE_FULL;
         }
+        if (role == ROLE_TEXT) {
+            return STYLE == STYLE_FULL && Build.VERSION.SDK_INT >= 31;
+        }
         if (role == ROLE_ACTIONS) {
-            return GLASS == GLASS_CLEAR || GLASS == GLASS_COLOUR;
+            if (GLASS == GLASS_CLEAR) {
+                if (STYLE == STYLE_MATCH && plan.state.stripBelow && !plan.state.draw.isCardDark()) {
+                    return false;
+                }
+                return true;
+            }
+            return GLASS == GLASS_COLOUR;
         }
         return false;
+    }
+
+    private static boolean isTextKey(String key) {
+        return key.startsWith(SELF_PREFIX) && !key.startsWith(SELF_IMAGE_PREFIX);
     }
 
     private static boolean isMediaKey(String key) {
@@ -466,13 +521,16 @@ public final class PostCardStylePatch {
         final Object mediaTopState;
         final Object mediaWidthState;
         final Object mediaHeightState;
+        final Object textHeightState;
         final Object actionsHeightState;
         final PostCardDraw draw = new PostCardDraw();
-        boolean isGalleryOrVideo;
+        boolean stripBelow;
+        boolean hasText;
         boolean repostInner;
         float mediaTop;
         float mediaWidth;
         float mediaHeight;
+        float textHeight;
         float actionsWidth;
         float actionsHeight;
         WeakReference<Object> mediaCoords;
@@ -482,14 +540,18 @@ public final class PostCardStylePatch {
                 Object mediaTopState,
                 Object mediaWidthState,
                 Object mediaHeightState,
+                Object textHeightState,
                 Object actionsHeightState,
-                boolean isGalleryOrVideo,
+                boolean stripBelow,
+                boolean hasText,
                 boolean repostInner) {
             this.mediaTopState = mediaTopState;
             this.mediaWidthState = mediaWidthState;
             this.mediaHeightState = mediaHeightState;
+            this.textHeightState = textHeightState;
             this.actionsHeightState = actionsHeightState;
-            this.isGalleryOrVideo = isGalleryOrVideo;
+            this.stripBelow = stripBelow;
+            this.hasText = hasText;
             this.repostInner = repostInner;
             boolean dark = isAppNightMode();
             this.draw.setCardColor(dark ? 0xFF121212 : 0xFFFFFFFF, dark);
@@ -618,9 +680,11 @@ public final class PostCardStylePatch {
             boolean drawn = false;
             try {
                 float mediaTop = readFloatState(state.mediaTopState);
-                // Subscribe to action row height so gallery/video bottom seam draws once known.
-                float actionsH = state.isGalleryOrVideo ? readFloatState(state.actionsHeightState) : 0f;
-                float actionsW = state.isGalleryOrVideo ? state.actionsWidth : 0f;
+                // Subscribe to strip heights so the bottom seam draws once known.
+                float textH = state.hasText ? readFloatState(state.textHeightState) : 0f;
+                float actionsH = state.stripBelow ? readFloatState(state.actionsHeightState) : 0f;
+                float stripH = textH + actionsH;
+                float stripW = state.stripBelow ? state.actionsWidth : 0f;
                 Object cc = composeCanvas(scope);
                 Canvas real = cc != null ? nativeCanvas(cc) : null;
                 long size = drawScopeSize(scope);
@@ -633,7 +697,7 @@ public final class PostCardStylePatch {
                     drawContent(scope);
                     if (real != null && wFloat > 0f && hFloat > 0f) {
                         state.draw.drawMediaOverlay(
-                                real, wFloat, hFloat, mediaTop, state.isGalleryOrVideo, actionsW, actionsH);
+                                real, wFloat, hFloat, mediaTop, state.stripBelow, state.hasText, stripW, stripH);
                     }
                     return null;
                 }
@@ -648,7 +712,7 @@ public final class PostCardStylePatch {
                     state.draw.endMediaRecording();
                 }
                 state.draw.drawMediaAndOverlay(
-                        real, wFloat, hFloat, mediaTop, state.isGalleryOrVideo, actionsW, actionsH);
+                        real, wFloat, hFloat, mediaTop, state.stripBelow, state.hasText, stripW, stripH);
             } catch (Throwable ignored) {
                 if (!drawn) {
                     try {
@@ -656,6 +720,37 @@ public final class PostCardStylePatch {
                     } catch (Throwable ignored2) {
                     }
                 }
+            }
+            return null;
+        }
+    }
+
+    private static final class TextPositioned implements Function1<Object, Object> {
+        private final CardState state;
+
+        TextPositioned(CardState state) {
+            this.state = state;
+        }
+
+        @Override
+        public Object invoke(Object coords) {
+            if (coords == null) {
+                return null;
+            }
+            try {
+                long size = coordsSize(coords, null);
+                float w = (float) (int) (size >>> 32);
+                float h = (float) (int) (size & 0xFFFFFFFFL);
+                if (w > 0f && h > 0f) {
+                    if (state.actionsWidth <= 0f) {
+                        state.actionsWidth = w;
+                    }
+                    if (Math.abs(h - state.textHeight) >= 0.5f) {
+                        state.textHeight = h;
+                        setStateValue(state.textHeightState, Float.valueOf(h));
+                    }
+                }
+            } catch (Throwable ignored) {
             }
             return null;
         }
@@ -675,7 +770,7 @@ public final class PostCardStylePatch {
             }
             try {
                 state.setActionsCoords(coords);
-                if (state.isGalleryOrVideo) {
+                if (state.stripBelow) {
                     long size = coordsSize(coords, null);
                     float w = (float) (int) (size >>> 32);
                     float h = (float) (int) (size & 0xFFFFFFFFL);
@@ -703,14 +798,16 @@ public final class PostCardStylePatch {
         @Override
         public Object invoke(Object scope) {
             try {
-                // Subscribe to media height so bottom blur updates if media resizes.
+                // Subscribe to media height and strip heights so bottom blur updates if any resizes.
                 readFloatState(state.mediaHeightState);
+                float textH = state.hasText ? readFloatState(state.textHeightState) : 0f;
+                float actionsH = state.hasText ? readFloatState(state.actionsHeightState) : 0f;
                 long size = drawScopeSize(scope);
                 float w = Float.intBitsToFloat((int) (size >>> 32));
-                float h = Float.intBitsToFloat((int) size);
+                float h = state.hasText ? (textH + actionsH) : Float.intBitsToFloat((int) size);
                 Canvas canvas = nativeCanvas(composeCanvas(scope));
                 if (canvas != null && w > 0f && h > 0f) {
-                    state.draw.drawBottomBackground(canvas, w, h);
+                    state.draw.drawBottomBackground(canvas, w, h, state.hasText, textH);
                 }
             } catch (Throwable ignored) {
             } finally {
@@ -776,10 +873,11 @@ public final class PostCardStylePatch {
             if (canvas == null) {
                 return;
             }
+            float textH = card.hasText ? readFloatState(card.textHeightState) : 0f;
             float srcX = 0f;
             float srcY = 0f;
             boolean hasSrc = false;
-            Object refCoords = card.isGalleryOrVideo
+            Object refCoords = card.stripBelow
                     ? (card.actionsCoords != null ? card.actionsCoords.get() : null)
                     : (card.mediaCoords != null ? card.mediaCoords.get() : null);
             if (coordsAttachedSafe(refCoords)) {
@@ -788,7 +886,7 @@ public final class PostCardStylePatch {
                 srcY = Float.intBitsToFloat((int) (pos & 0xFFFFFFFFL));
                 hasSrc = true;
             }
-            card.draw.drawPillGlass(canvas, drawState, w, h, card.isGalleryOrVideo, srcX, srcY, hasSrc);
+            card.draw.drawPillGlass(canvas, drawState, w, h, card.stripBelow, textH, srcX, srcY, hasSrc);
         }
 
         private CardState resolveCard(Object pillCoords) {
