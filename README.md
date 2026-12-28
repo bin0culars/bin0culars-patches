@@ -17,9 +17,9 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.27.0-dev.3](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.27.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;82 patches total
+> **[v1.27.0-dev.4](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.27.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;83 patches total
 <details open>
-<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;50 patches</summary>
+<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;51 patches</summary>
 <br>
 
 **Package name:** `com.reddit.frontpage`
@@ -56,6 +56,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Feed follows swiped posts](#feed-follows-swiped-posts) | After swiping through posts, closing the post takes you to the last one you viewed in the feed. Change it in Settings → bin0culars mods. |  |
 | [Finer text size](#finer-text-size) | Gives Reddit's Increase text size slider finer steps: 85% to 150% in 5% steps, then 180% and 200%. Adds a Text size row to Settings → bin0culars mods → Appearance. |  |
 | [Full-screen reply](#full-screen-reply) | Opens replies in the older full-screen editor that shows the comment you're replying to, with a button to quote it. Turn it on in Settings → bin0culars mods. |  |
+| [Hide ads](#hide-ads) | Hides promoted posts and other ads in feeds, search and comments. |  |
 | [Hide exit hint](#hide-exit-hint) | Adds an option to hide the "If you're trying to exit the app, swipe again" hint when pressing back on Home. Turn it on in Settings → bin0culars mods. |  |
 | [Hide suspension banner](#hide-suspension-banner) | Adds an option to hide the banner Reddit shows while your account is suspended or permanently banned. Turn it on in Settings → bin0culars mods. |  |
 | [Hide viewed posts](#hide-viewed-posts) | Hides posts you've already viewed on Home, Following and Popular. Turn it on in Settings → bin0culars mods. |  |

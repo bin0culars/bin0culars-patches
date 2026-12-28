@@ -1,3 +1,9 @@
+## [1.27.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.3...v1.27.0-dev.4) (2026-12-28)
+
+### ✨ New Features
+
+* **reddit:** Hide ads ([#219](https://github.com/bin0culars/bin0culars-patches/issues/219)) ([be5f27d](https://github.com/bin0culars/bin0culars-patches/commit/be5f27d8f6c07b9b0da463931387318b003c8de8))
+
 ## [1.27.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.2...v1.27.0-dev.3) (2026-12-28)
 
 ### ✨ New Features
