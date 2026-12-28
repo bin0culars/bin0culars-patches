@@ -143,6 +143,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
   - In landscape, posts open in a side panel while the feed stays visible.
 - **Feed**
   - Swipeable For You / Following / Popular tabs and a content-type filter. Turn off Swipe between feeds to switch tabs by tapping only.
+  - Hide ads: promoted posts are left out of feeds, search, full-screen videos and swiping between posts, and ads around comments are not loaded. On by default (Feed → Hide ads).
   - Hide viewed posts: Home (including the Following tab) and Popular leave out posts you've already opened, or opened and scrolled past, the next time the feed loads (Feed → Hide viewed posts, off by default). Only posts you view while it's on count; nothing is saved while you're in Incognito, the list stays on your device, and choosing Off clears it. Feed → Viewed posts lists them with search and Opened / Scrolled past filters, and posts can be reopened or removed one by one.
   - Swipe posts: swipe a post left or right like a card to save it, hide it, mark it as viewed, follow it, see fewer like it, report it or open its ⋮ menu. Mark as viewed removes the post from the feed and adds it to Viewed posts without hiding it on your Reddit account (needs Hide viewed posts on). Pick an action for each side (right saves and left hides at first). Off by default (Posts → Swipe posts), and it needs Feed → Home feed tabs → Swipe between feeds turned off. Swiped posts count as viewed for Hide viewed posts.
   - Hands-free auto-scroll: on phones a Scroll play/pause button sits in the navigation bar (far right by default). Move it in Edit navigation bar; it can't be removed while Feed auto-scroll is on. Tap pause or touch the feed to stop. Tablets keep the floating button.
@@ -226,7 +227,7 @@ Tested on Reddit 2026.45.0, 2026.46.0, 2026.47.0, 2026.48.0, 2026.49.0, 2026.50.
 
 ### Use with Morphe's Reddit patches
 
-Morphe Manager's simple mode patches each app from one source. To combine these patches with Morphe's own Reddit patches (for example Start as guest or Hide ads), turn on **Expert mode** in Morphe Manager's settings.
+Morphe Manager's simple mode patches each app from one source. To combine these patches with Morphe's own Reddit patches (for example Start as guest), turn on **Expert mode** in Morphe Manager's settings.
 
 1. Settings → Expert mode.
 2. Tap Reddit and choose the app version.
