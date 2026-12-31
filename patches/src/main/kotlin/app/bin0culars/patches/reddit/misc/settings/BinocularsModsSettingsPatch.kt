@@ -241,7 +241,12 @@ val binocularsModsSettingsPatch =
                 }
 
                 val uiStrings = listOf(
-                    "bin0culars_restart_hint" to "Restart Reddit to apply your changes.",
+                    "bin0culars_undo" to "Undo",
+                    "bin0culars_discard" to "Discard",
+                    "bin0culars_changes_restart_one" to "1 change. Restart Reddit to apply it.",
+                    "bin0culars_changes_restart_many" to "%1\$d changes. Restart Reddit to apply them.",
+                    "bin0culars_changes_applied_one" to "1 change applied.",
+                    "bin0culars_changes_applied_many" to "%1\$d changes applied.",
                     "bin0culars_restart" to "Restart",
                     "bin0culars_restart_title" to "Restart Reddit?",
                     "bin0culars_restart_message" to "Your changes apply after Reddit restarts.",
