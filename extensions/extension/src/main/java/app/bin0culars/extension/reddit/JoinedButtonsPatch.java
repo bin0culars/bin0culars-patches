@@ -13,11 +13,11 @@ public final class JoinedButtonsPatch {
     static final int END = 3;
 
     static final float INNER_DP = 6f;
+    static final float GAP_DP = 2f;
 
-    private static final String CHOICE = BinocularsMods.getChoice("post_button_style");
-    private static final boolean TONAL = "joined_tonal".equals(CHOICE);
-    private static final boolean JOINED = "joined".equals(CHOICE) || TONAL;
-    private static final float GAP_DP = 2f;
+    private static final String CHOICE = resolveChoice();
+    private static final boolean TONAL = resolveTonal(CHOICE);
+    private static final boolean JOINED = resolveJoined(CHOICE);
     private static final float OUTER_DP = 100f;
 
     private static final PostCardStylePatch.WeakIdentityMap<Integer> POSITIONS =
@@ -36,6 +36,18 @@ public final class JoinedButtonsPatch {
     private static Object endShape;
 
     private JoinedButtonsPatch() {}
+
+    static String resolveChoice() {
+        return BinocularsMods.getChoice("post_button_style");
+    }
+
+    static boolean resolveTonal(String choice) {
+        return "joined_tonal".equals(choice);
+    }
+
+    static boolean resolveJoined(String choice) {
+        return "joined".equals(choice) || "joined_tonal".equals(choice);
+    }
 
     static boolean isTonal() {
         return TONAL;

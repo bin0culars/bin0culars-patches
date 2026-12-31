@@ -54,8 +54,10 @@ final class PostCardPreview {
     private final Path imageClipPath = new Path();
     private final Path farRidgePath = new Path();
     private final Path nearRidgePath = new Path();
+    private final Path pillPath = new Path();
     private final RectF imageRect = new RectF();
     private final RectF rimRect = new RectF();
+    private final float[] insetRadii = new float[8];
 
     private int style = PostCardStylePatch.STYLE_REDDIT;
     private int glass = PostCardStylePatch.GLASS_FROSTED;
@@ -77,6 +79,7 @@ final class PostCardPreview {
     private float cachedBottom = Float.NaN;
     private float cachedDensity = Float.NaN;
     private float cachedSheetTop = Float.NaN;
+    private float cachedImageCornerDp = Float.NaN;
     private int cachedStyle = -1;
     private int cachedBackground;
 
@@ -136,6 +139,19 @@ final class PostCardPreview {
             float sheetTop,
             RectF rect,
             float density) {
+        prepare(style, glass, background, darkMode, sceneWidth, sheetTop, rect, density, IMAGE_CORNER_DP);
+    }
+
+    void prepare(
+            int style,
+            int glass,
+            int background,
+            boolean darkMode,
+            float sceneWidth,
+            float sheetTop,
+            RectF rect,
+            float density,
+            float imageCornerDp) {
         this.style = style;
         this.glass = glass;
         this.background = background;
@@ -158,9 +174,10 @@ final class PostCardPreview {
                 || cachedBackground != background
                 || cachedSheetTop != sheetTop
                 || rectChanged;
+        boolean cornerChanged = cachedImageCornerDp != imageCornerDp;
 
-        if (rectChanged || cachedStyle != style) {
-            updateSceneGeometry(rect, style == PostCardStylePatch.STYLE_REDDIT, density);
+        if (rectChanged || cachedStyle != style || cornerChanged) {
+            updateSceneGeometry(rect, style == PostCardStylePatch.STYLE_REDDIT, density, imageCornerDp);
         }
         if (styleChanged) {
             updateOverlayShader(style, background, sheetTop, rect.top, density);
@@ -172,11 +189,12 @@ final class PostCardPreview {
         cachedBottom = rect.bottom;
         cachedDensity = density;
         cachedSheetTop = sheetTop;
+        cachedImageCornerDp = imageCornerDp;
         cachedStyle = style;
         cachedBackground = background;
     }
 
-    private void updateSceneGeometry(RectF rect, boolean rounded, float d) {
+    private void updateSceneGeometry(RectF rect, boolean rounded, float d, float imageCornerDp) {
         float l = rect.left;
         float t = rect.top;
         float r = rect.right;
@@ -186,7 +204,7 @@ final class PostCardPreview {
 
         imageClipPath.rewind();
         if (rounded) {
-            float corner = IMAGE_CORNER_DP * d;
+            float corner = imageCornerDp * d;
             imageClipPath.addRoundRect(rect, corner, corner, Path.Direction.CW);
         } else {
             imageClipPath.addRect(rect, Path.Direction.CW);
@@ -263,7 +281,9 @@ final class PostCardPreview {
             return;
         }
         int saveCount = canvas.save();
-        canvas.clipPath(sheetClipPath);
+        if (sheetClipPath != null) {
+            canvas.clipPath(sheetClipPath);
+        }
         fillPaint.setColor(SKY_TOP_COLOR);
         canvas.drawRect(0f, sheetTop, sceneWidth, imageRect.top, fillPaint);
         canvas.restoreToCount(saveCount);
@@ -306,7 +326,9 @@ final class PostCardPreview {
             return;
         }
         int saveCount = canvas.save();
-        canvas.clipPath(sheetClipPath);
+        if (sheetClipPath != null) {
+            canvas.clipPath(sheetClipPath);
+        }
         if (style == PostCardStylePatch.STYLE_MATCH) {
             fillPaint.setColor(PostCardDraw.matchTint(
                     SKY_TOP_COLOR, background, PostCardStylePatch.isDarkColor(background)));
@@ -331,6 +353,10 @@ final class PostCardPreview {
     }
 
     void drawGlassPill(Canvas canvas, RectF rect) {
+        drawGlassPill(canvas, rect, null);
+    }
+
+    void drawGlassPill(Canvas canvas, RectF rect, float[] radii) {
         float radius = rect.height() / 2f;
         int fillColor;
         boolean lightFrosted = glass == PostCardStylePatch.GLASS_FROSTED && !darkMode;
@@ -343,11 +369,17 @@ final class PostCardPreview {
         }
 
         pillFillPaint.setColor(fillColor);
-        canvas.drawRoundRect(rect, radius, radius, pillFillPaint);
+        if (radii != null) {
+            pillPath.rewind();
+            pillPath.addRoundRect(rect, radii, Path.Direction.CW);
+            canvas.drawPath(pillPath, pillFillPaint);
+        } else {
+            canvas.drawRoundRect(rect, radius, radius, pillFillPaint);
+        }
 
-        float lineInset = radius * 0.6f;
+        float lineInset = radii != null ? Math.max(radii[0], radii[2]) * 0.6f : radius * 0.6f;
         float lineLeft = rect.left + lineInset;
-        float lineRight = rect.right - lineInset;
+        float lineRight = rect.right - (radii != null ? Math.max(radii[2], radii[0]) * 0.6f : radius * 0.6f);
         if (lineRight > lineLeft) {
             float lineY = rect.top + 1.5f * density;
             pillTopLinePaint.setStrokeWidth(density);
@@ -358,9 +390,18 @@ final class PostCardPreview {
         float halfStroke = 0.5f * density;
         rimRect.set(rect);
         rimRect.inset(halfStroke, halfStroke);
-        float rimRadius = Math.max(0f, radius - halfStroke);
         pillRimPaint.setStrokeWidth(density);
         pillRimPaint.setColor(lightFrosted ? 0xCCFFFFFF : 0x99FFFFFF);
-        canvas.drawRoundRect(rimRect, rimRadius, rimRadius, pillRimPaint);
+        if (radii != null) {
+            pillPath.rewind();
+            for (int i = 0; i < 8; i++) {
+                insetRadii[i] = Math.max(0f, radii[i] - halfStroke);
+            }
+            pillPath.addRoundRect(rimRect, insetRadii, Path.Direction.CW);
+            canvas.drawPath(pillPath, pillRimPaint);
+        } else {
+            float rimRadius = Math.max(0f, radius - halfStroke);
+            canvas.drawRoundRect(rimRect, rimRadius, rimRadius, pillRimPaint);
+        }
     }
 }

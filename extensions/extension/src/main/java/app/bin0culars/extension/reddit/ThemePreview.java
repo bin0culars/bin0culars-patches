@@ -31,9 +31,15 @@ import android.view.View;
 
 import app.bin0culars.extension.reddit.settings.BinocularsMods;
 
-public final class ThemePreview extends View {
+public final class ThemePreview extends View implements LivePreview {
 
     private static final String TAG = "bin0culars";
+
+    public enum Scene {
+        FULL,
+        FEED,
+        COMMENTS
+    }
 
     public enum Part {
         BACKGROUND,
@@ -139,12 +145,16 @@ public final class ThemePreview extends View {
 
     private final Path sceneClipPath = new Path();
     private final Path sheetPath = new Path();
+    private final Path cardClipPath = new Path();
+    private final Path pillPath = new Path();
     private final Path highlightPath = new Path();
     private final Path iconPath = new Path();
     private final float[] topCornerRadii = new float[8];
+    private final float[] pillRadii = new float[8];
     private final float[] highlightCornerRadii = new float[8];
 
     private final RectF sceneBorderRect = new RectF();
+    private final RectF postCardRect = new RectF();
     private final RectF menuIconRect = new RectF();
     private final RectF[] menuLineRects = {new RectF(), new RectF(), new RectF()};
     private final RectF logoRect = new RectF();
@@ -208,14 +218,22 @@ public final class ThemePreview extends View {
     private final Drawable shareIcon;
     private final Drawable[] bottomIcons;
     private final PostCardPreview postCardPreview = new PostCardPreview();
+    private final PreviewPostPainter painter = new PreviewPostPainter();
 
     private int cachedLogoResId = -1;
     private Drawable logoDrawable;
 
     private StaticLayout titleLayout;
     private float titleTop;
+    private float titleLeft;
+    private float titleMaxWidth;
+    private float postBottom;
     private boolean layoutRtl;
 
+    private Scene scene = Scene.FULL;
+    private float maxHeightRatio = MAX_HEIGHT_SCREEN_RATIO;
+    private float lastVirtualHeightDp = VIRTUAL_HEIGHT_DP;
+    private PreviewLook look = PreviewLook.stock();
     private boolean darkMode;
     private boolean showStock;
     private Style style;
@@ -282,6 +300,24 @@ public final class ThemePreview extends View {
         return ThemePatch.isPatchIncluded() && !ThemePatch.isUpstreamThemeIncluded();
     }
 
+    public void setScene(Scene scene) {
+        Scene next = scene != null ? scene : Scene.FULL;
+        if (this.scene == next && style != null) {
+            return;
+        }
+        this.scene = next;
+        refresh();
+    }
+
+    public void setMaxHeightRatio(float ratio) {
+        float next = ratio > 0f ? ratio : MAX_HEIGHT_SCREEN_RATIO;
+        if (this.maxHeightRatio == next) {
+            return;
+        }
+        this.maxHeightRatio = next;
+        requestLayout();
+    }
+
     public void setDarkMode(boolean dark) {
         if (this.darkMode == dark && style != null) {
             return;
@@ -341,8 +377,23 @@ public final class ThemePreview extends View {
         });
     }
 
+    @Override
+    public void onSettingChanged(String key) {
+        if (key == null) {
+            return;
+        }
+        if (key.startsWith("theme_dark")) {
+            setDarkMode(true);
+        } else if (key.startsWith("theme_light")) {
+            setDarkMode(false);
+        }
+    }
+
+    @Override
     public void refresh() {
         try {
+            look = showStock ? PreviewLook.stock() : PreviewLook.read();
+            painter.markStripsDirty();
             Style nextStyle = readStyle();
             if (nextStyle.logoResId != cachedLogoResId) {
                 cachedLogoResId = nextStyle.logoResId;
@@ -351,7 +402,13 @@ public final class ThemePreview extends View {
                         : null;
             }
             style = nextStyle;
+            float virtualHeightDp = currentVirtualHeightDp();
+            boolean heightChanged = virtualHeightDp != lastVirtualHeightDp;
+            lastVirtualHeightDp = virtualHeightDp;
             updateLayout();
+            if (heightChanged) {
+                requestLayout();
+            }
             invalidate();
         } catch (Exception ex) {
             Log.e(TAG, "refresh failure", ex);
@@ -402,13 +459,7 @@ public final class ThemePreview extends View {
             indent[i] = palette != null ? palette[i % palette.length] : divider;
         }
 
-        String logoName = !showStock
-                && BinocularsMods.isEnabled(ThemePatch.KEY_LOGO)
-                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                ? ThemePatch.ACCENT_LOGO_PREFIX + ThemePatch.getAccent().getLogoPalette() + "_icon_snoo_logo"
-                : "icon_snoo_logo";
-        int logoResId = getContext().getResources().getIdentifier(
-                logoName, "drawable", getContext().getPackageName());
+        int logoResId = logoResId(getContext(), showStock);
         int postCardStyle = showStock ? PostCardStylePatch.STYLE_REDDIT : PostCardPreview.readStyle();
         int postCardGlass = showStock ? PostCardStylePatch.GLASS_FROSTED : PostCardPreview.readGlass();
 
@@ -419,17 +470,27 @@ public final class ThemePreview extends View {
         );
     }
 
-    private static boolean isNightMode(Context context) {
+    static int logoResId(Context context, boolean stock) {
+        String logoName = !stock
+                && isSupported()
+                && BinocularsMods.isEnabled(ThemePatch.KEY_LOGO)
+                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                ? ThemePatch.ACCENT_LOGO_PREFIX + ThemePatch.getAccent().getLogoPalette() + "_icon_snoo_logo"
+                : "icon_snoo_logo";
+        return context.getResources().getIdentifier(logoName, "drawable", context.getPackageName());
+    }
+
+    static boolean isNightMode(Context context) {
         return (context.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
-    private static String redditString(Context context, String redditKey, String fallbackKey) {
+    static String redditString(Context context, String redditKey, String fallbackKey) {
         int id = context.getResources().getIdentifier(redditKey, "string", context.getPackageName());
         return id != 0 ? context.getString(id) : BinocularsMods.getString(context, fallbackKey);
     }
 
-    private static Drawable loadIcon(Context context, String drawableName) {
+    static Drawable loadIcon(Context context, String drawableName) {
         int id = context.getResources().getIdentifier(drawableName, "drawable", context.getPackageName());
         if (id == 0) {
             return null;
@@ -440,14 +501,24 @@ public final class ThemePreview extends View {
 
     // region Layout.
 
+    private float currentVirtualHeightDp() {
+        if (scene == Scene.FEED) {
+            return PreviewPostPainter.FEED_VIRTUAL_HEIGHT_DP;
+        }
+        if (scene == Scene.COMMENTS) {
+            return PreviewPostPainter.COMMENTS_VIRTUAL_HEIGHT_DP;
+        }
+        return VIRTUAL_HEIGHT_DP;
+    }
+
     private float getMaxPreviewHeightPx() {
-        return getResources().getDisplayMetrics().heightPixels * MAX_HEIGHT_SCREEN_RATIO;
+        return getResources().getDisplayMetrics().heightPixels * maxHeightRatio;
     }
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         float virtualWidth = VIRTUAL_WIDTH_DP * density;
-        float virtualHeight = VIRTUAL_HEIGHT_DP * density;
+        float virtualHeight = currentVirtualHeightDp() * density;
         int width = getDefaultSize(Math.round(virtualWidth), widthMeasureSpec);
 
         float maxHeight = getMaxPreviewHeightPx();
@@ -469,7 +540,7 @@ public final class ThemePreview extends View {
 
     private void updateLayout() {
         sceneWidth = VIRTUAL_WIDTH_DP * density;
-        sceneHeight = VIRTUAL_HEIGHT_DP * density;
+        sceneHeight = currentVirtualHeightDp() * density;
 
         int width = getWidth();
         int height = getHeight();
@@ -489,41 +560,51 @@ public final class ThemePreview extends View {
         float halfBorder = 0.5f * density;
         sceneBorderRect.set(halfBorder, halfBorder, sceneWidth - halfBorder, sceneHeight - halfBorder);
 
-        layoutTopBar();
-        layoutTopTabs();
-        layoutPost();
-        layoutComments();
-        layoutBottomBar();
-
-        sheetPath.rewind();
-        topCornerRadii[0] = corner;
-        topCornerRadii[1] = corner;
-        topCornerRadii[2] = corner;
-        topCornerRadii[3] = corner;
-        sheetPath.addRoundRect(sheetRect, topCornerRadii, Path.Direction.CW);
-
         layoutRtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+
+        if (scene == Scene.COMMENTS) {
+            painter.layoutCommentsScene(sceneWidth, density, layoutRtl);
+            return;
+        }
+
+        if (scene == Scene.FEED) {
+            sheetRect.set(0, 0, sceneWidth, sceneHeight);
+            sheetPath.rewind();
+            sheetPath.addRect(sheetRect, Path.Direction.CW);
+            layoutPost(true);
+            painter.layoutSecondPost(sceneWidth, postBottom, look, density, layoutRtl);
+        } else {
+            layoutTopBar();
+            layoutTopTabs();
+            layoutPost(false);
+            layoutComments();
+            layoutBottomBar();
+
+            sheetPath.rewind();
+            topCornerRadii[0] = corner;
+            topCornerRadii[1] = corner;
+            topCornerRadii[2] = corner;
+            topCornerRadii[3] = corner;
+            sheetPath.addRoundRect(sheetRect, topCornerRadii, Path.Direction.CW);
+        }
+
         if (layoutRtl) {
             mirrorAllRects();
         }
 
-        int titleWidth = Math.round((VIRTUAL_WIDTH_DP - 2 * PADDING_DP) * density);
-        titleLayout = StaticLayout.Builder.obtain(postTitle, 0, postTitle.length(), titlePaint, titleWidth)
-                .setAlignment(layoutRtl ? Layout.Alignment.ALIGN_OPPOSITE : Layout.Alignment.ALIGN_NORMAL)
-                .setMaxLines(2)
-                .setEllipsize(TextUtils.TruncateAt.END)
-                .build();
-
         Style snapshot = style;
+        boolean cardsOn = look.cards && !showStock;
+        float overlayTop = cardsOn ? postCardRect.top : sheetRect.top;
         postCardPreview.prepare(
                 snapshot != null ? snapshot.postCardStyle : PostCardStylePatch.STYLE_REDDIT,
                 snapshot != null ? snapshot.postCardGlass : PostCardStylePatch.GLASS_FROSTED,
                 snapshot != null ? snapshot.background : Color.WHITE,
                 darkMode,
-                sceneWidth,
-                sheetRect.top,
+                cardsOn ? postCardRect.right : sceneWidth,
+                overlayTop,
                 imageAreaRect,
-                density);
+                density,
+                look.cornerDp(12f));
     }
 
     private void layoutTopBar() {
@@ -553,74 +634,145 @@ public final class ThemePreview extends View {
     private void layoutTopTabs() {
         float top = 56 * density;
         float bottom = 96 * density;
-        float gap = 24 * density;
+        boolean filled = look.tabsFilled && !showStock;
+        float gap = (filled ? 6 : 24) * density;
+        float padH = filled ? 12 * density : 0f;
+        float pillTop = filled ? (top + bottom - 28 * density) / 2f : top;
+        float pillBottom = filled ? (top + bottom + 28 * density) / 2f : bottom;
 
         textPaint.setTextSize(14 * density);
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        float homeWidth = textPaint.measureText(homeLabel);
+        float homeWidth = textPaint.measureText(homeLabel) + padH * 2f;
         textPaint.setTypeface(Typeface.DEFAULT);
-        float popularWidth = textPaint.measureText(popularLabel);
-        float latestWidth = textPaint.measureText(latestLabel);
+        float popularWidth = textPaint.measureText(popularLabel) + padH * 2f;
+        float latestWidth = textPaint.measureText(latestLabel) + padH * 2f;
 
         float x = PADDING_DP * density;
-        tabHomeRect.set(x, top, x + homeWidth, bottom);
-        selectedTabUnderlineRect.set(x, bottom - 3 * density, x + homeWidth, bottom);
-        selectedTabRect.set(x, top + 9 * density, x + homeWidth, bottom);
+        tabHomeRect.set(x, pillTop, x + homeWidth, pillBottom);
+        if (filled) {
+            selectedTabUnderlineRect.setEmpty();
+            selectedTabRect.set(tabHomeRect);
+        } else {
+            selectedTabUnderlineRect.set(x, bottom - 3 * density, x + homeWidth, bottom);
+            selectedTabRect.set(x, top + 9 * density, x + homeWidth, bottom);
+        }
 
         x += homeWidth + gap;
-        tabPopularRect.set(x, top, x + popularWidth, bottom);
+        tabPopularRect.set(x, pillTop, x + popularWidth, pillBottom);
 
         x += popularWidth + gap;
-        tabLatestRect.set(x, top, x + latestWidth, bottom);
+        tabLatestRect.set(x, pillTop, x + latestWidth, pillBottom);
 
         sheetRect.set(0, bottom, sceneWidth, sceneHeight);
     }
 
-    private void layoutPost() {
-        float pad = PADDING_DP * density;
-        float rightEdge = sceneWidth - pad;
+    private void layoutPost(boolean feedScene) {
+        boolean cards = look.cards && !showStock;
         boolean styled = style != null && PostCardPreview.isStyled(style.postCardStyle);
+        float spacing = cards ? look.cardSpacingDp * density : 0f;
+        float cardLeft = spacing;
+        float cardRight = sceneWidth - spacing;
+        float cardTop = feedScene ? spacing : (96 * density + spacing);
+        float innerPad = cards ? 12 * density : PADDING_DP * density;
+        float contentLeft = cardLeft + innerPad;
+        float contentRight = cardRight - innerPad;
 
-        communityIconRect.set(pad, 113 * density, pad + 20 * density, 133 * density);
+        boolean legacyFull = !feedScene && !cards;
+
+        float headerIconTop;
+        float joinTop;
+        if (legacyFull) {
+            headerIconTop = 113 * density;
+            joinTop = 110 * density;
+            titleTop = 146 * density;
+            postBottom = 416 * density;
+        } else {
+            headerIconTop = cardTop + (feedScene ? 12 : 16) * density;
+            joinTop = headerIconTop - 3 * density;
+            titleTop = headerIconTop + 30 * density;
+            postBottom = feedScene ? PreviewPostPainter.FEED_POST_BOTTOM_DP * density : 416 * density;
+        }
+
+        communityIconRect.set(contentLeft, headerIconTop, contentLeft + 20 * density, headerIconTop + 20 * density);
 
         textPaint.setTextSize(12 * density);
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
         float joinWidth = Math.max(52 * density, textPaint.measureText(joinLabel) + 24 * density);
         if (styled) {
-            moreIconRect.set(rightEdge - 20 * density, 111 * density, rightEdge, 135 * density);
+            moreIconRect.set(contentRight - 20 * density, joinTop + density,
+                    contentRight, joinTop + 25 * density);
             float joinRight = moreIconRect.left - 4 * density;
-            joinButtonRect.set(joinRight - joinWidth, 110 * density, joinRight, 136 * density);
-            communityTextRect.set(communityIconRect.right + 8 * density, 109 * density,
-                    joinButtonRect.left - 8 * density, 137 * density);
+            joinButtonRect.set(joinRight - joinWidth, joinTop, joinRight, joinTop + 26 * density);
+            communityTextRect.set(communityIconRect.right + 8 * density, joinTop - density,
+                    joinButtonRect.left - 8 * density, joinTop + 27 * density);
         } else {
             moreIconRect.setEmpty();
-            joinButtonRect.set(rightEdge - joinWidth, 110 * density, rightEdge, 136 * density);
-            communityTextRect.set(communityIconRect.right + 8 * density, 109 * density,
-                    rightEdge - 80 * density, 137 * density);
+            joinButtonRect.set(contentRight - joinWidth, joinTop, contentRight, joinTop + 26 * density);
+            communityTextRect.set(communityIconRect.right + 8 * density, joinTop - density,
+                    contentRight - 80 * density, joinTop + 27 * density);
         }
 
-        titleTop = 146 * density;
-        float rowBottom = 416 * density;
-        if (styled) {
-            imageAreaRect.set(0, 198 * density, sceneWidth, rowBottom);
-            linkTextRect.setEmpty();
-            rowBottom -= 8 * density;
+        titleMaxWidth = Math.max(40 * density, contentRight - contentLeft);
+        titleLeft = layoutRtl ? sceneWidth - contentRight : contentLeft;
+        titleLayout = StaticLayout.Builder.obtain(
+                        postTitle, 0, postTitle.length(), titlePaint, Math.round(titleMaxWidth))
+                .setAlignment(layoutRtl ? Layout.Alignment.ALIGN_OPPOSITE : Layout.Alignment.ALIGN_NORMAL)
+                .setMaxLines(2)
+                .setEllipsize(TextUtils.TruncateAt.END)
+                .build();
+
+        postCardRect.set(cardLeft, cardTop, cardRight, postBottom);
+        cardClipPath.rewind();
+        if (cards) {
+            float cardCorner = look.cardCornerDp * density;
+            cardClipPath.addRoundRect(postCardRect, cardCorner, cardCorner, Path.Direction.CW);
         } else {
-            imageAreaRect.set(pad, 198 * density, rightEdge, 348 * density);
-            textPaint.setTypeface(Typeface.DEFAULT);
-            float linkWidth = textPaint.measureText(LINK_TEXT);
-            linkTextRect.set(pad, 356 * density, Math.min(rightEdge, pad + linkWidth), 374 * density);
+            cardClipPath.addRect(postCardRect, Path.Direction.CW);
         }
 
+        float rowBottom = legacyFull
+                ? (styled ? 408 * density : 416 * density)
+                : postBottom - (styled ? 8 : 10) * density;
         float rowTop = rowBottom - 32 * density;
-        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        float pillGap = 8 * density;
 
-        float x = pad;
+        if (legacyFull) {
+            if (styled) {
+                imageAreaRect.set(0, 198 * density, sceneWidth, 416 * density);
+                linkTextRect.setEmpty();
+            } else {
+                imageAreaRect.set(contentLeft, 198 * density, contentRight, 348 * density);
+                textPaint.setTypeface(Typeface.DEFAULT);
+                float linkWidth = textPaint.measureText(LINK_TEXT);
+                linkTextRect.set(contentLeft, 356 * density,
+                        Math.min(contentRight, contentLeft + linkWidth), 374 * density);
+            }
+        } else {
+            float imageTop = titleTop + titleLayout.getHeight() + 8 * density;
+            if (styled) {
+                imageAreaRect.set(cardLeft, imageTop, cardRight, postBottom);
+                linkTextRect.setEmpty();
+            } else {
+                float linkTop = rowTop - 22 * density;
+                float imageBottom = Math.max(imageTop + 24 * density, linkTop - 6 * density);
+                imageAreaRect.set(contentLeft, imageTop, contentRight, imageBottom);
+                textPaint.setTypeface(Typeface.DEFAULT);
+                float linkWidth = textPaint.measureText(LINK_TEXT);
+                linkTextRect.set(contentLeft, linkTop,
+                        Math.min(contentRight, contentLeft + linkWidth), linkTop + 18 * density);
+            }
+        }
+
+        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        float voteCommentGap = (look.buttonsJoined && !showStock
+                ? JoinedButtonsPatch.GAP_DP
+                : 8f) * density;
+        float commentShareGap = 8 * density;
+
+        float x = contentLeft;
         x = layoutActionPill(x, rowTop, rowBottom, UPVOTE_COUNT_TEXT,
-                upvotePillRect, upvoteIconRect, upvoteTextRect) + pillGap;
+                upvotePillRect, upvoteIconRect, upvoteTextRect) + voteCommentGap;
         x = layoutActionPill(x, rowTop, rowBottom, COMMENT_COUNT_TEXT,
-                commentsPillRect, commentsIconRect, commentsTextRect) + pillGap;
+                commentsPillRect, commentsIconRect, commentsTextRect) + commentShareGap;
         layoutActionPill(x, rowTop, rowBottom, shareLabel,
                 sharePillRect, shareIconRect, shareTextRect);
     }
@@ -759,24 +911,52 @@ public final class ThemePreview extends View {
             canvas.scale(scale, scale);
             canvas.clipPath(sceneClipPath);
 
-            fillPaint.setColor(snapshot.canvas);
-            canvas.drawRect(0, 0, sceneWidth, sceneHeight, fillPaint);
+            boolean cards = look.cards && !showStock;
+            if (scene == Scene.COMMENTS) {
+                painter.drawCommentsScene(
+                        canvas, sceneWidth, sceneHeight, look,
+                        snapshot.background, snapshot.boxes, snapshot.muted, snapshot.divider,
+                        snapshot.indent, density, layoutRtl, fillPaint);
+            } else if (scene == Scene.FEED) {
+                fillPaint.setColor(cards ? snapshot.canvas : snapshot.background);
+                canvas.drawRect(0, 0, sceneWidth, sceneHeight, fillPaint);
+                drawPost(canvas, snapshot);
+                if (cards && look.stacked) {
+                    painter.drawStackedStrips(
+                            canvas, sceneWidth, sceneHeight, look,
+                            snapshot.background, snapshot.boxes, snapshot.divider,
+                            darkMode, density, layoutRtl, fillPaint);
+                } else {
+                    painter.drawSecondPost(
+                            canvas, look, snapshot.background, snapshot.boxes,
+                            snapshot.foreground, snapshot.divider, darkMode,
+                            density, layoutRtl, fillPaint, textPaint, fontMetrics);
+                }
+            } else {
+                fillPaint.setColor(snapshot.canvas);
+                canvas.drawRect(0, 0, sceneWidth, sceneHeight, fillPaint);
 
-            fillPaint.setColor(snapshot.background);
-            canvas.drawPath(sheetPath, fillPaint);
+                fillPaint.setColor(cards ? snapshot.canvas : snapshot.background);
+                canvas.drawPath(sheetPath, fillPaint);
 
-            drawTopBar(canvas, snapshot);
-            drawTopTabs(canvas, snapshot);
-            drawPost(canvas, snapshot);
-            drawComments(canvas, snapshot);
-            drawBottomBar(canvas, snapshot);
+                if (cards) {
+                    fillPaint.setColor(snapshot.background);
+                    canvas.drawRect(0, dividerCommentsRect.top, sceneWidth, sceneHeight, fillPaint);
+                }
+
+                drawTopBar(canvas, snapshot);
+                drawTopTabs(canvas, snapshot);
+                drawPost(canvas, snapshot);
+                drawComments(canvas, snapshot);
+                drawBottomBar(canvas, snapshot);
+            }
 
             strokePaint.setStrokeWidth(density);
             strokePaint.setColor(snapshot.divider);
             float corner = (VIEW_CORNER_DP - 0.5f) * density;
             canvas.drawRoundRect(sceneBorderRect, corner, corner, strokePaint);
 
-            if (selectedPart != null) {
+            if (scene == Scene.FULL && selectedPart != null) {
                 drawHighlight(canvas, selectedPart);
             }
         } catch (Exception ex) {
@@ -818,14 +998,30 @@ public final class ThemePreview extends View {
         textPaint.setColor(s.muted);
         drawAlignedText(canvas, searchLabel, searchTextRect, textPaint);
 
+        int avatarPercent = showStock ? -1 : look.avatarPercent;
         fillPaint.setColor(s.accentContent);
-        canvas.drawOval(avatarRingRect, fillPaint);
+        PreviewPostPainter.drawAvatarShape(canvas, avatarRingRect, avatarPercent, fillPaint);
         fillPaint.setColor(s.boxes);
-        canvas.drawOval(avatarFillRect, fillPaint);
+        PreviewPostPainter.drawAvatarShape(canvas, avatarFillRect, avatarPercent, fillPaint);
     }
 
     private void drawTopTabs(Canvas canvas, Style s) {
         textPaint.setTextSize(14 * density);
+        if (look.tabsFilled && !showStock) {
+            painter.drawTabShape(canvas, tabHomeRect, true, s.accentContent, darkMode, density, fillPaint);
+            textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+            textPaint.setColor(PreviewPostPainter.contrastTextColor(s.accentContent));
+            drawCenteredText(canvas, homeLabel, tabHomeRect, textPaint);
+
+            painter.drawTabShape(canvas, tabPopularRect, false, s.accentContent, darkMode, density, fillPaint);
+            painter.drawTabShape(canvas, tabLatestRect, false, s.accentContent, darkMode, density, fillPaint);
+            textPaint.setTypeface(Typeface.DEFAULT);
+            textPaint.setColor(s.muted);
+            drawCenteredText(canvas, popularLabel, tabPopularRect, textPaint);
+            drawCenteredText(canvas, latestLabel, tabLatestRect, textPaint);
+            return;
+        }
+
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
         textPaint.setColor(s.accentContent);
         drawCenteredText(canvas, homeLabel, tabHomeRect, textPaint);
@@ -840,18 +1036,35 @@ public final class ThemePreview extends View {
     }
 
     private void drawPost(Canvas canvas, Style s) {
+        boolean cards = look.cards && !showStock;
         boolean styled = PostCardPreview.isStyled(s.postCardStyle);
         boolean fullStyle = s.postCardStyle == PostCardStylePatch.STYLE_FULL;
         int headerTextColor = fullStyle ? Color.WHITE : s.foreground;
 
+        if (cards) {
+            painter.drawCardWithShadow(
+                    canvas, postCardRect, look.cardCornerDp * density,
+                    PreviewPostPainter.cardSurfaceColor(s.background), darkMode,
+                    density, fillPaint, false);
+        }
+
         if (styled) {
-            postCardPreview.drawTitleSky(canvas, sheetPath);
+            int mediaSave = cards ? canvas.save() : -1;
+            if (cards) {
+                canvas.clipPath(cardClipPath);
+            }
+            Path overlayClip = cards ? cardClipPath : sheetPath;
+            postCardPreview.drawTitleSky(canvas, overlayClip);
             postCardPreview.drawImage(canvas);
-            postCardPreview.drawTitleOverlay(canvas, sheetPath);
+            postCardPreview.drawTitleOverlay(canvas, overlayClip);
+            if (mediaSave != -1) {
+                canvas.restoreToCount(mediaSave);
+            }
         }
 
         fillPaint.setColor(s.boxes);
-        canvas.drawOval(communityIconRect, fillPaint);
+        PreviewPostPainter.drawAvatarShape(
+                canvas, communityIconRect, showStock ? -1 : look.avatarPercent, fillPaint);
 
         textPaint.setTextSize(13 * density);
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
@@ -872,13 +1085,20 @@ public final class ThemePreview extends View {
         if (titleLayout != null) {
             titlePaint.setColor(headerTextColor);
             canvas.save();
-            canvas.translate(PADDING_DP * density, titleTop);
+            canvas.translate(titleLeft, titleTop);
             titleLayout.draw(canvas);
             canvas.restore();
         }
 
         if (!styled) {
+            int imgSave = cards ? canvas.save() : -1;
+            if (cards) {
+                canvas.clipPath(cardClipPath);
+            }
             postCardPreview.drawImage(canvas);
+            if (imgSave != -1) {
+                canvas.restoreToCount(imgSave);
+            }
 
             textPaint.setTextSize(12 * density);
             textPaint.setTypeface(Typeface.DEFAULT);
@@ -886,28 +1106,48 @@ public final class ThemePreview extends View {
             drawAlignedText(canvas, LINK_TEXT, linkTextRect, textPaint);
         }
 
+        boolean joined = look.buttonsJoined && !showStock;
+        boolean tonal = look.buttonsTonal && !showStock;
+        int votePos = joined ? JoinedButtonsPatch.START : JoinedButtonsPatch.FULL;
+        int commentPos = joined ? JoinedButtonsPatch.END : JoinedButtonsPatch.FULL;
+        int tonalColor = tonal ? PreviewPostPainter.tonalPillColor(darkMode, s.boxes) : 0;
+        int tonalText = tonal ? PreviewPostPainter.contrastTextColor(tonalColor) : 0;
+
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
         if (styled) {
             int pillContent = PostCardPreview.pillContentColor(s.postCardGlass, s.foreground);
             drawGlassActionPill(canvas, upvotePillRect, upvoteIconRect, upvoteTextRect,
-                    pillContent, upvoteIcon, UPVOTE_COUNT_TEXT, 0);
+                    pillContent, upvoteIcon, UPVOTE_COUNT_TEXT, 0, votePos, false, 0);
             drawGlassActionPill(canvas, commentsPillRect, commentsIconRect, commentsTextRect,
-                    pillContent, commentIcon, COMMENT_COUNT_TEXT, 1);
+                    tonal ? tonalText : pillContent, commentIcon, COMMENT_COUNT_TEXT, 1,
+                    commentPos, tonal, tonalColor);
             drawGlassActionPill(canvas, sharePillRect, shareIconRect, shareTextRect,
-                    pillContent, shareIcon, shareLabel, 2);
+                    tonal ? tonalText : pillContent, shareIcon, shareLabel, 2,
+                    JoinedButtonsPatch.FULL, tonal, tonalColor);
         } else {
             drawActionPill(canvas, upvotePillRect, upvoteIconRect, upvoteTextRect,
-                    s.upvote, s.upvoteText, false, upvoteIcon, UPVOTE_COUNT_TEXT, 0);
+                    s.upvote, s.upvoteText, false, upvoteIcon, UPVOTE_COUNT_TEXT, 0, votePos);
             drawActionPill(canvas, commentsPillRect, commentsIconRect, commentsTextRect,
-                    s.outline, s.foreground, true, commentIcon, COMMENT_COUNT_TEXT, 1);
+                    tonal ? tonalColor : s.outline, tonal ? tonalText : s.foreground,
+                    !tonal, commentIcon, COMMENT_COUNT_TEXT, 1, commentPos);
             drawActionPill(canvas, sharePillRect, shareIconRect, shareTextRect,
-                    s.outline, s.foreground, true, shareIcon, shareLabel, 2);
+                    tonal ? tonalColor : s.outline, tonal ? tonalText : s.foreground,
+                    !tonal, shareIcon, shareLabel, 2, JoinedButtonsPatch.FULL);
         }
     }
 
     private void drawGlassActionPill(Canvas canvas, RectF pillRect, RectF iconRect, RectF textRect,
-                                     int contentColor, Drawable icon, String text, int fallbackType) {
-        postCardPreview.drawGlassPill(canvas, pillRect);
+                                     int contentColor, Drawable icon, String text, int fallbackType,
+                                     int position, boolean tonalFill, int tonalColor) {
+        PreviewPostPainter.fillPillRadii(pillRadii, pillRect.height(), position, layoutRtl, density);
+        if (tonalFill) {
+            fillPaint.setColor(tonalColor);
+            pillPath.rewind();
+            pillPath.addRoundRect(pillRect, pillRadii, Path.Direction.CW);
+            canvas.drawPath(pillPath, fillPaint);
+        } else {
+            postCardPreview.drawGlassPill(canvas, pillRect, pillRadii);
+        }
         if (icon != null) {
             drawDrawable(canvas, icon, iconRect, contentColor);
         } else {
@@ -919,15 +1159,18 @@ public final class ThemePreview extends View {
 
     private void drawActionPill(Canvas canvas, RectF pillRect, RectF iconRect, RectF textRect,
                                 int pillColor, int contentColor,
-                                boolean outlined, Drawable icon, String text, int fallbackType) {
-        float radius = pillRect.height() / 2f;
+                                boolean outlined, Drawable icon, String text, int fallbackType,
+                                int position) {
+        PreviewPostPainter.fillPillRadii(pillRadii, pillRect.height(), position, layoutRtl, density);
+        pillPath.rewind();
+        pillPath.addRoundRect(pillRect, pillRadii, Path.Direction.CW);
         if (outlined) {
             strokePaint.setColor(pillColor);
             strokePaint.setStrokeWidth(density);
-            canvas.drawRoundRect(pillRect, radius, radius, strokePaint);
+            canvas.drawPath(pillPath, strokePaint);
         } else {
             fillPaint.setColor(pillColor);
-            canvas.drawRoundRect(pillRect, radius, radius, fillPaint);
+            canvas.drawPath(pillPath, fillPaint);
         }
 
         if (icon != null) {
@@ -975,7 +1218,7 @@ public final class ThemePreview extends View {
         }
     }
 
-    private void drawDrawable(Canvas canvas, Drawable drawable, RectF rect, int tint) {
+    static void drawDrawable(Canvas canvas, Drawable drawable, RectF rect, int tint) {
         drawable.setBounds(Math.round(rect.left), Math.round(rect.top),
                 Math.round(rect.right), Math.round(rect.bottom));
         drawable.setTint(tint);
@@ -1118,6 +1361,9 @@ public final class ThemePreview extends View {
 
     @Override
     public boolean performClick() {
+        if (!isClickable() || scene != Scene.FULL) {
+            return super.performClick();
+        }
         try {
             float x = (touchX - offsetX) / scale;
             float y = (touchY - offsetY) / scale;
