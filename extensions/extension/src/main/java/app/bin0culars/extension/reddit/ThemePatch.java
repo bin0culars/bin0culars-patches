@@ -951,6 +951,22 @@ public final class ThemePatch {
         return toComposeColor(color);
     }
 
+    static int getLoadingColor() {
+        int stock = BRAND_ORANGE[1];
+        try {
+            if (!ensureInitialized()) {
+                return stock;
+            }
+            double[][] ramp = accentLab;
+            if (ramp != null) {
+                return getAccentColor(stock, toLab(stock)[0], ramp);
+            }
+        } catch (Exception ignored) {
+            return stock;
+        }
+        return stock;
+    }
+
     public static long brandColor(long original) {
         try {
             if (!ensureInitialized()) {
@@ -1039,6 +1055,21 @@ public final class ThemePatch {
             Log.e(TAG, "getPillColor failure", ex);
         }
         return original;
+    }
+
+    static long getTonalColor(boolean dark) {
+        if (!ensureInitialized()) {
+            return toComposeColor(dark ? DARK_SECONDARY : LIGHT_SECONDARY);
+        }
+        if (accentLab == null) {
+            return toComposeColor(getSecondaryBackgroundColor(
+                    dark ? DARK_SECONDARY : LIGHT_SECONDARY, dark));
+        }
+        long accent = primaryColor(dark ? WHITE : BLACK);
+        long base = getBackgroundColor(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
+        float ratio = (dark ? PILL_ALPHA_DARK : PILL_ALPHA_LIGHT) / 255f;
+        int blended = ThemeColorMath.blendARGB(toColor(base), toColor(accent), ratio);
+        return toComposeColor(ThemeColorMath.setAlphaComponent(blended, 255));
     }
 
     public static void setLegacyThemeColors(Context context) {

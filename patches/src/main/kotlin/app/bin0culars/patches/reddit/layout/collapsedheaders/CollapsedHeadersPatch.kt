@@ -1,7 +1,7 @@
 package app.bin0culars.patches.reddit.layout.collapsedheaders
 
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.NAV_TOP_BAR
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.NAVIGATION
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.TABS_TOP_BAR
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE_TABS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.binocularsModsSettingsPatch
@@ -40,12 +40,12 @@ val collapsedHeadersPatch =
             addBinocularsModsSetting(
                 BinocularsModsSetting(
                     key = "collapsed_page_headers",
-                    section = NAVIGATION,
+                    section = APPEARANCE_TABS,
                     title = "Open pages with the header collapsed",
                     summary = "Communities, custom feeds and profiles open with the banner folded into the top bar. Scroll up to see it.",
                     aiHint = "Start subreddits and profiles scrolled past the giant top banner image",
                     default = false,
-                    group = NAV_TOP_BAR,
+                    group = TABS_TOP_BAR,
                 ),
             )
 

@@ -1,7 +1,7 @@
 package app.bin0culars.patches.reddit.layout.maturepostdialog
 
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.APPEARANCE_POPUPS
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.MISC_POPUPS
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.MISC
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.binocularsModsSettingsPatch
@@ -29,12 +29,12 @@ val skipMaturePostDialogPatch =
             addBinocularsModsSetting(
                 BinocularsModsSetting(
                     key = "skip_mature_post_dialog",
-                    section = APPEARANCE,
+                    section = MISC,
                     title = "Skip mature post dialog",
                     summary = "Opens 18+ posts without the \"Mature post\" confirmation. Only works when Mature content is on in Reddit's own settings; age verification still applies.",
                     aiHint = "Dismiss the annoying NSFW warning popup when opening adult threads",
                     default = false,
-                    group = APPEARANCE_POPUPS,
+                    group = MISC_POPUPS,
                 ),
             )
 

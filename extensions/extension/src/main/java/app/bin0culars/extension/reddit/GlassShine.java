@@ -92,6 +92,11 @@ final class GlassShine {
         }
     }
 
+    static float rimStrokeWidth(float shineStrength) {
+        float s = Math.max(0f, Math.min(1f, shineStrength));
+        return (1f + 0.5f * s) * Resources.getSystem().getDisplayMetrics().density;
+    }
+
     static void drawFinish(
             Canvas canvas, float left, float top, float w, float h, float radius, float shineStrength, boolean dark) {
         try {
@@ -111,6 +116,42 @@ final class GlassShine {
                     canvas.clipPath(CLIP_PATH);
                     drawInnerLight(canvas, left, top, w, h, s, dark);
                     drawRim(canvas, left, top, w, h, radius, s, dark, density);
+                } finally {
+                    canvas.restore();
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static void drawFinish(
+            Canvas canvas,
+            Path clipPath,
+            Path rimPath,
+            float left,
+            float top,
+            float w,
+            float h,
+            float shineStrength,
+            boolean dark) {
+        try {
+            if (canvas == null || clipPath == null || w <= 0f || h <= 0f) {
+                return;
+            }
+            float s = Math.max(0f, Math.min(1f, shineStrength));
+            if (s <= 0f) {
+                return;
+            }
+            float density = Resources.getSystem().getDisplayMetrics().density;
+            synchronized (DRAW_LOCK) {
+                canvas.save();
+                try {
+                    canvas.clipPath(clipPath);
+                    drawInnerLight(canvas, left, top, w, h, s, dark);
+                    float strokeWidth = prepareRimPaint(left, top, w, h, s, dark, density);
+                    if (rimPath != null && w > strokeWidth && h > strokeWidth) {
+                        canvas.drawPath(rimPath, rimPaint);
+                    }
                 } finally {
                     canvas.restore();
                 }
@@ -197,16 +238,8 @@ final class GlassShine {
         canvas.drawRect(left, top, left + w, top + h, bottomShadePaint);
     }
 
-    private static void drawRim(
-            Canvas canvas,
-            float left,
-            float top,
-            float w,
-            float h,
-            float radius,
-            float s,
-            boolean dark,
-            float density) {
+    private static float prepareRimPaint(
+            float left, float top, float w, float h, float s, boolean dark, float density) {
         float strokeWidth = (1f + 0.5f * s) * density;
         if (rimPaint == null) {
             rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -233,7 +266,20 @@ final class GlassShine {
         SHADER_MATRIX.setScale(w, h);
         SHADER_MATRIX.postTranslate(left, top);
         rimShader.setLocalMatrix(SHADER_MATRIX);
+        return strokeWidth;
+    }
 
+    private static void drawRim(
+            Canvas canvas,
+            float left,
+            float top,
+            float w,
+            float h,
+            float radius,
+            float s,
+            boolean dark,
+            float density) {
+        float strokeWidth = prepareRimPaint(left, top, w, h, s, dark, density);
         float halfStroke = strokeWidth / 2f;
         float rLeft = left + halfStroke;
         float rTop = top + halfStroke;

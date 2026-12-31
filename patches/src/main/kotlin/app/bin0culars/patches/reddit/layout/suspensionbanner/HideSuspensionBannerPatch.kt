@@ -1,7 +1,7 @@
 package app.bin0culars.patches.reddit.layout.suspensionbanner
 
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.APPEARANCE_POPUPS
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.MISC_POPUPS
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.MISC
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.binocularsModsSettingsPatch
@@ -30,12 +30,12 @@ val hideSuspensionBannerPatch =
             addBinocularsModsSetting(
                 BinocularsModsSetting(
                     key = "hide_suspension_banner",
-                    section = APPEARANCE,
+                    section = MISC,
                     title = "Hide suspension banner",
                     summary = "Hides the banner shown while your account is suspended or permanently banned. The suspension itself still applies.",
                     aiHint = "Get rid of the warning bar at the top for banned or restricted accounts",
                     default = false,
-                    group = APPEARANCE_POPUPS,
+                    group = MISC_POPUPS,
                 ),
             )
 
