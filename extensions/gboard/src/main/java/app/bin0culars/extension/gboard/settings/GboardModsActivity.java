@@ -56,14 +56,12 @@ import java.util.List;
 
 public class GboardModsActivity extends Activity {
 
-    private static final String STATE_CHANGED = "bin0culars_changed";
     private static final String STATE_SECTION_ID = "bin0culars_section_id";
     private static final String STATE_SEARCH_QUERY = "bin0culars_search_query";
     private static final int MAX_TEXT_LENGTH = 500;
     private static final int FLASH_ALPHA_START = 51;
     private static final int FLASH_DURATION_MS = 600;
 
-    private boolean changed;
     private String currentSectionId;
     private String searchQuery = "";
     private boolean restoringSearchText;
@@ -80,6 +78,8 @@ public class GboardModsActivity extends Activity {
     private ImageButton clearButton;
     private LinearLayout listContainer;
     private View restartBanner;
+    private TextView restartHint;
+    private Button restartButton;
 
     private int bgColor;
     private int cardColor;
@@ -95,9 +95,11 @@ public class GboardModsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         GboardMods.cacheContext(this);
+        if (savedInstanceState == null || !GboardModsUndo.isStarted()) {
+            GboardModsUndo.onOpened(this);
+        }
         touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
         if (savedInstanceState != null) {
-            changed = savedInstanceState.getBoolean(STATE_CHANGED, false);
             currentSectionId = savedInstanceState.getString(STATE_SECTION_ID);
             searchQuery = savedInstanceState.getString(STATE_SEARCH_QUERY, "");
         }
@@ -154,9 +156,7 @@ public class GboardModsActivity extends Activity {
                 updateContentBottomPadding());
         rootLayout.addView(restartBanner);
 
-        if (changed) {
-            showRestartBanner();
-        }
+        updateRestartBanner();
 
         setContentView(rootLayout);
         configureWindowAndActionBar();
@@ -177,7 +177,6 @@ public class GboardModsActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putBoolean(STATE_CHANGED, changed);
         outState.putString(STATE_SECTION_ID, currentSectionId);
         outState.putString(STATE_SEARCH_QUERY, searchQuery);
     }
@@ -545,34 +544,55 @@ public class GboardModsActivity extends Activity {
         background.setColor(bannerBgColor);
         banner.setBackground(background);
 
-        TextView hint = new TextView(this);
+        restartHint = new TextView(this);
         LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(
                 0,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 1f);
         hintParams.setMarginEnd(dp(8));
-        hint.setLayoutParams(hintParams);
-        hint.setText(GboardMods.getString(this, "bin0culars_gboard_restart_hint"));
-        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        hint.setTextColor(bannerTextColor);
-        banner.addView(hint);
+        restartHint.setLayoutParams(hintParams);
+        restartHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        restartHint.setTextColor(bannerTextColor);
+        banner.addView(restartHint);
 
-        Button restartButton = new Button(this, null, R.attr.borderlessButtonStyle);
-        restartButton.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
-        restartButton.setText(GboardMods.getString(this, "bin0culars_gboard_restart"));
-        restartButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        restartButton.setTypeface(Typeface.DEFAULT_BOLD);
-        restartButton.setAllCaps(false);
-        restartButton.setMinimumHeight(0);
-        restartButton.setMinimumWidth(0);
-        restartButton.setPaddingRelative(dp(12), dp(6), dp(12), dp(6));
-        restartButton.setTextColor(bannerButtonColor);
-        restartButton.setOnClickListener(v -> Process.killProcess(Process.myPid()));
+        banner.addView(buildBannerButton("bin0culars_gboard_undo", v -> undoLastChange()));
+        restartButton = buildBannerButton(
+                "bin0culars_gboard_restart",
+                v -> Process.killProcess(Process.myPid()));
         banner.addView(restartButton);
 
         return banner;
+    }
+
+    private Button buildBannerButton(String stringName, View.OnClickListener listener) {
+        Button button = new Button(this, null, R.attr.borderlessButtonStyle);
+        button.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        button.setText(GboardMods.getString(this, stringName));
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        button.setTypeface(Typeface.DEFAULT_BOLD);
+        button.setAllCaps(false);
+        button.setMinimumHeight(0);
+        button.setMinimumWidth(0);
+        button.setMinHeight(dp(40));
+        button.setMinWidth(0);
+        button.setPaddingRelative(dp(12), dp(6), dp(12), dp(6));
+        button.setTextColor(bannerButtonColor);
+        button.setOnClickListener(listener);
+        return button;
+    }
+
+    private void undoLastChange() {
+        int savedY = scrollView.getScrollY();
+        GboardModsUndo.undo(this);
+        updateRestartBanner();
+        if (currentSectionId != null) {
+            showSection(currentSectionId, null);
+        } else {
+            renderLandingContent();
+        }
+        scrollView.post(() -> scrollView.scrollTo(0, savedY));
     }
 
     private LinearLayout createCardContainer() {
@@ -736,8 +756,8 @@ public class GboardModsActivity extends Activity {
         if (sliderRow != null) {
             sliderRow.setVisibility(next ? View.VISIBLE : View.GONE);
         }
-        changed = true;
-        showRestartBanner();
+        GboardModsUndo.record(this);
+        updateRestartBanner();
     }
 
     private View buildSliderRow(SettingEntry entry, boolean visible) {
@@ -799,8 +819,8 @@ public class GboardModsActivity extends Activity {
             public void onStopTrackingTouch(SeekBar bar) {
                 int value = slider.min + bar.getProgress() * slider.step;
                 GboardMods.setSliderValue(entry.key, value);
-                changed = true;
-                showRestartBanner();
+                GboardModsUndo.record(GboardModsActivity.this);
+                updateRestartBanner();
             }
         });
 
@@ -910,11 +930,15 @@ public class GboardModsActivity extends Activity {
                     String value = editText.getText().toString().trim();
                     GboardMods.setGboardText(this, entry.textPref, value);
                     updateTextPreview(textLine, entry.textPref);
+                    GboardModsUndo.record(this);
+                    updateRestartBanner();
                 })
                 .setNegativeButton(GboardMods.getString(this, "bin0culars_gboard_text_cancel"), null)
                 .setNeutralButton(GboardMods.getString(this, "bin0culars_gboard_text_clear"), (d, which) -> {
                     GboardMods.setGboardText(this, entry.textPref, "");
                     updateTextPreview(textLine, entry.textPref);
+                    GboardModsUndo.record(this);
+                    updateRestartBanner();
                 })
                 .create();
 
@@ -977,15 +1001,34 @@ public class GboardModsActivity extends Activity {
         view.clearFocus();
     }
 
-    private void showRestartBanner() {
-        if (restartBanner.getVisibility() == View.VISIBLE) {
+    private void updateRestartBanner() {
+        int count = GboardModsUndo.count();
+        if (count == 0) {
+            restartBanner.animate().cancel();
+            restartBanner.setVisibility(View.GONE);
+            updateContentBottomPadding();
             return;
         }
-        restartBanner.setVisibility(View.VISIBLE);
-        restartBanner.setAlpha(0f);
-        restartBanner.setTranslationY(dp(24));
-        restartBanner.animate().alpha(1f).translationY(0f).setDuration(200).start();
-        updateContentBottomPadding();
+        boolean needsRestart = GboardModsUndo.needsRestart();
+        String hint;
+        if (needsRestart) {
+            hint = count == 1
+                    ? GboardMods.getString(this, "bin0culars_gboard_changes_restart_one")
+                    : String.format(GboardMods.getString(this, "bin0culars_gboard_changes_restart_many"), count);
+        } else {
+            hint = count == 1
+                    ? GboardMods.getString(this, "bin0culars_gboard_changes_applied_one")
+                    : String.format(GboardMods.getString(this, "bin0culars_gboard_changes_applied_many"), count);
+        }
+        restartHint.setText(hint);
+        restartButton.setVisibility(needsRestart ? View.VISIBLE : View.GONE);
+        if (restartBanner.getVisibility() != View.VISIBLE) {
+            restartBanner.setVisibility(View.VISIBLE);
+            restartBanner.setAlpha(0f);
+            restartBanner.setTranslationY(dp(24));
+            restartBanner.animate().alpha(1f).translationY(0f).setDuration(200).start();
+            updateContentBottomPadding();
+        }
     }
 
     private void updateContentBottomPadding() {

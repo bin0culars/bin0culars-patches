@@ -147,8 +147,12 @@ val gboardModsSettingsPatch =
             resourceXml("res/values/strings.xml").use { strings ->
                 val baseStrings = listOf(
                     "bin0culars_gboard_mods_title" to "bin0culars mods",
-                    "bin0culars_gboard_restart_hint" to "Restart Gboard to apply your changes.",
+                    "bin0culars_gboard_undo" to "Undo",
                     "bin0culars_gboard_restart" to "Restart",
+                    "bin0culars_gboard_changes_restart_one" to "1 change. Restart Gboard to apply it.",
+                    "bin0culars_gboard_changes_restart_many" to "%1\$d changes. Restart Gboard to apply them.",
+                    "bin0culars_gboard_changes_applied_one" to "1 change applied.",
+                    "bin0culars_gboard_changes_applied_many" to "%1\$d changes applied.",
                     "bin0culars_gboard_text_empty" to "Not set",
                     "bin0culars_gboard_text_save" to "Save",
                     "bin0culars_gboard_text_cancel" to "Cancel",
