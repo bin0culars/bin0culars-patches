@@ -17,9 +17,9 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.27.0-dev.11](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.27.0-dev.11)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;84 patches total
+> **[v1.27.0-dev.12](https://github.com/bin0culars/bin0culars-patches/releases/tag/v1.27.0-dev.12)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;90 patches total
 <details open>
-<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;52 patches</summary>
+<summary>📦 Reddit&nbsp;&nbsp;•&nbsp;&nbsp;58 patches</summary>
 <br>
 
 **Package name:** `com.reddit.frontpage`
@@ -35,6 +35,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Always show Hide](#always-show-hide) | Keeps the Hide option in the post menu on Home, even when Reddit swaps it for recommendation options. Turn it on in Settings → bin0culars mods. |  |
 | [Auto captions](#auto-captions) | Shows captions made on your phone over videos as they play. Turn it on in Settings → bin0culars mods. |  |
 | [AutoModerator comments](#automoderator-comments) | Collapses or hides comments from u/AutoModerator, other bot accounts and comments moderators pin at the top. Choose in Settings → bin0culars mods. |  |
+| [Avatar shape](#avatar-shape) | Adds rounded square user and community pictures. Set it up in Settings → bin0culars mods → Appearance → Shapes and text. |  |
 | [Change share domain](#change-share-domain) | Replaces reddit.com in shared links with vxreddit.com, redditez.com or a custom domain. Configure in Settings → bin0culars mods. |  |
 | [Chat bubbles](#chat-bubbles) | Adds Open as bubble to the long-press menu of a chat, so the chat opens in a floating window over other apps. Needs bubbles allowed for Reddit in Android settings. |  |
 | [Collapse all comments](#collapse-all-comments) | Adds a button next to the comment count on a post that collapses or expands all comments. Choose what it collapses in Settings → bin0culars mods. |  |
@@ -42,10 +43,11 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Colorize comment indent lines](#colorize-comment-indent-lines) | Gives each reply level in a comment thread its own line colour. Turn it on in Settings → bin0culars mods. |  |
 | [Comment emoji reply](#comment-emoji-reply) | Press and hold a comment to reply with an emoji. Turn it on or off in Settings → bin0culars mods. |  |
 | [Content-type filter](#content-type-filter) | Show only videos, images, text or link posts on Home and Popular. |  |
+| [Corner style](#corner-style) | Adds rounder corners across the app, up to Material 3 Expressive roundness. Set it up in Settings → bin0culars mods → Appearance → Shapes and text. |  |
 | [Create button in communities](#create-button-in-communities) | Adds a Create post button to the top bar of each community. Turn it on in Settings → bin0culars mods. |  |
 | [Custom Feeds sidebar row](#custom-feeds-sidebar-row) | Adds an option to show Custom Feeds as its own collapsible section above Favorites in the sidebar, listing each of your custom feeds. Turn it on in Settings → bin0culars mods. |  |
-| [Custom settings name](#custom-settings-name) | Adds an option to rename the bin0culars mods entry in the sidebar, Reddit Settings and its pages. Settings → bin0culars mods → Appearance. |  |
-| [Customize navigation bar](#customize-navigation-bar) | Restyles the bottom navigation bar (the side rail on tablets): floating glass, solid or ready-made templates, plus a search button and Home tabs in the top bar. Turn it on in Settings → bin0culars mods → Navigation bar. |  |
+| [Custom settings name](#custom-settings-name) | Adds an option to rename the bin0culars mods entry in the sidebar, Reddit Settings and its pages. Settings → bin0culars mods → About. |  |
+| [Customize navigation bar](#customize-navigation-bar) | Restyles the bottom navigation bar (the side rail on tablets): floating glass, solid or ready-made templates, plus a search button and Home tabs in the top bar. Turn it on in Settings → bin0culars mods → Appearance → Navigation bar. |  |
 | [Disable bottom bar auto-hide](#disable-bottom-bar-auto-hide) | Keeps the bottom navigation bar visible while scrolling. Turn it on in Settings → bin0culars mods. |  |
 | [Disable home feed auto-refresh](#disable-home-feed-auto-refresh) | Stops the home feed from reloading and jumping to the top when you come back to the app. Turn it on in Settings → bin0culars mods. |  |
 | [Disable refresh on back to exit](#disable-refresh-on-back-to-exit) | Pressing back on the home feed exits without scrolling to the top and reloading. Turn it on in Settings → bin0culars mods. |  |
@@ -54,7 +56,7 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Download all from gallery](#download-all-from-gallery) | Tapping Download on a gallery post asks whether to save just the current item or every item in the gallery. |  |
 | [Feed auto-scroll](#feed-auto-scroll) | Adds a play/pause button to the navigation bar that slowly scrolls the feed on screen. |  |
 | [Feed follows swiped posts](#feed-follows-swiped-posts) | After swiping through posts, closing the post takes you to the last one you viewed in the feed. Change it in Settings → bin0culars mods. |  |
-| [Finer text size](#finer-text-size) | Gives Reddit's Increase text size slider finer steps: 85% to 150% in 5% steps, then 180% and 200%. Adds a Text size row to Settings → bin0culars mods → Appearance. |  |
+| [Finer text size](#finer-text-size) | Gives Reddit's Increase text size slider finer steps: 85% to 150% in 5% steps, then 180% and 200%. Adds a Text size row to Settings → bin0culars mods → Appearance → Shapes and text. |  |
 | [Full-screen reply](#full-screen-reply) | Opens replies in the older full-screen editor that shows the comment you're replying to, with a button to quote it. Turn it on in Settings → bin0culars mods. |  |
 | [Hide ads](#hide-ads) | Hides promoted posts and other ads in feeds, search and comments. |  |
 | [Hide exit hint](#hide-exit-hint) | Adds an option to hide the "If you're trying to exit the app, swipe again" hint when pressing back on Home. Turn it on in Settings → bin0culars mods. |  |
@@ -62,10 +64,12 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Hide viewed posts](#hide-viewed-posts) | Hides posts you've already viewed on Home, Following and Popular. Turn it on in Settings → bin0culars mods. |  |
 | [High-contrast navigation buttons](#high-contrast-navigation-buttons) | Shows the unselected buttons of the navigation bar and the top tabs in black or white instead of grey. Turn it on in Settings → bin0culars mods. |  |
 | [Home feed tabs](#home-feed-tabs) | Adds swipeable For You, Following and Popular tabs to the home feed. Turn it on in Settings → bin0culars mods. |  |
+| [Joined post buttons](#joined-post-buttons) | Adds an option to group the buttons under posts with small gaps and inner corners. Set it in Settings → bin0culars mods → Appearance → Posts and comments. |  |
+| [Loading style](#loading-style) | Replaces Reddit's loading and refresh animations with Material 3 Expressive ones. Set it up in Settings → bin0culars mods → Appearance → Shapes and text. |  |
 | [Mods AI search](#mods-ai-search) | AI search in the bin0culars mods search bar: describe what you want and on-device Gemini Nano, or a downloaded AI model on other phones, finds the settings, including Reddit's own. Can open a pre-filled GitHub feature request. |  |
 | [Navigation bar editor](#navigation-bar-editor) | Adds an editor to reorder, remove and add back navigation bar buttons or add shortcuts, and an option to move You to the Home top bar. Turn it on in Settings → bin0culars mods. |  |
-| [Navigation icon size](#navigation-icon-size) | Makes the icons in the bottom navigation bar bigger or smaller. Change it in Settings → bin0culars mods → Navigation bar. |  |
-| [Navigation label size](#navigation-label-size) | Makes the button names in the bottom navigation bar bigger or smaller. Change it in Settings → bin0culars mods → Navigation bar. |  |
+| [Navigation icon size](#navigation-icon-size) | Makes the icons in the bottom navigation bar bigger or smaller. Change it in Settings → bin0culars mods → Appearance → Navigation bar. |  |
+| [Navigation label size](#navigation-label-size) | Makes the button names in the bottom navigation bar bigger or smaller. Change it in Settings → bin0culars mods → Appearance → Navigation bar. |  |
 | [Post card style](#post-card-style) | Adds an option to restyle feed posts: the picture blends into the title and the buttons float over it as glass. |  |
 | [Post quick buttons](#post-quick-buttons) | Adds options to choose the two buttons on the right of the bar under posts (Repost, Share, Download, Copy link, Copy text, Award, Save, Follow post, Hide) or hide them. Set them in Settings → bin0culars mods. |  |
 | [Post side panel](#post-side-panel) | Opens posts in a panel on the right on tablets in landscape, or in a bottom sheet on phones. Each can be turned on or off in Settings → bin0culars mods. |  |
@@ -78,8 +82,10 @@ In Morphe Manager, add this repository as a patch source: https://github.com/bin
 | [Swipe on bottom bar to hide or pin](#swipe-on-bottom-bar-to-hide-or-pin) | Swipe down on the bottom bar to hide it, swipe up to keep it visible. Turn it on in Settings → bin0culars mods. |  |
 | [Swipe posts](#swipe-posts) | Swipe a post in the feed left or right to hide it, save it or run another action. Turn it on in Settings → bin0culars mods. |  |
 | [Swipe up for comments](#swipe-up-for-comments) | In the full-screen video player, swiping up opens the comments and the next video is a sideways swipe away. Turn it on in Settings → bin0culars mods. |  |
+| [Tab style](#tab-style) | Adds a filled selected tab instead of an underline. Set it up in Settings → bin0culars mods → Appearance → Tabs and top bar. |  |
 | [Tablet grid feed](#tablet-grid-feed) | Shows the feed as a grid with 2 or 3 columns on tablets and other wide screens. Phones are unchanged. |  |
-| [Theme editor](#theme-editor) | Changes the background, canvas, box and accent colors of the light and dark themes, can follow your wallpaper colors, and colors the Reddit logo. Replaces Wallpaper colors. If you also use Morphe's own patches, turn off their Theme patch: Theme editor steps aside while it is applied. Set it up in Settings → bin0culars mods → Appearance. |  |
+| [Theme editor](#theme-editor) | Changes the background, canvas, box and accent colors of the light and dark themes, can follow your wallpaper colors, and colors the Reddit logo. Replaces Wallpaper colors. If you also use Morphe's own patches, turn off their Theme patch: Theme editor steps aside while it is applied. Set it up in Settings → bin0culars mods → Appearance → Colours and theme. |  |
+| [Title style](#title-style) | Makes page titles and headings larger and bolder; post titles stay the same. Set it up in Settings → bin0culars mods → Appearance → Shapes and text. |  |
 | [Video picture-in-picture](#video-picture-in-picture) | Lets a playing full-screen video continue in a small window or in the background when you leave the app. Settings → bin0culars mods. |  |
 | [Video playback speed](#video-playback-speed) | Adds Reddit's playback speed controls to the full-screen video player. Turn it on in Settings → bin0culars mods. |  |
 | [Volume key navigation](#volume-key-navigation) | Volume down jumps to the next post on feeds and the next top-level comment on a post's page; volume up goes back. Normal volume while media plays. Turn it on in Settings → bin0culars mods. |  |

@@ -1,3 +1,10 @@
+## [1.27.0-dev.12](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.11...v1.27.0-dev.12) (2026-12-31)
+
+### ✨ New Features
+
+* **reddit:** Live preview on every Appearance page ([#228](https://github.com/bin0culars/bin0culars-patches/issues/228)) ([eadf303](https://github.com/bin0culars/bin0culars-patches/commit/eadf303c14be38a7b1d66ef25aec75187a656f77))
+* **reddit:** Material Expressive look settings and one Appearance page ([#227](https://github.com/bin0culars/bin0culars-patches/issues/227)) ([a9388c2](https://github.com/bin0culars/bin0culars-patches/commit/a9388c2ee7c69576f31698bf7df8e16d8c519bc7))
+
 ## [1.27.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.10...v1.27.0-dev.11) (2026-12-31)
 
 ### ✨ New Features
