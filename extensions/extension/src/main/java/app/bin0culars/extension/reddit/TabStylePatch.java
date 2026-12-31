@@ -10,7 +10,7 @@ import kotlin.jvm.functions.Function1;
 
 public final class TabStylePatch {
 
-    private static final boolean FILLED = "filled".equals(BinocularsMods.getChoice("tab_style"));
+    private static final boolean FILLED = resolveFilled();
     private static final long COLOR_WHITE = 0xFFFFFFFF00000000L;
     private static final long COLOR_BLACK = 0xFF00000000000000L;
     private static final float DENSITY = Resources.getSystem().getDisplayMetrics().density;
@@ -64,6 +64,10 @@ public final class TabStylePatch {
     private static volatile long selectedColor;
 
     private TabStylePatch() {}
+
+    static boolean resolveFilled() {
+        return "filled".equals(BinocularsMods.getChoice("tab_style"));
+    }
 
     static boolean isFilled() {
         return FILLED;

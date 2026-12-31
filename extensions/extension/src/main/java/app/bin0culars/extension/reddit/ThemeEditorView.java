@@ -291,6 +291,12 @@ public final class ThemeEditorView extends LinearLayout {
         }
     }
 
+    public void revealPreview() {
+        if (preview != null) {
+            preview.reveal();
+        }
+    }
+
     @Override
     protected void onDetachedFromWindow() {
         showStock = false;

@@ -16,7 +16,7 @@ public final class TitleStylePatch {
 
     private TitleStylePatch() {}
 
-    private static float resolveFactor() {
+    static float resolveFactor() {
         String choice = BinocularsMods.getChoice("title_style");
         if ("larger".equals(choice)) {
             return 1.12f;

@@ -8,7 +8,7 @@ final class LoadingAnimations {
 
     private static final int PAGE_POINTS = 72;
     private static final double PAGE_MAX_RADIUS = 72.0;
-    private static final int PAGE_SHAPE_COUNT = 7;
+    static final int PAGE_SHAPE_COUNT = 7;
     private static final int PAGE_START_FRAME = 95;
     private static final int PAGE_FRAME_STEP = 3;
     private static final double PAGE_TOTAL_ROTATION = 720.0;
@@ -101,7 +101,7 @@ final class LoadingAnimations {
         return sb.toString();
     }
 
-    private static String buildPageShapePath(int shapeIndex) {
+    static double[] pageShapeRadii(int shapeIndex, double targetMaxRadius) {
         double[] radii = new double[PAGE_POINTS];
         double maxRadius = 0.0;
         for (int i = 0; i < PAGE_POINTS; i++) {
@@ -112,10 +112,15 @@ final class LoadingAnimations {
                 maxRadius = r;
             }
         }
-        double scale = PAGE_MAX_RADIUS / maxRadius;
+        double scale = targetMaxRadius / maxRadius;
         for (int i = 0; i < PAGE_POINTS; i++) {
             radii[i] *= scale;
         }
+        return radii;
+    }
+
+    private static String buildPageShapePath(int shapeIndex) {
+        double[] radii = pageShapeRadii(shapeIndex, PAGE_MAX_RADIUS);
         StringBuilder sb = new StringBuilder(3072);
         appendClosedPath(sb, radii);
         return sb.toString();

@@ -8,7 +8,7 @@ public final class AvatarShapePatch {
 
     private AvatarShapePatch() {}
 
-    private static int resolveCornerPercent() {
+    static int resolveCornerPercent() {
         String choice = BinocularsMods.getChoice("avatar_shape");
         if ("soft_square".equals(choice)) {
             return 36;

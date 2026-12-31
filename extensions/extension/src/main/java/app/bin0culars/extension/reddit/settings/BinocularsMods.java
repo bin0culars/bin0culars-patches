@@ -46,8 +46,13 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import app.bin0culars.extension.reddit.GlassTemplates;
+import app.bin0culars.extension.reddit.LivePreview;
 import app.bin0culars.extension.reddit.NavigationBarPreview;
+import app.bin0culars.extension.reddit.NavigationExtrasPreview;
+import app.bin0culars.extension.reddit.PreviewPane;
 import app.bin0culars.extension.reddit.SettingsNamePatch;
+import app.bin0culars.extension.reddit.ShapesPreview;
+import app.bin0culars.extension.reddit.TabsPreview;
 import app.bin0culars.extension.reddit.ThemeEditorView;
 import app.bin0culars.extension.reddit.ThemePreview;
 import java.util.ArrayList;
@@ -71,6 +76,7 @@ public final class BinocularsMods {
 
     private static final String TAG = "bin0culars";
     private static final String PREFS_NAME = "bin0culars_mods";
+    private static final float PINNED_PREVIEW_MAX_HEIGHT_RATIO = 0.34f;
     private static final String[] SECTION_ORDER = {
         "feed",
         "posts",
@@ -774,9 +780,8 @@ public final class BinocularsMods {
         TextView aiStatusView;
         ProgressBar aiProgressBar;
         FrameLayout previewContainer;
-        NavigationBarPreview navigationPreview;
+        LivePreview pagePreview;
         ThemeEditorView themeEditor;
-        ThemePreview postsPreview;
         ScrollView scrollView;
         LinearLayout contentLayout;
         final List<RowViewHolder> viewHolders = new ArrayList<>();
@@ -932,6 +937,7 @@ public final class BinocularsMods {
         FrameLayout previewContainer = new FrameLayout(state.context);
         previewContainer.setLayoutParams(newPreviewMargins(state.context));
         previewContainer.setVisibility(View.GONE);
+        attachPreviewScrollGuard(state, previewContainer);
         state.previewContainer = previewContainer;
         rootLayout.addView(previewContainer);
 
@@ -1343,14 +1349,27 @@ public final class BinocularsMods {
         return params;
     }
 
+    private static void attachPreviewScrollGuard(DialogState state, View previewView) {
+        previewView.addOnLayoutChangeListener((v, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) -> {
+            int oldH = oldBottom - oldTop;
+            int delta = (bottom - top) - oldH;
+            if (oldH > 0 && delta != 0 && state.scrollView != null) {
+                int scrollY = state.scrollView.getScrollY();
+                if (scrollY > 0) {
+                    state.scrollView.scrollTo(0, Math.max(0, scrollY + delta));
+                }
+            }
+        });
+    }
+
     private static void hideNavigationPreview(DialogState state) {
         if (state.previewContainer != null) {
             state.previewContainer.removeAllViews();
             state.previewContainer.setVisibility(View.GONE);
         }
-        state.navigationPreview = null;
+        state.pagePreview = null;
         state.themeEditor = null;
-        state.postsPreview = null;
     }
 
     static void showRoot(DialogState state) {
@@ -1515,14 +1534,6 @@ public final class BinocularsMods {
                     ViewGroup.LayoutParams.WRAP_CONTENT));
             editorInserted = true;
         }
-        if ("appearance_posts".equals(sectionId) && ThemeEditorView.isSupported()) {
-            ThemePreview preview = new ThemePreview(state.context);
-            preview.setSelectedPart(null);
-            preview.setClickable(false);
-            state.postsPreview = preview;
-            state.contentLayout.addView(preview, 0, newPreviewMargins(state.context));
-            editorInserted = true;
-        }
         int childInsertIndex = editorInserted ? 1 : 0;
         List<String> childSections = new ArrayList<>();
         for (String candidate : getAllOrderedSections(state.context, getEntries())) {
@@ -1533,20 +1544,7 @@ public final class BinocularsMods {
         for (String childId : childSections) {
             state.contentLayout.addView(buildSectionRow(state, childId), childInsertIndex++);
         }
-        if ("navigation".equals(sectionId) && NavigationBarPreview.isSupported()) {
-            NavigationBarPreview preview = new NavigationBarPreview(state.context);
-            state.navigationPreview = preview;
-            if (state.context.getResources().getConfiguration().screenHeightDp < 480) {
-                state.contentLayout.addView(preview, 0, newPreviewMargins(state.context));
-            } else {
-                state.previewContainer.addView(
-                        preview,
-                        new FrameLayout.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.WRAP_CONTENT));
-                state.previewContainer.setVisibility(View.VISIBLE);
-            }
-        }
+        addPagePreview(state, sectionId);
 
         if (targetRow != null) {
             View scrollTarget = targetRow;
@@ -1556,6 +1554,174 @@ public final class BinocularsMods {
             });
         } else {
             state.scrollView.scrollTo(0, 0);
+        }
+    }
+
+    private static void addPagePreview(DialogState state, String sectionId) {
+        boolean compactScreen = state.context.getResources().getConfiguration().screenHeightDp < 480;
+        if ("appearance_posts".equals(sectionId)) {
+            ThemePreview preview = new ThemePreview(state.context);
+            preview.setSelectedPart(null);
+            preview.setClickable(false);
+            preview.setContentDescription(getString(state.context, "bin0culars_preview_description"));
+            preview.setScene(ThemePreview.Scene.FEED);
+            PreviewPane pane = new PreviewPane(state.context);
+            if (!compactScreen) {
+                pane.setMaxHeightRatio(PINNED_PREVIEW_MAX_HEIGHT_RATIO);
+                preview.setMaxHeightRatio(PINNED_PREVIEW_MAX_HEIGHT_RATIO);
+            }
+            String feedLabel = getString(state.context, "bin0culars_preview_feed");
+            String commentsLabel = getString(state.context, "bin0culars_preview_comments");
+            pane.addScene("feed", feedLabel, preview, () -> preview.setScene(ThemePreview.Scene.FEED));
+            pane.addScene(
+                    "comments",
+                    commentsLabel,
+                    preview,
+                    () -> preview.setScene(ThemePreview.Scene.COMMENTS));
+            pane.setSettingHandler(
+                    key -> key != null && key.startsWith("comment_line_") ? "comments" : "feed");
+            pane.showScene("feed");
+            mountPagePreview(state, pane, pane, compactScreen);
+            return;
+        }
+        if ("theme_colors".equals(sectionId)) {
+            ThemePreview preview = new ThemePreview(state.context);
+            preview.setSelectedPart(null);
+            preview.setClickable(false);
+            preview.setContentDescription(getString(state.context, "bin0culars_preview_description"));
+            preview.setScene(ThemePreview.Scene.FULL);
+            if (!compactScreen) {
+                preview.setMaxHeightRatio(PINNED_PREVIEW_MAX_HEIGHT_RATIO);
+            }
+            mountPagePreview(state, preview, preview, compactScreen);
+            return;
+        }
+        if ("appearance_shapes".equals(sectionId)) {
+            ShapesPreview preview = new ShapesPreview(state.context);
+            PreviewPane pane = new PreviewPane(state.context);
+            if (!compactScreen) {
+                pane.setMaxHeightRatio(PINNED_PREVIEW_MAX_HEIGHT_RATIO);
+            }
+            pane.addScene(
+                    "shapes",
+                    getString(state.context, "bin0culars_preview_description"),
+                    preview);
+            pane.showScene("shapes");
+            mountPagePreview(state, pane, pane, compactScreen);
+            return;
+        }
+        if ("appearance_tabs".equals(sectionId)) {
+            TabsPreview preview = new TabsPreview(state.context);
+            PreviewPane pane = new PreviewPane(state.context);
+            if (!compactScreen) {
+                pane.setMaxHeightRatio(PINNED_PREVIEW_MAX_HEIGHT_RATIO);
+            }
+            boolean hasScrolling = hasSetting("see_through_status_bar");
+            pane.addScene(
+                    "home",
+                    getString(state.context, "bin0culars_preview_home"),
+                    preview,
+                    () -> preview.setScene(TabsPreview.Scene.HOME));
+            if (hasScrolling) {
+                pane.addScene(
+                        "scrolling",
+                        getString(state.context, "bin0culars_preview_scrolling"),
+                        preview,
+                        () -> preview.setScene(TabsPreview.Scene.SCROLLING));
+            }
+            pane.addScene(
+                    "community",
+                    getString(state.context, "bin0culars_preview_community"),
+                    preview,
+                    () -> preview.setScene(TabsPreview.Scene.COMMUNITY));
+            pane.setSettingHandler(key -> {
+                if ("collapsed_page_headers".equals(key)) {
+                    return "community";
+                }
+                if (hasScrolling
+                        && ("see_through_status_bar".equals(key)
+                                || "see_through_status_bar_fade".equals(key))) {
+                    return "scrolling";
+                }
+                return "home";
+            });
+            pane.showScene("home");
+            mountPagePreview(state, pane, pane, compactScreen);
+            return;
+        }
+        if ("navigation".equals(sectionId)) {
+            addNavigationPagePreview(state, compactScreen);
+        }
+    }
+
+    private static void addNavigationPagePreview(DialogState state, boolean compactScreen) {
+        boolean hasBar = NavigationBarPreview.isSupported();
+        boolean hasCommunity = hasSetting("subreddit_create_button");
+        boolean hasSideMenu = hasSetting("custom_feeds_drawer_row");
+        if (!hasBar && !hasCommunity && !hasSideMenu) {
+            return;
+        }
+        if (hasBar && !hasCommunity && !hasSideMenu) {
+            NavigationBarPreview preview = new NavigationBarPreview(state.context);
+            mountPagePreview(state, preview, preview, compactScreen);
+            return;
+        }
+        PreviewPane pane = new PreviewPane(state.context);
+        NavigationBarPreview barPreview = hasBar ? new NavigationBarPreview(state.context) : null;
+        NavigationExtrasPreview extrasPreview = (hasCommunity || hasSideMenu)
+                ? new NavigationExtrasPreview(state.context)
+                : null;
+        String firstScene = null;
+        if (barPreview != null) {
+            pane.addScene("bar", getString(state.context, "bin0culars_preview_bar"), barPreview);
+            firstScene = "bar";
+        }
+        if (hasCommunity) {
+            pane.addScene(
+                    "community",
+                    getString(state.context, "bin0culars_preview_community"),
+                    extrasPreview,
+                    () -> extrasPreview.setScene(NavigationExtrasPreview.Scene.COMMUNITY));
+            if (firstScene == null) {
+                firstScene = "community";
+            }
+        }
+        if (hasSideMenu) {
+            pane.addScene(
+                    "side_menu",
+                    getString(state.context, "bin0culars_preview_side_menu"),
+                    extrasPreview,
+                    () -> extrasPreview.setScene(NavigationExtrasPreview.Scene.SIDE_MENU));
+            if (firstScene == null) {
+                firstScene = "side_menu";
+            }
+        }
+        pane.setSettingHandler(key -> {
+            if ("subreddit_create_button".equals(key) && hasCommunity) {
+                return "community";
+            }
+            if ("custom_feeds_drawer_row".equals(key) && hasSideMenu) {
+                return "side_menu";
+            }
+            return hasBar ? "bar" : null;
+        });
+        pane.showScene(firstScene);
+        mountPagePreview(state, pane, pane, compactScreen);
+    }
+
+    private static void mountPagePreview(
+            DialogState state, View previewView, LivePreview livePreview, boolean compactScreen) {
+        state.pagePreview = livePreview;
+        if (compactScreen) {
+            attachPreviewScrollGuard(state, previewView);
+            state.contentLayout.addView(previewView, 0, newPreviewMargins(state.context));
+        } else {
+            state.previewContainer.addView(
+                    previewView,
+                    new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT));
+            state.previewContainer.setVisibility(View.VISIBLE);
         }
     }
 
@@ -2069,11 +2235,12 @@ public final class BinocularsMods {
             public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
                 int val = entry.sliderMin + p * entry.sliderStep;
                 valueLabel.setText(val + entry.sliderUnit);
-                if (fromUser && state.navigationPreview != null && val != getInt(entry.key)) {
+                if (fromUser && state.pagePreview != null && val != getInt(entry.key)) {
                     if (state.prefs != null) {
                         state.prefs.edit().putInt(entry.key, val).apply();
                     }
-                    state.navigationPreview.refresh();
+                    state.pagePreview.onSettingChanged(entry.key);
+                    state.pagePreview.refresh();
                 }
             }
 
@@ -2419,10 +2586,12 @@ public final class BinocularsMods {
     private static void markChanged(DialogState state, SettingEntry entry) {
         SettingsUndo.record(state.prefs);
         updateRestartBanner(state);
+        if (state.pagePreview != null && entry != null) {
+            state.pagePreview.onSettingChanged(entry.key);
+        }
         refreshVisibleRows(state);
-        if (state.postsPreview != null && entry != null
-                && ("post_card_style".equals(entry.key) || "post_card_glass".equals(entry.key))) {
-            state.postsPreview.reveal();
+        if (state.themeEditor != null && entry != null && "theme_logo".equals(entry.key)) {
+            state.themeEditor.revealPreview();
         }
         if (entry != null && "settings_assistant".equals(entry.key)) {
             onAssistantToggled(state);
@@ -2472,14 +2641,11 @@ public final class BinocularsMods {
             }
         }
         updateSubSwitches(state.viewHolders);
-        if (state.navigationPreview != null) {
-            state.navigationPreview.refresh();
+        if (state.pagePreview != null) {
+            state.pagePreview.refresh();
         }
         if (state.themeEditor != null) {
             state.themeEditor.refresh();
-        }
-        if (state.postsPreview != null) {
-            state.postsPreview.refresh();
         }
     }
 
