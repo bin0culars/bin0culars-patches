@@ -1,3 +1,9 @@
+## [1.27.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.10...v1.27.0-dev.11) (2026-12-31)
+
+### ✨ New Features
+
+* **gboard:** Undo changes in bin0culars mods ([#226](https://github.com/bin0culars/bin0culars-patches/issues/226)) ([1fa84f2](https://github.com/bin0culars/bin0culars-patches/commit/1fa84f259d2a39ba4d59153067e63e27d8a03076))
+
 ## [1.27.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.9...v1.27.0-dev.10) (2026-12-31)
 
 ### ✨ New Features

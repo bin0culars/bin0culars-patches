@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-31T08:05:00",
-  "description": "## [1.27.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.9...v1.27.0-dev.10) (2026-12-31)\n\n### ✨ New Features\n\n* **reddit:** Undo and discard changes in bin0culars mods ([#225](https://github.com/bin0culars/bin0culars-patches/issues/225)) ([df29bbf](https://github.com/bin0culars/bin0culars-patches/commit/df29bbfd5c8faaad2e732fafa09de774ceda14a3))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.10/patches-1.27.0-dev.10.mpp",
+  "created_at": "2026-12-31T08:08:24",
+  "description": "## [1.27.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.10...v1.27.0-dev.11) (2026-12-31)\n\n### ✨ New Features\n\n* **gboard:** Undo changes in bin0culars mods ([#226](https://github.com/bin0culars/bin0culars-patches/issues/226)) ([1fa84f2](https://github.com/bin0culars/bin0culars-patches/commit/1fa84f259d2a39ba4d59153067e63e27d8a03076))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.11/patches-1.27.0-dev.11.mpp",
   "signature_download_url": "",
-  "version": "1.27.0-dev.10",
+  "version": "1.27.0-dev.11",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }
