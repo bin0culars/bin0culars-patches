@@ -2,8 +2,8 @@ package app.bin0culars.patches.reddit.layout.postcardstyle
 
 import app.bin0culars.patches.reddit.layout.glassnav.orThrow
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsChoice
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.APPEARANCE_CARDS
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.LOOK_POST_CARDS
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE_POSTS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.binocularsModsSettingsPatch
@@ -94,8 +94,8 @@ private fun addPostCardStyleSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "post_card_style",
-            section = APPEARANCE,
-            group = APPEARANCE_CARDS,
+            section = APPEARANCE_POSTS,
+            group = LOOK_POST_CARDS,
             title = "Post card style",
             summary = "How posts with a picture or video look in feeds.",
             aiHint = "Restyle feed posts with a picture or video so the image blends into the title with floating glass buttons",
@@ -112,8 +112,8 @@ private fun addPostCardStyleSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "post_card_glass",
-            section = APPEARANCE,
-            group = APPEARANCE_CARDS,
+            section = APPEARANCE_POSTS,
+            group = LOOK_POST_CARDS,
             title = "Card buttons",
             summary = "Glass for the buttons floating over the picture. Frosted and Colour blur what's behind them on Android 14 and newer.",
             aiHint = "Pick the glass finish for the vote, comment and share buttons floating over post images",

@@ -14,6 +14,9 @@ import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
 import android.graphics.Shader;
 import android.os.Build;
+import android.text.TextUtils;
+import android.view.View;
+import java.util.Locale;
 
 final class PostCardDraw {
 
@@ -51,6 +54,8 @@ final class PostCardDraw {
     private static final int PILL_TINT_CLEAR = 0x420C1622;
     private static final int PILL_TINT_COLOUR_FALLBACK = 0xB0222831;
     private static final float PILL_SHINE_STRENGTH = 0.7f;
+    private static final float PILL_INNER_RADIUS_PX = JoinedButtonsPatch.INNER_DP * DENSITY;
+    private static final float PILL_RIM_STROKE_PX = GlassShine.rimStrokeWidth(PILL_SHINE_STRENGTH);
 
     private static final float[] FULL_POSITIONS = new float[3];
 
@@ -121,10 +126,15 @@ final class PostCardDraw {
     static final class PillDraw {
         RenderNode blurNode;
         final Path clipPath = new Path();
+        final Path rimPath = new Path();
+        final float[] radii = new float[8];
+        final float[] rimRadii = new float[8];
         final Paint tintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         boolean effectApplied;
         float cachedW = -1f;
         float cachedH = -1f;
+        int cachedPos = -1;
+        boolean cachedRtl;
     }
 
     PostCardDraw() {
@@ -437,20 +447,45 @@ final class PostCardDraw {
             PillDraw pill,
             float w,
             float h,
+            int position,
             boolean stripBelow,
             float textHeight,
             float srcX,
             float srcY,
             boolean hasSrc) {
-        if (w <= 0f || h <= 0f) {
+        if (w <= 0f || h <= 0f || JoinedButtonsPatch.isTonal()) {
             return;
         }
         float radius = h / 2f;
-        if (pill.cachedW != w || pill.cachedH != h) {
+        boolean joined = position != JoinedButtonsPatch.FULL;
+        boolean rtl = joined && TextUtils.getLayoutDirectionFromLocale(Locale.getDefault())
+                == View.LAYOUT_DIRECTION_RTL;
+        if (pill.cachedW != w || pill.cachedH != h || pill.cachedPos != position || pill.cachedRtl != rtl) {
             pill.clipPath.reset();
-            pill.clipPath.addRoundRect(0f, 0f, w, h, radius, radius, Path.Direction.CW);
+            if (joined) {
+                fillPillRadii(pill.radii, radius, PILL_INNER_RADIUS_PX, position, rtl);
+                pill.clipPath.addRoundRect(0f, 0f, w, h, pill.radii, Path.Direction.CW);
+                pill.rimPath.reset();
+                if (w > PILL_RIM_STROKE_PX && h > PILL_RIM_STROKE_PX) {
+                    float halfStroke = PILL_RIM_STROKE_PX / 2f;
+                    for (int i = 0; i < 8; i++) {
+                        pill.rimRadii[i] = Math.max(0f, pill.radii[i] - halfStroke);
+                    }
+                    pill.rimPath.addRoundRect(
+                            halfStroke,
+                            halfStroke,
+                            w - halfStroke,
+                            h - halfStroke,
+                            pill.rimRadii,
+                            Path.Direction.CW);
+                }
+            } else {
+                pill.clipPath.addRoundRect(0f, 0f, w, h, radius, radius, Path.Direction.CW);
+            }
             pill.cachedW = w;
             pill.cachedH = h;
+            pill.cachedPos = position;
+            pill.cachedRtl = rtl;
         }
 
         RenderNode source = stripBelow
@@ -516,7 +551,29 @@ final class PostCardDraw {
             canvas.restoreToCount(sc);
         }
 
-        GlassShine.drawFinish(canvas, 0f, 0f, w, h, radius, PILL_SHINE_STRENGTH, shineDark);
+        if (joined) {
+            GlassShine.drawFinish(
+                    canvas, pill.clipPath, pill.rimPath, 0f, 0f, w, h, PILL_SHINE_STRENGTH, shineDark);
+        } else {
+            GlassShine.drawFinish(canvas, 0f, 0f, w, h, radius, PILL_SHINE_STRENGTH, shineDark);
+        }
+    }
+
+    private static void fillPillRadii(
+            float[] out, float outer, float inner, int position, boolean rtl) {
+        float clampedInner = Math.min(inner, outer);
+        float start = position == JoinedButtonsPatch.START ? outer : clampedInner;
+        float end = position == JoinedButtonsPatch.END ? outer : clampedInner;
+        float left = rtl ? end : start;
+        float right = rtl ? start : end;
+        out[0] = left;
+        out[1] = left;
+        out[2] = right;
+        out[3] = right;
+        out[4] = right;
+        out[5] = right;
+        out[6] = left;
+        out[7] = left;
     }
 
     private void recordPillBlur(

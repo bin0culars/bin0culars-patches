@@ -39,7 +39,7 @@ final class GlassTabLabel {
 
     static float tabItemTopPadding(float original) {
         try {
-            return GlassTopTabs.isTabsActive() ? 0f : original;
+            return (GlassTopTabs.isTabsActive() || TabStylePatch.isFilled()) ? 0f : original;
         } catch (Throwable ignored) {
             return original;
         }
@@ -47,19 +47,30 @@ final class GlassTabLabel {
 
     static Object tabItemModifier(Object modifier) {
         try {
-            if (modifier == null || !GlassTopTabs.isTabsActive()) {
+            if (modifier == null
+                    || !GlassTopTabs.isTabsActive()
+                    || TabStylePatch.plainTopBarTabs()) {
                 return modifier;
             }
+            Object result = modifier;
             Object shape = pillShape;
             if (shape == null) {
                 shape = roundedCornerShape(PILL_CORNER_DP);
-                if (shape == null) {
-                    return modifier;
+                if (shape != null) {
+                    pillShape = shape;
                 }
-                pillShape = shape;
             }
-            return GlassSearch.graphicsLayer(
-                    modifier, 0f, 0f, 0f, 0f, 0f, shape, true, 0, GRAPHICS_LAYER_CLIP_MASK);
+            if (shape != null) {
+                result = GlassSearch.graphicsLayer(
+                        modifier, 0f, 0f, 0f, 0f, 0f, shape, true, 0, GRAPHICS_LAYER_CLIP_MASK);
+            }
+            if (GlassTopTabs.isCapsuleActive()) {
+                result = TabStylePatch.clipToGlassPill(result);
+                if (TabStylePatch.isFilled()) {
+                    TabStylePatch.markGlassTab(result);
+                }
+            }
+            return result;
         } catch (Throwable ignored) {
             return modifier;
         }

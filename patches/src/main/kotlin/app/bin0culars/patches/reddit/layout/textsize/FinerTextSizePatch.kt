@@ -2,8 +2,8 @@ package app.bin0culars.patches.reddit.layout.textsize
 
 import app.bin0culars.patches.reddit.layout.glassnav.fillBridge
 import app.bin0culars.patches.reddit.layout.glassnav.toSmali
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.APPEARANCE_SCREEN
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.SHAPES_TEXT
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE_SHAPES
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsString
@@ -21,7 +21,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 val finerTextSizePatch =
     patch(
         name = "Finer text size",
-        description = "Gives Reddit's Increase text size slider finer steps: 85% to 150% in 5% steps, then 180% and 200%. Adds a Text size row to Settings → bin0culars mods → Appearance.",
+        description = "Gives Reddit's Increase text size slider finer steps: 85% to 150% in 5% steps, then 180% and 200%. Adds a Text size row to Settings → bin0culars mods → Appearance → Shapes and text.",
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)
@@ -33,12 +33,12 @@ val finerTextSizePatch =
             addBinocularsModsSetting(
                 BinocularsModsSetting(
                     key = "text_size",
-                    section = APPEARANCE,
+                    section = APPEARANCE_SHAPES,
                     title = "Text size",
                     summary = "Finer text sizes from 85% to 200%. Opens Reddit's text size setting.",
                     aiHint = "Make fonts larger or smaller in finer percentage steps",
                     customRow = "app.bin0culars.extension.reddit.TextSizePatch",
-                    group = APPEARANCE_SCREEN,
+                    group = SHAPES_TEXT,
                 ),
             )
             addBinocularsModsString("bin0culars_text_size_current", "Reddit text size: %d%%. Tap to change it.")

@@ -33,7 +33,7 @@ private const val TEXT_MAX_LINES_PARAM_INDEX = 13
 val navigationLabelSizePatch =
     patch(
         name = "Navigation label size",
-        description = "Makes the button names in the bottom navigation bar bigger or smaller. Change it in Settings → bin0culars mods → Navigation bar.",
+        description = "Makes the button names in the bottom navigation bar bigger or smaller. Change it in Settings → bin0culars mods → Appearance → Navigation bar.",
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)

@@ -126,6 +126,12 @@ public final class CollapseAllPatch {
         }
     }
 
+    static boolean showsPill(Object commentAction) {
+        return BinocularsMods.isEnabled("collapse_all_button")
+                && commentAction != null
+                && isRegisteredPostClick(commentAction);
+    }
+
     public static void drawCollapsePill(
             Object commentAction,
             Object commentIcon,
@@ -148,14 +154,13 @@ public final class CollapseAllPatch {
 
             cachedStartGroupMethod.invoke(composer, 0x0B1C0055);
             try {
-                if (BinocularsMods.isEnabled("collapse_all_button")
-                        && commentAction != null
-                        && isRegisteredPostClick(commentAction)) {
+                if (showsPill(commentAction)) {
                     ensureOurAction(commentAction);
                     ensureOurIcon(commentIcon);
                     ensurePillMethod(commentAction);
 
                     if (cachedPillMethod != null && cachedOurAction != null && cachedOurIcon != null) {
+                        JoinedButtonsPatch.markCollapsePill(cachedOurAction);
                         cachedPillMethod.invoke(null, cachedOurAction, cachedOurIcon, style, slot, null, null, composer, 0);
                     }
                 }

@@ -214,7 +214,13 @@ val binocularsModsSettingsPatch =
                     }
                 }
 
-                val usedSections = registeredSettings.map { it.section }.distinct()
+                val usedSections = linkedSetOf<BinocularsModsSection>()
+                for (setting in registeredSettings) {
+                    var section: BinocularsModsSection? = setting.section
+                    while (section != null && usedSections.add(section)) {
+                        section = section.parent
+                    }
+                }
                 for (section in usedSections) {
                     strings.root.appendChild("string") {
                         setAttribute("name", "bin0culars_section_${section.id}")
@@ -256,6 +262,7 @@ val binocularsModsSettingsPatch =
                     "bin0culars_search_no_results" to "No matching settings",
                     "bin0culars_search" to "Search",
                     "bin0culars_clear" to "Clear",
+                    "bin0culars_needs_setting" to "Turn on %1\$s in %2\$s first",
                 )
                 for ((name, value) in uiStrings) {
                     strings.root.appendChild("string") {

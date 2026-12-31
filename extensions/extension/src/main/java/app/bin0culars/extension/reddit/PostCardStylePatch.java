@@ -404,7 +404,7 @@ public final class PostCardStylePatch {
             return modifier;
         }
         try {
-            PillState pill = new PillState();
+            PillState pill = new PillState(JoinedButtonsPatch.currentPosition());
             Object positioned = onPositioned(modifier, pill.onPositioned);
             if (positioned == null) {
                 return modifier;
@@ -425,6 +425,9 @@ public final class PostCardStylePatch {
             return STYLE == STYLE_FULL && Build.VERSION.SDK_INT >= 31;
         }
         if (role == ROLE_ACTIONS) {
+            if (JoinedButtonsPatch.isTonal()) {
+                return false;
+            }
             if (GLASS == GLASS_CLEAR) {
                 if (STYLE == STYLE_MATCH && plan.state.stripBelow && !plan.state.draw.isCardDark()) {
                     return false;
@@ -819,10 +822,15 @@ public final class PostCardStylePatch {
 
     static final class PillState {
         final PostCardDraw.PillDraw drawState = new PostCardDraw.PillDraw();
+        final int position;
         WeakReference<Object> coordsRef;
         WeakReference<CardState> cardRef;
         boolean lookupDone;
         boolean nested;
+
+        PillState(int position) {
+            this.position = position;
+        }
 
         final Function1<Object, Object> onPositioned = coords -> {
             if (coords == null) {
@@ -886,7 +894,7 @@ public final class PostCardStylePatch {
                 srcY = Float.intBitsToFloat((int) (pos & 0xFFFFFFFFL));
                 hasSrc = true;
             }
-            card.draw.drawPillGlass(canvas, drawState, w, h, card.stripBelow, textH, srcX, srcY, hasSrc);
+            card.draw.drawPillGlass(canvas, drawState, w, h, position, card.stripBelow, textH, srcX, srcY, hasSrc);
         }
 
         private CardState resolveCard(Object pillCoords) {
@@ -930,7 +938,7 @@ public final class PostCardStylePatch {
         boolean test(Object key);
     }
 
-    private static final class WeakIdentityMap<V> {
+    static final class WeakIdentityMap<V> {
         private final HashMap<IdentityWeakKey, V> map = new HashMap<>();
         private final ReferenceQueue<Object> queue = new ReferenceQueue<>();
 

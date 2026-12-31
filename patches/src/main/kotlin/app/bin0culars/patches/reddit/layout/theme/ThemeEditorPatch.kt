@@ -9,11 +9,10 @@
 package app.bin0culars.patches.reddit.layout.theme
 
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsChoice
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.APPEARANCE_THEME
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.THEME_COLORS_ACCENT
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.THEME_COLORS_BACKGROUNDS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.THEME_COLORS_WALLPAPER
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE_COLORS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.THEME_COLORS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsTextChoice
@@ -153,7 +152,7 @@ private val EDITOR_STRINGS = listOf(
 @Suppress("unused")
 val themeEditorPatch = patch(
     name = "Theme editor",
-    description = "Changes the background, canvas, box and accent colors of the light and dark themes, can follow your wallpaper colors, and colors the Reddit logo. Replaces Wallpaper colors. If you also use Morphe's own patches, turn off their Theme patch: Theme editor steps aside while it is applied. Set it up in Settings → bin0culars mods → Appearance.",
+    description = "Changes the background, canvas, box and accent colors of the light and dark themes, can follow your wallpaper colors, and colors the Reddit logo. Replaces Wallpaper colors. If you also use Morphe's own patches, turn off their Theme patch: Theme editor steps aside while it is applied. Set it up in Settings → bin0culars mods → Appearance → Colours and theme.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_REDDIT)
@@ -509,8 +508,7 @@ private fun registerSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "theme_logo",
-            section = APPEARANCE,
-            group = APPEARANCE_THEME,
+            section = APPEARANCE_COLORS,
             title = "Color the Reddit logo",
             summary = "The Reddit logo in the app uses the accent color instead of orange. The home top bar shows your avatar, not the logo. With a custom accent color, it uses your wallpaper's primary color",
             aiHint = "Tint the Reddit Snoo logo with the accent color",

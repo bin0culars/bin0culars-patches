@@ -6,8 +6,8 @@ import app.bin0culars.patches.reddit.layout.glassnav.findDrawBehind
 import app.bin0culars.patches.reddit.layout.glassnav.glassNavigationPatch
 import app.bin0culars.patches.reddit.layout.glassnav.orThrow
 import app.bin0culars.patches.reddit.layout.glassnav.toSmali
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.APPEARANCE_SCREEN
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.TABS_STATUS_BAR
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE_TABS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.binocularsModsSettingsPatch
@@ -40,24 +40,24 @@ val seeThroughStatusBarPatch =
             addBinocularsModsSetting(
                 BinocularsModsSetting(
                     key = "see_through_status_bar",
-                    section = APPEARANCE,
+                    section = APPEARANCE_TABS,
                     title = "See-through status bar",
                     summary = "The home feed scrolls up under the status bar and fades into it. Phone layout only; other screens keep the solid bar.",
                     aiHint = "Make the top system bar transparent so posts glide behind the clock",
                     default = false,
-                    group = APPEARANCE_SCREEN,
+                    group = TABS_STATUS_BAR,
                 ),
             )
             addBinocularsModsSetting(
                 BinocularsModsSetting(
                     key = "see_through_status_bar_fade",
-                    section = APPEARANCE,
+                    section = APPEARANCE_TABS,
                     title = "Status bar fade",
                     summary = "Shades the top of the feed under the status bar so the clock and icons stay readable. Turn off for a fully clear status bar.",
                     aiHint = "Add a soft gradient behind system icons for better legibility",
                     parentKey = "see_through_status_bar",
                     default = true,
-                    group = APPEARANCE_SCREEN,
+                    group = TABS_STATUS_BAR,
                 ),
             )
 

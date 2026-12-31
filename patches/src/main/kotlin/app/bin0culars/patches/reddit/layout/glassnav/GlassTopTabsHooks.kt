@@ -1,7 +1,7 @@
 package app.bin0culars.patches.reddit.layout.glassnav
 
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.NAV_SEARCH_TABS
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.NAVIGATION
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.TABS_HOME
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE_TABS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSlider
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
@@ -63,37 +63,37 @@ private fun addTopTabsSizeSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "glass_top_tabs",
-            section = NAVIGATION,
+            section = APPEARANCE_TABS,
             parentKey = "glass_navigation_search",
             title = "Glass tabs",
-            summary = "Draws the Home tabs on a glass capsule with a pill on the selected tab. Off shows plain tabs with an underline.",
+            summary = "Draws the Home tabs on a glass capsule with a pill on the selected tab. Off shows them without the capsule. Tab style decides how the selected tab looks.",
             aiHint = "Wrap the top feed switcher in a translucent floating capsule instead of underlines",
             default = true,
-            group = NAV_SEARCH_TABS,
+            group = TABS_HOME,
         ),
     )
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "glass_top_tabs_height",
-            section = NAVIGATION,
+            section = APPEARANCE_TABS,
             parentKey = "glass_navigation_search",
             title = "Tabs height",
             summary = "Phone only. Makes the Home tabs taller or shorter. Colours follow the bar.",
             aiHint = "How tall the upper feed switcher bar appears on phones",
             slider = BinocularsModsSlider(min = 80, max = 140, step = 5, unit = "%", default = 100),
-            group = NAV_SEARCH_TABS,
+            group = TABS_HOME,
         ),
     )
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "glass_top_tabs_width",
-            section = NAVIGATION,
+            section = APPEARANCE_TABS,
             parentKey = "glass_navigation_search",
             title = "Tabs width",
             summary = "Phone only. Narrows the Home tabs towards the middle.",
             aiHint = "How wide the upper feed switcher capsule stretches across the screen",
             slider = BinocularsModsSlider(min = 60, max = 100, step = 5, unit = "%", default = 100),
-            group = NAV_SEARCH_TABS,
+            group = TABS_HOME,
         ),
     )
 }

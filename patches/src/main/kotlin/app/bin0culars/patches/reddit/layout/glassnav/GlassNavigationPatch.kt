@@ -2,8 +2,9 @@ package app.bin0culars.patches.reddit.layout.glassnav
 
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsChoice
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.NAV_LOOK
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.NAV_SEARCH_TABS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.NAV_SIZE
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.TABS_HOME
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE_TABS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.NAVIGATION
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSlider
@@ -31,7 +32,7 @@ val glassNavigationPatch =
     patch(
         name = "Customize navigation bar",
         description = "Restyles the bottom navigation bar (the side rail on tablets): floating glass, solid or ready-made templates, " +
-            "plus a search button and Home tabs in the top bar. Turn it on in Settings → bin0culars mods → Navigation bar.",
+            "plus a search button and Home tabs in the top bar. Turn it on in Settings → bin0culars mods → Appearance → Navigation bar.",
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)
@@ -45,7 +46,7 @@ val glassNavigationPatch =
                     key = "glass_navigation_template",
                     section = NAVIGATION,
                     title = "Template",
-                    summary = "Sets everything below to a ready-made look. " +
+                    summary = "Sets the bar and the Home tabs in the top bar to a ready-made look. " +
                         "Change any of them afterwards and this switches to Custom.",
                     aiHint = "Apply a one-tap visual preset like iOS Liquid Glass or Material 3",
                     choices = listOf(
@@ -335,7 +336,7 @@ val glassNavigationPatch =
             addBinocularsModsSetting(
                 BinocularsModsSetting(
                     key = "glass_navigation_search",
-                    section = NAVIGATION,
+                    section = APPEARANCE_TABS,
                     parentKey = "glass_navigation",
                     title = "Search button and Home tabs",
                     summary = "Moves search into a round button next to the bar (under the side rail on tablets) and the Home tabs into the top bar. " +
@@ -343,13 +344,13 @@ val glassNavigationPatch =
                         "To put Search inside the bar instead, add it in Edit navigation bar.",
                     aiHint = "Float a circular magnifying glass button beside the bar and dock tabs above",
                     default = false,
-                    group = NAV_SEARCH_TABS,
+                    group = TABS_HOME,
                 ),
             )
             addBinocularsModsSetting(
                 BinocularsModsSetting(
                     key = "glass_navigation_search_side",
-                    section = NAVIGATION,
+                    section = APPEARANCE_TABS,
                     parentKey = "glass_navigation_search",
                     title = "Search button side",
                     summary = "Which side of the bar the round search button sits on. Phones only; on tablets it stays under the side rail.",
@@ -359,7 +360,7 @@ val glassNavigationPatch =
                         BinocularsModsChoice("left", "Left"),
                     ),
                     defaultChoice = "right",
-                    group = NAV_SEARCH_TABS,
+                    group = TABS_HOME,
                 ),
             )
 

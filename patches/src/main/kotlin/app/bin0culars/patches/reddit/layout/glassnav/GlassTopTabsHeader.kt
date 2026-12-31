@@ -41,9 +41,9 @@ internal fun findTabHeightRef(tabBarMethod: MutableMethod, composerType: String)
         staticMethodRef(inst)?.takeIf { ref ->
             val p = ref.parameterTypes
             ref.returnType.toString() == "F" &&
-                p.size == 2 &&
-                p[0].toString() == "Z" &&
-                p[1].toString() == composerType
+                p.size >= 2 &&
+                p.dropLast(1).all { it.toString() == "Z" } &&
+                p.last().toString() == composerType
         }
     }
 

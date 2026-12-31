@@ -16,6 +16,7 @@ import android.graphics.Color;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -330,6 +331,14 @@ public final class ThemePreview extends View {
 
     public void setOnPartClickListener(OnPartClickListener listener) {
         this.onPartClickListener = listener;
+    }
+
+    public void reveal() {
+        post(() -> {
+            if (getWidth() > 0 && getHeight() > 0) {
+                requestRectangleOnScreen(new Rect(0, 0, getWidth(), getHeight()), false);
+            }
+        });
     }
 
     public void refresh() {

@@ -46,7 +46,7 @@ private val INVOKE_OPCODES = setOf(
 val navigationIconSizePatch =
     patch(
         name = "Navigation icon size",
-        description = "Makes the icons in the bottom navigation bar bigger or smaller. Change it in Settings → bin0culars mods → Navigation bar.",
+        description = "Makes the icons in the bottom navigation bar bigger or smaller. Change it in Settings → bin0culars mods → Appearance → Navigation bar.",
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)

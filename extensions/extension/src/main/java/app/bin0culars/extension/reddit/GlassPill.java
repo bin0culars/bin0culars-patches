@@ -118,16 +118,29 @@ final class GlassPill {
         drawPill(scope, left, top, pillWidth, pillHeight, radius);
     }
 
-    static void drawPill(
-            Object scope, float left, float top, float width, float height, float radius) {
-        if (width <= 0f || height <= 0f) {
-            return;
-        }
+    static long neutralColor() {
         boolean dark = GlassNavPatch.glassIsDark();
         int alpha = Math.round(255f * (dark ? DARK_PILL_ALPHA : LIGHT_PILL_ALPHA));
         int argb = (alpha << 24) | (dark ? 0xFFFFFF : 0x000000);
-        long color = ((long) argb & 0xFFFFFFFFL) << 32;
+        return ((long) argb & 0xFFFFFFFFL) << 32;
+    }
 
+    static void drawPill(
+            Object scope, float left, float top, float width, float height, float radius) {
+        drawPill(scope, left, top, width, height, radius, neutralColor());
+    }
+
+    static void drawPill(
+            Object scope,
+            float left,
+            float top,
+            float width,
+            float height,
+            float radius,
+            long color) {
+        if (width <= 0f || height <= 0f) {
+            return;
+        }
         GlassNavPatch.drawRoundRect(
                 scope,
                 color,

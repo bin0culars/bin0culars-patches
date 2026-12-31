@@ -84,7 +84,10 @@ public final class GlassStatusFade extends View {
         }
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) rawLp;
         int inset = effectiveStatusBarInsetPx();
-        int targetHeight = Math.max(0, inset + Math.round(EXTRA_FADE_DP * GlassNavPatch.getDensity()));
+        int extraFade = TabStylePatch.plainTopBarTabs()
+                ? 0
+                : Math.round(EXTRA_FADE_DP * GlassNavPatch.getDensity());
+        int targetHeight = Math.max(0, inset + extraFade);
         if (lp.width != FrameLayout.LayoutParams.MATCH_PARENT
                 || lp.height != targetHeight
                 || lp.gravity != Gravity.TOP) {
@@ -118,7 +121,7 @@ public final class GlassStatusFade extends View {
         if (shader == null || cachedHeight != h || cachedRgb != rgb || cachedInset != inset) {
             int topColor = 0xE6000000 | rgb;
             int midColor = 0x80000000 | rgb;
-            float midStop = (inset > 0 && inset < h)
+            float midStop = (inset > 0 && inset <= h)
                     ? Math.min(0.85f, (inset * 0.85f) / h)
                     : 0.5f;
             shader = new LinearGradient(
