@@ -286,7 +286,7 @@ Reddit settings then show both a **bin0culars mods** and a **Morphe** entry.
 
 ### Settings
 
-All Gboard patches are controlled from Gboard settings → **bin0culars mods**: a search bar on top (finds settings by name or by related words) and one page per category: Voice typing, Typing, Layout, Clipboard, Privacy, Appearance and Other. Changes apply after a restart: tap **Restart** in the banner that appears.
+All Gboard patches are controlled from Gboard settings → **bin0culars mods**: a search bar on top (finds settings by name or by related words) and one page per category: Voice typing, Typing, Layout, Clipboard, Privacy, Appearance and Other. Changes apply after a restart: tap **Restart** in the banner that appears. **Undo** in the banner takes back the latest change.
 
 Gboard comes preinstalled on most phones, so a patched copy can't replace it. The **Change package name** patch is always applied: it installs the patched Gboard next to the original (package `com.google.android.inputmethod.latin.bin0culars`, changeable in the patch options). Then choose it in Android Settings → Keyboard. Don't also add Morphe's **Clone app** patch.
 
