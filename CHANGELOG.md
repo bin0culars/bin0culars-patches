@@ -1,3 +1,9 @@
+## [1.27.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.9...v1.27.0-dev.10) (2026-12-31)
+
+### ✨ New Features
+
+* **reddit:** Undo and discard changes in bin0culars mods ([#225](https://github.com/bin0culars/bin0culars-patches/issues/225)) ([df29bbf](https://github.com/bin0culars/bin0culars-patches/commit/df29bbfd5c8faaad2e732fafa09de774ceda14a3))
+
 ## [1.27.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.8...v1.27.0-dev.9) (2026-12-28)
 
 ### 🐛 Bug Fixes
