@@ -654,11 +654,7 @@ public final class BinocularsMods {
                         : e.defaultBoolean;
                 h.switchView.setChecked(checked);
             } else if (e.isSlider && h.seekBar != null) {
-                int val = getInt(e.key);
-                int progress = e.sliderStep > 0
-                        ? (val - e.sliderMin) / e.sliderStep
-                        : 0;
-                h.seekBar.setProgress(progress);
+                h.seekBar.setProgress(sliderProgress(e, getInt(e.key)));
             } else if (h.choiceLabelView != null) {
                 String def = e.defaultChoice != null ? e.defaultChoice : "";
                 String val = prefs != null ? prefs.getString(e.key, def) : def;
@@ -696,12 +692,13 @@ public final class BinocularsMods {
         int textColorSecondary;
         int colorAccent;
         int colorBackground;
-        boolean changed;
         boolean searching;
         String currentSectionId;
         String searchOriginSectionId;
         SearchReturnState searchReturnState;
         View restartBanner;
+        TextView restartHint;
+        Button restartButton;
         TextView titleView;
         ImageButton searchButton;
         AiSearchIconDrawable aiSearchIconDrawable;
@@ -812,6 +809,7 @@ public final class BinocularsMods {
         });
         state.context = dialog.getContext();
         state.prefs = getPrefs();
+        SettingsUndo.onOpened(state.prefs);
         state.textColorPrimary = resolveColor(state.context, android.R.attr.textColorPrimary);
         state.textColorSecondary = resolveColor(state.context, android.R.attr.textColorSecondary);
         state.colorAccent = resolveColor(state.context, android.R.attr.colorAccent);
@@ -834,6 +832,7 @@ public final class BinocularsMods {
         rootLayout.addView(buildTopBar(state));
         state.restartBanner = buildRestartBanner(state);
         rootLayout.addView(state.restartBanner);
+        updateRestartBanner(state);
 
         int sidePad = dp(state.context, 16);
         TextView aiStatusView = new TextView(state.context);
@@ -927,12 +926,20 @@ public final class BinocularsMods {
             }
             return;
         }
-        if (state.changed) {
+        SettingsUndo.record(state.prefs);
+        if (SettingsUndo.needsRestart()) {
             new AlertDialog.Builder(state.context)
                     .setTitle(getString(state.context, "bin0culars_restart_title"))
                     .setMessage(getString(state.context, "bin0culars_restart_message"))
                     .setPositiveButton(getString(state.context, "bin0culars_restart"), (d, w) -> restartApp(state.activity))
                     .setNegativeButton(getString(state.context, "bin0culars_later"), (d, w) -> state.dialog.dismiss())
+                    .setNeutralButton(getString(state.context, "bin0culars_discard"), (d, w) -> {
+                        Set<String> keys = SettingsUndo.discardAll(state.prefs);
+                        if (keys.contains("settings_assistant")) {
+                            onAssistantToggled(state);
+                        }
+                        state.dialog.dismiss();
+                    })
                     .show();
         } else {
             state.dialog.dismiss();
@@ -1183,30 +1190,78 @@ public final class BinocularsMods {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 1f
         ));
-        hintText.setText(getString(context, "bin0culars_restart_hint"));
         hintText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         if (state.textColorSecondary != 0) {
             hintText.setTextColor(state.textColorSecondary);
         }
+        state.restartHint = hintText;
         restartBanner.addView(hintText);
 
-        Button restartButton = new Button(context, null, android.R.attr.borderlessButtonStyle);
-        restartButton.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        ));
-        restartButton.setText(getString(context, "bin0culars_restart"));
-        restartButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        restartButton.setMinimumHeight(0);
-        restartButton.setMinimumWidth(0);
-        restartButton.setPadding(dp(context, 12), dp(context, 4), dp(context, 12), dp(context, 4));
-        if (state.colorAccent != 0) {
-            restartButton.setTextColor(state.colorAccent);
-        }
-        restartButton.setOnClickListener(v -> restartApp(state.activity));
+        restartBanner.addView(buildBannerButton(state, "bin0culars_undo", v -> undoLatest(state)));
+
+        Button restartButton = buildBannerButton(
+                state, "bin0culars_restart", v -> restartApp(state.activity));
+        state.restartButton = restartButton;
         restartBanner.addView(restartButton);
 
         return restartBanner;
+    }
+
+    private static Button buildBannerButton(
+            DialogState state, String stringName, View.OnClickListener listener) {
+        Context context = state.context;
+        Button button = new Button(context, null, android.R.attr.borderlessButtonStyle);
+        button.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+        button.setText(getString(context, stringName));
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        button.setMinimumHeight(0);
+        button.setMinimumWidth(0);
+        button.setMinWidth(0);
+        button.setMinHeight(dp(context, 40));
+        button.setPadding(dp(context, 12), dp(context, 4), dp(context, 12), dp(context, 4));
+        if (state.colorAccent != 0) {
+            button.setTextColor(state.colorAccent);
+        }
+        button.setOnClickListener(listener);
+        return button;
+    }
+
+    private static void updateRestartBanner(DialogState state) {
+        if (state.restartBanner == null) {
+            return;
+        }
+        int count = SettingsUndo.count();
+        if (count <= 0) {
+            state.restartBanner.setVisibility(View.GONE);
+            return;
+        }
+        boolean needsRestart = SettingsUndo.needsRestart();
+        String text;
+        if (needsRestart) {
+            text = count == 1
+                    ? getString(state.context, "bin0culars_changes_restart_one")
+                    : String.format(
+                            Locale.getDefault(),
+                            getString(state.context, "bin0culars_changes_restart_many"),
+                            count);
+        } else {
+            text = count == 1
+                    ? getString(state.context, "bin0culars_changes_applied_one")
+                    : String.format(
+                            Locale.getDefault(),
+                            getString(state.context, "bin0culars_changes_applied_many"),
+                            count);
+        }
+        if (state.restartHint != null) {
+            state.restartHint.setText(text);
+        }
+        if (state.restartButton != null) {
+            state.restartButton.setVisibility(needsRestart ? View.VISIBLE : View.GONE);
+        }
+        state.restartBanner.setVisibility(View.VISIBLE);
     }
 
     private static LinearLayout.LayoutParams newPreviewMargins(Context context) {
@@ -1904,10 +1959,7 @@ public final class BinocularsMods {
                 : 0;
         seekBar.setMax(maxProgress);
         int currentValue = getInt(entry.key);
-        int progress = entry.sliderStep > 0
-                ? (currentValue - entry.sliderMin) / entry.sliderStep
-                : 0;
-        seekBar.setProgress(progress);
+        seekBar.setProgress(sliderProgress(entry, currentValue));
         textContainer.addView(seekBar);
 
         TextView valueLabel = new TextView(context);
@@ -2211,22 +2263,37 @@ public final class BinocularsMods {
         return rootSections;
     }
 
+    private static int sliderProgress(SettingEntry entry, int value) {
+        return entry.sliderStep > 0 ? (value - entry.sliderMin) / entry.sliderStep : 0;
+    }
+
     private static void markChanged(DialogState state, SettingEntry entry) {
-        if (entry == null || entry.restartRequired) {
-            state.changed = true;
-            state.restartBanner.setVisibility(View.VISIBLE);
-        }
+        SettingsUndo.record(state.prefs);
+        updateRestartBanner(state);
         refreshVisibleRows(state);
         if (state.themeEditor != null && entry != null
                 && ("post_card_style".equals(entry.key) || "post_card_glass".equals(entry.key))) {
             state.themeEditor.revealPreview();
         }
         if (entry != null && "settings_assistant".equals(entry.key)) {
-            SettingsAssistant.onToggleChanged(state);
-            updateSearchButton(state, !state.searching && SettingsAssistant.isEnabled(state.context));
-            if (state.searching && state.searchInput != null) {
-                renderSearchResults(state, state.searchInput.getText().toString());
-            }
+            onAssistantToggled(state);
+        }
+    }
+
+    private static void onAssistantToggled(DialogState state) {
+        SettingsAssistant.onToggleChanged(state);
+        updateSearchButton(state, !state.searching && SettingsAssistant.isEnabled(state.context));
+        if (state.searching && state.searchInput != null) {
+            renderSearchResults(state, state.searchInput.getText().toString());
+        }
+    }
+
+    private static void undoLatest(DialogState state) {
+        Set<String> keys = SettingsUndo.undo(state.prefs);
+        updateRestartBanner(state);
+        refreshVisibleRows(state);
+        if (keys.contains("settings_assistant")) {
+            onAssistantToggled(state);
         }
     }
 
@@ -2240,6 +2307,8 @@ public final class BinocularsMods {
                 if (h.switchView.isChecked() != checked) {
                     h.switchView.setChecked(checked);
                 }
+            } else if (e.isSlider && h.seekBar != null) {
+                h.seekBar.setProgress(sliderProgress(e, getInt(e.key)));
             } else if (e.customRowClass != null && h.summaryView != null) {
                 String summary = getCustomRowSummary(state.context, e);
                 h.summaryView.setText(summary);
@@ -2250,8 +2319,7 @@ public final class BinocularsMods {
                 if (val == null) {
                     val = def;
                 }
-                String label = getString(state.context, "bin0culars_" + e.key + "_choice_" + val);
-                h.choiceLabelView.setText(!label.isEmpty() ? label : val);
+                h.choiceLabelView.setText(choiceRowLabel(state.context, state.prefs, e, val));
             }
         }
         updateSubSwitches(state.viewHolders);

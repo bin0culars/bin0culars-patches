@@ -1266,6 +1266,7 @@ public final class ThemeEditorView extends LinearLayout {
                             BinocularsMods.putStoredString(KEY_INDENT_PALETTE, INDENT_VALUES[which - 1]);
                             BinocularsMods.setEnabled(KEY_INDENT_COLORS, true);
                         }
+                        BinocularsMods.notifyChanged(KEY_INDENT_COLORS);
                         refresh();
                     } catch (Exception ex) {
                         Log.e(TAG, "indent selection failure", ex);
