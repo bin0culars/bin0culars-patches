@@ -35,6 +35,24 @@ final class ThemeCardsView extends LinearLayout {
     private static final String TAG = "bin0culars";
     private static final int STOCK_LOGO_ORANGE = 0xFFFF4500;
     private static final int TITLE_ALPHA = Math.round(0.7f * 255);
+    static final int CARD_WIDTH_DP = 84;
+    static final int THUMB_HEIGHT_DP = 108;
+    static final int CARD_GAP_DP = 8;
+    static final float OUTER_CORNER_DP = 14f;
+    static final float SELECTED_BORDER_DP = 3f;
+    static final float DEFAULT_BORDER_DP = 1f;
+
+    static final class HeaderViews {
+        final LinearLayout container;
+        final TextView title;
+        final TextView hint;
+
+        HeaderViews(LinearLayout container, TextView title, TextView hint) {
+            this.container = container;
+            this.title = title;
+            this.hint = hint;
+        }
+    }
 
     private static final class CardEntry {
         final ThemeColorPreset preset;
@@ -68,77 +86,38 @@ final class ThemeCardsView extends LinearLayout {
         setPadding(0, dp(context, 8), 0, dp(context, 4));
 
         try {
-            LinearLayout header = new LinearLayout(context);
-            header.setOrientation(HORIZONTAL);
-            header.setGravity(Gravity.CENTER_VERTICAL);
-            header.setPaddingRelative(dp(context, 16), 0, dp(context, 16), dp(context, 8));
-
-            TextView title = new TextView(context);
-            title.setText(BinocularsMods.getString(context, "bin0culars_theme_cards_title"));
-            title.setTextSize(13);
-            title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            title.setTextColor(textColor);
-            title.setSingleLine(true);
-            title.setEllipsize(TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            titleParams.setMarginEnd(dp(context, 8));
-            header.addView(title, titleParams);
-
-            TextView hint = new TextView(context);
-            hint.setText(BinocularsMods.getString(context, "bin0culars_theme_cards_hint"));
-            hint.setTextSize(12);
-            hint.setTextColor(secondaryColor);
-            hint.setGravity(Gravity.END);
-            hint.setSingleLine(true);
-            hint.setEllipsize(TextUtils.TruncateAt.END);
-            header.addView(hint, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-            addView(header, new LinearLayout.LayoutParams(
+            HeaderViews header = buildHeader(
+                    context,
+                    BinocularsMods.getString(context, "bin0culars_theme_cards_title"),
+                    BinocularsMods.getString(context, "bin0culars_theme_cards_hint"),
+                    textColor,
+                    secondaryColor);
+            addView(header.container, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-            HorizontalScrollView scrollView = new HorizontalScrollView(context);
-            scrollView.setHorizontalScrollBarEnabled(false);
-            scrollView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            LinearLayout row = buildCardRow(context, this);
 
-            LinearLayout row = new LinearLayout(context);
-            row.setOrientation(HORIZONTAL);
-            row.setPaddingRelative(dp(context, 16), dp(context, 4), dp(context, 16), dp(context, 4));
-            row.setClipToPadding(false);
-
-            int cardWidth = dp(context, 84);
-            int thumbHeight = dp(context, 108);
-            int cardGap = dp(context, 8);
+            int cardWidth = dp(context, CARD_WIDTH_DP);
+            int thumbHeight = dp(context, THUMB_HEIGHT_DP);
+            int cardGap = dp(context, CARD_GAP_DP);
             String cdFormat = BinocularsMods.getString(context, "bin0culars_theme_card_theme");
 
             for (ThemeColorPreset preset : ThemeColorPreset.values()) {
                 if (!preset.isAvailable()) {
                     continue;
                 }
-                LinearLayout card = new LinearLayout(context);
-                card.setOrientation(VERTICAL);
-                card.setGravity(Gravity.CENTER_HORIZONTAL);
-                card.setClickable(true);
-                card.setFocusable(true);
                 String name = preset.getName(context);
-                card.setContentDescription(cdFormat.isEmpty() ? name : String.format(cdFormat, name));
-                card.setAccessibilityDelegate(checkableDelegate);
-                card.setOnClickListener(v -> onCardClick(preset));
-
                 ThumbnailView thumbnail = new ThumbnailView(context);
-                card.addView(thumbnail, new LinearLayout.LayoutParams(cardWidth, thumbHeight));
-
-                TextView label = new TextView(context);
-                label.setText(name);
-                label.setTextSize(12);
-                label.setGravity(Gravity.CENTER);
-                label.setSingleLine(true);
-                label.setEllipsize(TextUtils.TruncateAt.END);
-                LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                labelParams.topMargin = dp(context, 4);
-                card.addView(label, labelParams);
+                TextView label = buildCardLabel(context, name);
+                LinearLayout card = buildCardContainer(
+                        context,
+                        thumbnail,
+                        label,
+                        cardWidth,
+                        thumbHeight,
+                        cdFormat.isEmpty() ? name : String.format(cdFormat, name),
+                        checkableDelegate);
+                card.setOnClickListener(v -> onCardClick(preset));
 
                 LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
                         cardWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -148,11 +127,6 @@ final class ThemeCardsView extends LinearLayout {
                 row.addView(card, cardParams);
                 cardEntries.add(new CardEntry(preset, card, thumbnail, label));
             }
-
-            scrollView.addView(row, new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            addView(scrollView, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
             refresh();
         } catch (Exception ex) {
@@ -199,7 +173,91 @@ final class ThemeCardsView extends LinearLayout {
         }
     }
 
-    private static int dp(Context context, float value) {
+    static HeaderViews buildHeader(
+            Context context, String titleText, String hintText, int textColor, int secondaryColor) {
+        LinearLayout header = new LinearLayout(context);
+        header.setOrientation(HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPaddingRelative(dp(context, 16), 0, dp(context, 16), dp(context, 8));
+
+        TextView title = new TextView(context);
+        title.setText(titleText);
+        title.setTextSize(13);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTextColor(textColor);
+        title.setSingleLine(true);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        titleParams.setMarginEnd(dp(context, 8));
+        header.addView(title, titleParams);
+
+        TextView hint = new TextView(context);
+        hint.setText(hintText);
+        hint.setTextSize(12);
+        hint.setTextColor(secondaryColor);
+        hint.setGravity(Gravity.END);
+        hint.setSingleLine(true);
+        hint.setEllipsize(TextUtils.TruncateAt.END);
+        header.addView(hint, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        return new HeaderViews(header, title, hint);
+    }
+
+    static LinearLayout buildCardRow(Context context, LinearLayout parent) {
+        HorizontalScrollView scrollView = new HorizontalScrollView(context);
+        scrollView.setHorizontalScrollBarEnabled(false);
+        scrollView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(HORIZONTAL);
+        row.setPaddingRelative(dp(context, 16), dp(context, 4), dp(context, 16), dp(context, 4));
+        row.setClipToPadding(false);
+
+        scrollView.addView(row, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        parent.addView(scrollView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return row;
+    }
+
+    static TextView buildCardLabel(Context context, String text) {
+        TextView label = new TextView(context);
+        label.setText(text);
+        label.setTextSize(12);
+        label.setGravity(Gravity.CENTER);
+        label.setSingleLine(true);
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        return label;
+    }
+
+    static LinearLayout buildCardContainer(
+            Context context,
+            View thumbSlot,
+            TextView label,
+            int cardWidth,
+            int thumbHeight,
+            String contentDescription,
+            View.AccessibilityDelegate accessibilityDelegate) {
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setContentDescription(contentDescription);
+        if (accessibilityDelegate != null) {
+            card.setAccessibilityDelegate(accessibilityDelegate);
+        }
+        card.addView(thumbSlot, new LinearLayout.LayoutParams(cardWidth, thumbHeight));
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        labelParams.topMargin = dp(context, 4);
+        card.addView(label, labelParams);
+        return card;
+    }
+
+    static int dp(Context context, float value) {
         return Math.round(TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
                 value,
