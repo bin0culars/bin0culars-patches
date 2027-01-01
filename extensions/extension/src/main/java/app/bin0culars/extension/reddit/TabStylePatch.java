@@ -10,19 +10,26 @@ import kotlin.jvm.functions.Function1;
 
 public final class TabStylePatch {
 
-    private static final boolean FILLED = resolveFilled();
+    private static final String KEY_TAB_STYLE = "tab_style";
+    private static final String KEY_TAB_STYLE_MIGRATED = "tab_style_migrated";
+    private static final String CHOICE_DEFAULT = "app_default";
+    private static final String CHOICE_FILLED = "filled";
+    private static final String CHOICE_GLASS = "glass";
+    private static final String CHOICE_GLASS_FILLED = "glass_filled";
+
+    static final float SHAPE_HEIGHT_FRACTION = 0.7f;
+    static final float HOME_ROW_EXTRA_HEIGHT_DP = 10f;
+
+    private static final boolean FILLED;
+    private static final boolean GLASS;
     private static final long COLOR_WHITE = 0xFFFFFFFF00000000L;
     private static final long COLOR_BLACK = 0xFF00000000000000L;
     private static final float DENSITY = Resources.getSystem().getDisplayMetrics().density;
     private static final float BOX_INSET_X_DP = 3f;
     private static final float BOX_CORNER_DP = 10f;
-    private static final float ROW_SHORT_THRESHOLD_DP = 40.5f;
-    private static final float TARGET_SHORT_DP = 28f;
-    private static final float TARGET_TALL_DP = 32f;
     private static final float TEXT_HEIGHT_DP = 20f;
     private static final float TEXT_PAD_DP = 4f;
     private static final float MIN_INSET_Y_DP = 2f;
-    private static final float HOME_ROW_EXTRA_HEIGHT_DP = 10f;
     private static final float HOME_ROW_PADDING_Y_DP = 3f;
     private static final float TOP_BAR_CIRCLE_DP = 48f;
     private static final float TOP_BAR_ROW_THRESHOLD_DP = 44f;
@@ -63,14 +70,60 @@ public final class TabStylePatch {
 
     private static volatile long selectedColor;
 
+    static {
+        migrateTabStyle();
+        FILLED = resolveFilled();
+        GLASS = resolveGlass();
+    }
+
     private TabStylePatch() {}
 
+    private static void migrateTabStyle() {
+        try {
+            if (BinocularsMods.getApplicationContext() == null) {
+                return;
+            }
+            if (BinocularsMods.getStoredBoolean(KEY_TAB_STYLE_MIGRATED, false)) {
+                return;
+            }
+            if (!BinocularsMods.hasChoice(KEY_TAB_STYLE, CHOICE_GLASS)) {
+                return;
+            }
+            if (BinocularsMods.isEnabled("glass_navigation_search")
+                    && BinocularsMods.getStoredBoolean("glass_top_tabs", true)) {
+                String current = BinocularsMods.getStoredString(KEY_TAB_STYLE, CHOICE_DEFAULT);
+                if (current == null || current.isEmpty() || CHOICE_DEFAULT.equals(current)) {
+                    BinocularsMods.putStoredString(KEY_TAB_STYLE, CHOICE_GLASS);
+                } else if (CHOICE_FILLED.equals(current)) {
+                    String target = BinocularsMods.hasChoice(KEY_TAB_STYLE, CHOICE_GLASS_FILLED)
+                            ? CHOICE_GLASS_FILLED
+                            : CHOICE_GLASS;
+                    BinocularsMods.putStoredString(KEY_TAB_STYLE, target);
+                }
+            }
+            BinocularsMods.putStoredBoolean(KEY_TAB_STYLE_MIGRATED, true);
+        } catch (Throwable ignored) {
+        }
+    }
+
     static boolean resolveFilled() {
-        return "filled".equals(BinocularsMods.getChoice("tab_style"));
+        String style = BinocularsMods.getChoice(KEY_TAB_STYLE);
+        return (CHOICE_FILLED.equals(style) || CHOICE_GLASS_FILLED.equals(style))
+                && BinocularsMods.hasChoice(KEY_TAB_STYLE, CHOICE_FILLED);
+    }
+
+    static boolean resolveGlass() {
+        String style = BinocularsMods.getChoice(KEY_TAB_STYLE);
+        return (CHOICE_GLASS.equals(style) || CHOICE_GLASS_FILLED.equals(style))
+                && BinocularsMods.hasChoice(KEY_TAB_STYLE, CHOICE_GLASS);
     }
 
     static boolean isFilled() {
         return FILLED;
+    }
+
+    static boolean isGlass() {
+        return GLASS;
     }
 
     static long selectedColor() {
@@ -190,11 +243,10 @@ public final class TabStylePatch {
                 return Math.max(0f, (h - targetPx) / 2f);
             }
         }
-        float base =
-                (h <= ROW_SHORT_THRESHOLD_DP * DENSITY ? TARGET_SHORT_DP : TARGET_TALL_DP)
-                        * DENSITY;
         float fontScale = Resources.getSystem().getConfiguration().fontScale;
-        float target = Math.max(base, (TEXT_HEIGHT_DP * fontScale + TEXT_PAD_DP) * DENSITY);
+        float target = Math.max(
+                h * SHAPE_HEIGHT_FRACTION,
+                (TEXT_HEIGHT_DP * fontScale + TEXT_PAD_DP) * DENSITY);
         return Math.max(MIN_INSET_Y_DP * DENSITY, (h - target) / 2f);
     }
 

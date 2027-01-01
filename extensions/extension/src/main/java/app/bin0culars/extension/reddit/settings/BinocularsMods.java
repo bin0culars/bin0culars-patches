@@ -373,6 +373,14 @@ public final class BinocularsMods {
         }
     }
 
+    public static boolean hasChoice(String key, String value) {
+        if (value == null) {
+            return false;
+        }
+        SettingEntry entry = findEntry(key);
+        return entry != null && entry.choiceValues.contains(value);
+    }
+
     public static String getChoice(String key) {
         try {
             SettingEntry entry = findEntry(key);
@@ -420,7 +428,7 @@ public final class BinocularsMods {
         }
     }
 
-    static void putStoredBoolean(String key, boolean value) {
+    public static void putStoredBoolean(String key, boolean value) {
         try {
             SharedPreferences prefs = getPrefs();
             if (prefs != null) {
@@ -692,6 +700,11 @@ public final class BinocularsMods {
         if (!reset && (values == null || (!isMine && values.isEmpty()))) {
             return;
         }
+        boolean setGlassTabStyle = !reset
+                && !isMine
+                && Boolean.TRUE.equals(values.get("glass_navigation_search"))
+                && hasChoice("tab_style", "glass");
+        boolean wroteGlassTabStyle = false;
         if (prefs != null) {
             SharedPreferences.Editor editor = prefs.edit();
             for (String key : GlassTemplates.CONTROLLED_KEYS) {
@@ -713,11 +726,19 @@ public final class BinocularsMods {
                     }
                 }
             }
+            if (setGlassTabStyle) {
+                String currentTabStyle = prefs.getString("tab_style", "app_default");
+                if (currentTabStyle == null || "app_default".equals(currentTabStyle)) {
+                    editor.putString("tab_style", "glass");
+                    wroteGlassTabStyle = true;
+                }
+            }
             editor.apply();
         }
         for (RowViewHolder h : holders) {
             SettingEntry e = h.entry;
-            if (!GlassTemplates.isControlled(e.key)) {
+            if (!GlassTemplates.isControlled(e.key)
+                    && !(wroteGlassTabStyle && "tab_style".equals(e.key))) {
                 continue;
             }
             if (e.isSwitch && h.switchView != null) {

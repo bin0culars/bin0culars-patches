@@ -1,6 +1,8 @@
 package app.bin0culars.patches.reddit.layout.glassnav
 
+import app.bin0culars.patches.reddit.layout.tabstyle.addTabStyleSetting
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.TABS_HOME
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.TABS_STYLE
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE_TABS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSlider
@@ -60,28 +62,16 @@ internal fun hookTopTabs(
 }
 
 private fun addTopTabsSizeSettings() {
-    addBinocularsModsSetting(
-        BinocularsModsSetting(
-            key = "glass_top_tabs",
-            section = APPEARANCE_TABS,
-            parentKey = "glass_navigation_search",
-            title = "Glass tabs",
-            summary = "Draws the Home tabs on a glass capsule with a pill on the selected tab. Off shows them without the capsule. Tab style decides how the selected tab looks.",
-            aiHint = "Wrap the top feed switcher in a translucent floating capsule instead of underlines",
-            default = true,
-            group = TABS_HOME,
-        ),
-    )
+    addTabStyleSetting(glass = true)
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "glass_top_tabs_height",
             section = APPEARANCE_TABS,
-            parentKey = "glass_navigation_search",
             title = "Tabs height",
-            summary = "Phone only. Makes the Home tabs taller or shorter. Colours follow the bar.",
+            summary = "Phone only. Makes the Home tabs taller or shorter. They stay high enough for their labels.",
             aiHint = "How tall the upper feed switcher bar appears on phones",
             slider = BinocularsModsSlider(min = 80, max = 140, step = 5, unit = "%", default = 100),
-            group = TABS_HOME,
+            group = TABS_STYLE,
         ),
     )
     addBinocularsModsSetting(

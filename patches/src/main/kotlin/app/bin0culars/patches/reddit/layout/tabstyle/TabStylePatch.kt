@@ -4,11 +4,6 @@ import app.bin0culars.patches.reddit.layout.feedcards.hookCardShadowBridges
 import app.bin0culars.patches.reddit.layout.glassnav.fillBridge
 import app.bin0culars.patches.reddit.layout.glassnav.findPaddingRef
 import app.bin0culars.patches.reddit.layout.glassnav.toSmali
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsChoice
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.TABS_STYLE
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE_TABS
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
-import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.binocularsModsSettingsPatch
 import app.bin0culars.patches.reddit.shared.Constants.COMPATIBILITY_REDDIT
 import app.bin0culars.patches.reddit.shared.PatchCategory
@@ -32,21 +27,7 @@ val tabStylePatch =
         extendWith("extensions/extension.mpe")
 
         execute {
-            addBinocularsModsSetting(
-                BinocularsModsSetting(
-                    key = "tab_style",
-                    section = APPEARANCE_TABS,
-                    group = TABS_STYLE,
-                    title = "Tab style",
-                    summary = "How tabs look, such as on Home, in Inbox and on profiles. Filled puts the selected tab in a solid pill and the others in soft boxes. With Glass tabs on, the Home tabs keep the glass bar and only the selected tab is filled.",
-                    aiHint = "Put the selected tab in a solid pill and other tabs in soft boxes",
-                    choices = listOf(
-                        BinocularsModsChoice("app_default", "Reddit default"),
-                        BinocularsModsChoice("filled", "Filled"),
-                    ),
-                    defaultChoice = "app_default",
-                ),
-            )
+            addTabStyleSetting(filled = true)
 
             hookTabIndicator()
             hookTabItem()
