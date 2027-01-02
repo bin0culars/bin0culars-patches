@@ -16,9 +16,12 @@ final class SettingsUndo {
 
     private static final String ASSISTANT_PREFIX = "assistant_";
     private static final String TEXT_SUFFIX = "_text";
+    private static final String APP_LOOK_MINE_KEY = "app_look_mine";
+    private static final String APP_LOOK_SELECTED_KEY = "app_look_selected";
     private static final Set<String> IGNORED_KEYS = new HashSet<>(Arrays.asList(
             "auto_captions_showing",
             "theme_migrated",
+            "tab_style_migrated",
             "nav_bar_custom_feeds_known",
             "custom_feeds_drawer_list",
             "custom_feeds_drawer_collapsed"
@@ -158,6 +161,9 @@ final class SettingsUndo {
     }
 
     private static boolean needsRestart(String key) {
+        if (APP_LOOK_MINE_KEY.equals(key) || APP_LOOK_SELECTED_KEY.equals(key)) {
+            return false;
+        }
         BinocularsMods.SettingEntry entry = BinocularsMods.findEntry(key);
         if (entry == null && key.endsWith(TEXT_SUFFIX)) {
             entry = BinocularsMods.findEntry(key.substring(0, key.length() - TEXT_SUFFIX.length()));

@@ -219,7 +219,7 @@ public final class TabsPreview extends View implements LivePreview {
         glassNav = BinocularsMods.isEnabled("glass_navigation");
         searchButtonActive = glassNav && BinocularsMods.isEnabled("glass_navigation_search");
         searchOnLeft = GlassSearch.isButtonOnLeft();
-        glassTopTabs = BinocularsMods.isEnabled("glass_top_tabs");
+        glassTopTabs = TabStylePatch.resolveGlass();
         int wPct = BinocularsMods.getInt("glass_top_tabs_width");
         tabsWidthPct = wPct > 0 ? Math.max(60, Math.min(100, wPct)) : 100;
         int hPct = BinocularsMods.getInt("glass_top_tabs_height");
@@ -362,7 +362,7 @@ public final class TabsPreview extends View implements LivePreview {
 
         float feedTop;
         if (scene == Scene.HOME && !searchButtonActive) {
-            feedTop = (STATUS_BAR_H_DP + NORMAL_TOP_BAR_H_DP + NORMAL_TABS_H_DP) * density;
+            feedTop = (STATUS_BAR_H_DP + NORMAL_TOP_BAR_H_DP + normalTabsHeightDp()) * density;
         } else {
             feedTop = seeThrough ? 0f : STATUS_BAR_H_DP * density;
         }
@@ -417,7 +417,15 @@ public final class TabsPreview extends View implements LivePreview {
             float availRight = avatarCircleRect.left - gap;
             float availW = Math.max(60f * density, availRight - availLeft);
             float tabsW = availW * (tabsWidthPct / 100f);
-            float tabsH = Math.min(rowH, GLASS_CIRCLE_DP * density * (tabsHeightPct / 100f));
+            float tabsH;
+            if (glassTopTabs) {
+                tabsH = Math.min(rowH, GLASS_CIRCLE_DP * density * (tabsHeightPct / 100f));
+            } else {
+                float fontScale = getResources().getConfiguration().fontScale;
+                float tabsHDp = GlassTopTabs.scaleRowHeight(
+                        GLASS_CIRCLE_DP, tabsHeightPct, true, look.tabsFilled, fontScale);
+                tabsH = Math.min(rowH, tabsHDp * density);
+            }
             float tabsLeft = (availLeft + availRight - tabsW) / 2f;
             float tabsTop = statusH + (rowH - tabsH) / 2f;
             tabsCapsuleRect.set(tabsLeft, tabsTop, tabsLeft + tabsW, tabsTop + tabsH);
@@ -485,12 +493,14 @@ public final class TabsPreview extends View implements LivePreview {
                 searchFieldRect.right - 10f * density, searchFieldRect.bottom);
 
         float tabsTop = barTop + topBarH;
-        float tabsBottom = tabsTop + NORMAL_TABS_H_DP * density;
+        float tabsRowH = normalTabsHeightDp() * density;
+        float tabsBottom = tabsTop + tabsRowH;
         boolean filled = look.tabsFilled;
         float gap = (filled ? 6f : 22f) * density;
         float padH = filled ? 12f * density : 0f;
-        float pillTop = filled ? (tabsTop + tabsBottom - 28f * density) / 2f : tabsTop;
-        float pillBottom = filled ? (tabsTop + tabsBottom + 28f * density) / 2f : tabsBottom;
+        float shapeH = tabsRowH * TabStylePatch.SHAPE_HEIGHT_FRACTION;
+        float pillTop = filled ? (tabsTop + tabsBottom - shapeH) / 2f : tabsTop;
+        float pillBottom = filled ? (tabsTop + tabsBottom + shapeH) / 2f : tabsBottom;
 
         textPaint.setTextSize(13f * density);
         float x = pad;
@@ -738,10 +748,17 @@ public final class TabsPreview extends View implements LivePreview {
         }
     }
 
+    private float normalTabsHeightDp() {
+        boolean filled = look.tabsFilled;
+        float base = NORMAL_TABS_H_DP + (filled ? TabStylePatch.HOME_ROW_EXTRA_HEIGHT_DP : 0f);
+        float fontScale = getResources().getConfiguration().fontScale;
+        return GlassTopTabs.scaleRowHeight(base, tabsHeightPct, false, filled, fontScale);
+    }
+
     private void drawNormalTopBar(Canvas canvas, float statusH) {
         fillPaint.setColor(background);
         canvas.drawRect(0f, statusH, sceneWidth,
-                statusH + (NORMAL_TOP_BAR_H_DP + NORMAL_TABS_H_DP) * density, fillPaint);
+                statusH + (NORMAL_TOP_BAR_H_DP + normalTabsHeightDp()) * density, fillPaint);
 
         drawMenuLines(canvas, menuIconRect.centerX(), menuIconRect.centerY(), accentContent);
 

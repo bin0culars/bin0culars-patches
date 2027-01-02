@@ -184,6 +184,30 @@ val binocularsModsSettingsPatch =
         }
 
         finalize {
+            val lookKeys = setOf(
+                "glass_navigation",
+                "tab_style",
+                "corner_style",
+                "title_style",
+                "loading_style",
+                "post_button_style",
+                "post_card_style",
+                "avatar_shape",
+                "theme_dark",
+            )
+            if (registeredSettings.count { it.key in lookKeys } >= 2) {
+                addBinocularsModsSetting(
+                    BinocularsModsSetting(
+                        key = "app_look",
+                        section = BinocularsModsSection.APPEARANCE,
+                        title = "App look",
+                        summary = "",
+                        aiHint = "Set the whole look in one tap: Material 3, iOS Liquid Glass, One UI, ColorOS or HarmonyOS",
+                        customRow = "app.bin0culars.extension.reddit.AppLookRow",
+                        restartRequired = false,
+                    ),
+                )
+            }
             resourceXml("res/values/strings.xml").use { strings ->
                 for (setting in registeredSettings) {
                     strings.root.appendChild("string") {
@@ -292,6 +316,43 @@ val binocularsModsSettingsPatch =
                     "bin0culars_preview_feed_one" to "Tech",
                     "bin0culars_preview_feed_two" to "Design",
                     "bin0culars_nav_extras_preview_description" to "Live preview of your navigation settings",
+                    "bin0culars_app_look_custom" to "Custom",
+                    "bin0culars_app_look_reddit" to "Reddit default",
+                    "bin0culars_app_look_material" to "Material 3",
+                    "bin0culars_app_look_ios" to "iOS Liquid Glass",
+                    "bin0culars_app_look_ios_card" to "iOS",
+                    "bin0culars_app_look_oneui" to "One UI",
+                    "bin0culars_app_look_coloros" to "ColorOS",
+                    "bin0culars_app_look_harmonyos" to "HarmonyOS",
+                    "bin0culars_app_look_mine" to "My look",
+                    "bin0culars_app_look_save_mine" to "Save mine",
+                    "bin0culars_app_look_saved_mine" to "Saved as My look",
+                    "bin0culars_app_look_remove_mine" to "Remove My look",
+                    "bin0culars_app_look_removed_mine" to "My look removed",
+                    "bin0culars_app_look_removed_mine_reset" to "My look removed. Back to Reddit default.",
+                    "bin0culars_app_look_update" to "Update",
+                    "bin0culars_app_look_update_mine" to "Update My look",
+                    "bin0culars_app_look_updated_mine" to "My look updated",
+                    "bin0culars_app_look_card_cd" to "%1\$s look",
+                    "bin0culars_app_look_part_bar" to "Navigation bar",
+                    "bin0culars_app_look_part_search" to "Search button",
+                    "bin0culars_app_look_part_tabs" to "Tabs",
+                    "bin0culars_app_look_part_corners" to "Corners",
+                    "bin0culars_app_look_part_titles" to "Titles",
+                    "bin0culars_app_look_part_loading" to "Loading",
+                    "bin0culars_app_look_part_buttons" to "Post buttons",
+                    "bin0culars_app_look_part_cards" to "Post cards",
+                    "bin0culars_app_look_part_avatars" to "Avatars",
+                    "bin0culars_app_look_part_colors" to "Colours",
+                    "bin0culars_app_look_on" to "On",
+                    "bin0culars_app_look_off" to "Off",
+                    "bin0culars_app_look_change_one" to "1 setting will change. You can undo this.",
+                    "bin0culars_app_look_change_many" to "%1\$d settings will change. You can undo this.",
+                    "bin0culars_app_look_restart_note" to "Restart Reddit afterwards to see all of it.",
+                    "bin0culars_app_look_using_now" to "You are using this look now.",
+                    "bin0culars_app_look_apply" to "Apply",
+                    "bin0culars_app_look_cancel" to "Cancel",
+                    "bin0culars_app_look_close" to "Close",
                 )
                 for ((name, value) in uiStrings) {
                     strings.root.appendChild("string") {

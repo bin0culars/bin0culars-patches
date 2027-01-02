@@ -20,6 +20,8 @@ final class GlassTopTabs {
     private static final float CAPSULE_GAP_DP = 8f;
     private static final float CAPSULE_INNER_PADDING_DP = 4f;
     private static final float TABLET_TABS_MAX_WIDTH_DP = 420f;
+    private static final float TAB_VERTICAL_PADDING_DP = 17f;
+    private static final float TAB_LINE_HEIGHT_SP = 20f;
 
     private static final Map<Object, WeakReference<BelowWrapper>> BELOW_WRAPPERS =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -79,10 +81,34 @@ final class GlassTopTabs {
 
     static boolean isCapsuleActive() {
         try {
-            return isTabsActive() && BinocularsMods.isEnabled("glass_top_tabs");
+            return isTabsActive() && TabStylePatch.isGlass();
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    static float scaleRowHeight(
+            float heightDp, int percent, boolean inTopBar, boolean filled, float fontScale) {
+        float scaled = heightDp * percent / 100f;
+        if (percent >= 100) {
+            return scaled;
+        }
+        // Reddit's own row below the top bar is already as low as its label allows.
+        if (!inTopBar && !filled) {
+            return heightDp;
+        }
+        return Math.max(
+                scaled,
+                Math.min(heightDp, TAB_VERTICAL_PADDING_DP + TAB_LINE_HEIGHT_SP * fontScale));
+    }
+
+    private static int readTabsHeightPercent() {
+        int value = BinocularsMods.getInt("glass_top_tabs_height");
+        return value > 0 ? value : 100;
+    }
+
+    private static float fontScale() {
+        return Resources.getSystem().getConfiguration().fontScale;
     }
 
     @SuppressWarnings("unchecked")
@@ -197,7 +223,14 @@ final class GlassTopTabs {
         try {
             if (!isTabsActive()) {
                 headerTabsReductionDp = 0f;
-                return original;
+                return onTablet()
+                        ? original
+                        : scaleRowHeight(
+                                original,
+                                readTabsHeightPercent(),
+                                false,
+                                TabStylePatch.isFilled(),
+                                fontScale());
             }
             float replacement = onTablet() ? TABLET_HEADER_TABS_HEIGHT_DP : HEADER_TABS_HEIGHT_DP;
             headerTabsReductionDp = Math.max(0f, original - replacement);
@@ -209,7 +242,18 @@ final class GlassTopTabs {
 
     static float tabBarHeight(float original) {
         try {
-            return isTabsActive() && onTablet() ? original + TABLET_TAB_BAR_EXTRA_DP : original;
+            boolean tabsActive = isTabsActive();
+            boolean tablet = onTablet();
+            float result = tabsActive && tablet ? original + TABLET_TAB_BAR_EXTRA_DP : original;
+            if (tablet || isCapsuleActive() || TabStylePatch.plainTopBarTabs()) {
+                return result;
+            }
+            return scaleRowHeight(
+                    result,
+                    readTabsHeightPercent(),
+                    tabsActive,
+                    TabStylePatch.isFilled(),
+                    fontScale());
         } catch (Throwable ignored) {
             return original;
         }

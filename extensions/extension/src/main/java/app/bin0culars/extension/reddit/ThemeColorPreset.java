@@ -11,7 +11,10 @@ package app.bin0culars.extension.reddit;
 import android.content.Context;
 import android.os.Build;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import app.bin0culars.extension.reddit.ThemePatch.ThemeAccent;
 import app.bin0culars.extension.reddit.ThemePatch.ThemeBackground;
@@ -66,15 +69,17 @@ public enum ThemeColorPreset {
         final int foreground;
         final int upvote;
         final int outline;
+        final int accentContent;
 
         PreviewColors(int background, int canvas, int boxes,
-                      int foreground, int upvote, int outline) {
+                      int foreground, int upvote, int outline, int accentContent) {
             this.background = background;
             this.canvas = canvas;
             this.boxes = boxes;
             this.foreground = foreground;
             this.upvote = upvote;
             this.outline = outline;
+            this.accentContent = accentContent;
         }
     }
 
@@ -103,26 +108,31 @@ public enum ThemeColorPreset {
         return ThemePatch.getPreviewColors(this, darkMode);
     }
 
-    public void apply() {
-        saveBackground(ThemePatch.KEY_LIGHT, light.background);
-        saveBackground(ThemePatch.KEY_LIGHT_CANVAS, light.canvas);
+    public Map<String, Object> storedValues() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put(ThemePatch.KEY_LIGHT, bgValue(light.background));
+        map.put(ThemePatch.KEY_LIGHT_CANVAS, bgValue(light.canvas));
         if (light.canvasColor != null) {
-            BinocularsMods.putStoredString(ThemePatch.KEY_LIGHT_CANVAS + "_text", light.canvasColor);
+            map.put(ThemePatch.KEY_LIGHT_CANVAS + "_text", light.canvasColor);
         }
-        saveBackground(ThemePatch.KEY_LIGHT_SECONDARY, light.boxes);
-        saveBackground(ThemePatch.KEY_DARK, dark.background);
-        saveBackground(ThemePatch.KEY_DARK_CANVAS, dark.canvas);
+        map.put(ThemePatch.KEY_LIGHT_SECONDARY, bgValue(light.boxes));
+        map.put(ThemePatch.KEY_DARK, bgValue(dark.background));
+        map.put(ThemePatch.KEY_DARK_CANVAS, bgValue(dark.canvas));
         if (dark.canvasColor != null) {
-            BinocularsMods.putStoredString(ThemePatch.KEY_DARK_CANVAS + "_text", dark.canvasColor);
+            map.put(ThemePatch.KEY_DARK_CANVAS + "_text", dark.canvasColor);
         }
-        saveBackground(ThemePatch.KEY_DARK_SECONDARY, dark.boxes);
+        map.put(ThemePatch.KEY_DARK_SECONDARY, bgValue(dark.boxes));
         if (ThemePatch.isAccentSupported()) {
-            BinocularsMods.putStoredString(
-                    ThemePatch.KEY_ACCENT, accent.name().toLowerCase(Locale.ROOT));
+            map.put(ThemePatch.KEY_ACCENT, accent.name().toLowerCase(Locale.ROOT));
             if (accentColor != null) {
-                BinocularsMods.putStoredString(ThemePatch.KEY_ACCENT + "_text", accentColor);
+                map.put(ThemePatch.KEY_ACCENT + "_text", accentColor);
             }
         }
+        return Collections.unmodifiableMap(map);
+    }
+
+    public void apply() {
+        BinocularsMods.putStoredValues(storedValues());
     }
 
     public boolean matches() {
@@ -139,8 +149,8 @@ public enum ThemeColorPreset {
                 && matchesHex(ThemePatch.KEY_ACCENT, accentColor)));
     }
 
-    private static void saveBackground(String key, ThemeBackground value) {
-        BinocularsMods.putStoredString(key, value.name().toLowerCase(Locale.ROOT));
+    private static String bgValue(ThemeBackground value) {
+        return value.name().toLowerCase(Locale.ROOT);
     }
 
     private static boolean matchesHex(String key, String expected) {

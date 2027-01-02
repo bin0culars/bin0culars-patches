@@ -45,6 +45,7 @@ import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
+import app.bin0culars.extension.reddit.AppLookCardsView;
 import app.bin0culars.extension.reddit.GlassTemplates;
 import app.bin0culars.extension.reddit.LivePreview;
 import app.bin0culars.extension.reddit.NavigationBarPreview;
@@ -373,6 +374,14 @@ public final class BinocularsMods {
         }
     }
 
+    public static boolean hasChoice(String key, String value) {
+        if (value == null) {
+            return false;
+        }
+        SettingEntry entry = findEntry(key);
+        return entry != null && entry.choiceValues.contains(value);
+    }
+
     public static String getChoice(String key) {
         try {
             SettingEntry entry = findEntry(key);
@@ -420,7 +429,7 @@ public final class BinocularsMods {
         }
     }
 
-    static void putStoredBoolean(String key, boolean value) {
+    public static void putStoredBoolean(String key, boolean value) {
         try {
             SharedPreferences prefs = getPrefs();
             if (prefs != null) {
@@ -506,6 +515,82 @@ public final class BinocularsMods {
             return val != null ? val : def;
         } catch (Throwable ignored) {
             return def;
+        }
+    }
+
+    public static synchronized SharedPreferences getPreferences() {
+        return getPrefs();
+    }
+
+    public static Object getDefaultValue(String key) {
+        SettingEntry entry = findEntry(key);
+        if (entry == null || entry.customRowClass != null) {
+            return null;
+        }
+        if (entry.isSwitch) {
+            return entry.defaultBoolean;
+        }
+        if (entry.isSlider) {
+            return entry.defaultInt;
+        }
+        return entry.defaultChoice != null ? entry.defaultChoice : "";
+    }
+
+    public static boolean requiresRestart(String key) {
+        SettingEntry entry = findEntry(key);
+        return entry != null && entry.restartRequired;
+    }
+
+    public static Map<String, Object> getStoredValues(Iterable<String> keys) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs == null || keys == null) {
+                return result;
+            }
+            Map<String, ?> all = prefs.getAll();
+            for (String key : keys) {
+                if (key == null || !all.containsKey(key)) {
+                    continue;
+                }
+                Object val = all.get(key);
+                if (val instanceof Boolean || val instanceof Integer || val instanceof String) {
+                    result.put(key, val);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return result;
+    }
+
+    public static void putStoredValues(Map<String, Object> values) {
+        if (values == null || values.isEmpty()) {
+            return;
+        }
+        try {
+            SharedPreferences prefs = getPrefs();
+            if (prefs == null) {
+                return;
+            }
+            SharedPreferences.Editor editor = prefs.edit();
+            for (Map.Entry<String, Object> entry : values.entrySet()) {
+                String key = entry.getKey();
+                Object value = entry.getValue();
+                if (key == null) {
+                    continue;
+                }
+                if (value == null) {
+                    editor.remove(key);
+                } else if (value instanceof Boolean) {
+                    editor.putBoolean(key, (Boolean) value);
+                } else if (value instanceof Integer) {
+                    editor.putInt(key, (Integer) value);
+                } else if (value instanceof String) {
+                    editor.putString(key, (String) value);
+                }
+            }
+            editor.apply();
+        } catch (Throwable ignored) {
         }
     }
 
@@ -692,6 +777,11 @@ public final class BinocularsMods {
         if (!reset && (values == null || (!isMine && values.isEmpty()))) {
             return;
         }
+        boolean setGlassTabStyle = !reset
+                && !isMine
+                && Boolean.TRUE.equals(values.get("glass_navigation_search"))
+                && hasChoice("tab_style", "glass");
+        boolean wroteGlassTabStyle = false;
         if (prefs != null) {
             SharedPreferences.Editor editor = prefs.edit();
             for (String key : GlassTemplates.CONTROLLED_KEYS) {
@@ -713,11 +803,19 @@ public final class BinocularsMods {
                     }
                 }
             }
+            if (setGlassTabStyle) {
+                String currentTabStyle = prefs.getString("tab_style", "app_default");
+                if (currentTabStyle == null || "app_default".equals(currentTabStyle)) {
+                    editor.putString("tab_style", "glass");
+                    wroteGlassTabStyle = true;
+                }
+            }
             editor.apply();
         }
         for (RowViewHolder h : holders) {
             SettingEntry e = h.entry;
-            if (!GlassTemplates.isControlled(e.key)) {
+            if (!GlassTemplates.isControlled(e.key)
+                    && !(wroteGlassTabStyle && "tab_style".equals(e.key))) {
                 continue;
             }
             if (e.isSwitch && h.switchView != null) {
@@ -782,6 +880,7 @@ public final class BinocularsMods {
         FrameLayout previewContainer;
         LivePreview pagePreview;
         ThemeEditorView themeEditor;
+        AppLookCardsView appLook;
         ScrollView scrollView;
         LinearLayout contentLayout;
         final List<RowViewHolder> viewHolders = new ArrayList<>();
@@ -1370,6 +1469,7 @@ public final class BinocularsMods {
         }
         state.pagePreview = null;
         state.themeEditor = null;
+        state.appLook = null;
     }
 
     static void showRoot(DialogState state) {
@@ -1507,6 +1607,9 @@ public final class BinocularsMods {
             if (!sectionId.equals(entry.sectionId)) {
                 continue;
             }
+            if ("appearance".equals(sectionId) && "app_look".equals(entry.key)) {
+                continue;
+            }
             if (getString(state.context, "bin0culars_" + entry.key + "_title").isEmpty()) {
                 continue;
             }
@@ -1532,6 +1635,16 @@ public final class BinocularsMods {
             state.contentLayout.addView(editor, 0, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
+            editorInserted = true;
+        } else if ("appearance".equals(sectionId) && hasSetting("app_look")) {
+            AppLookCardsView cards = new AppLookCardsView(state.context);
+            state.appLook = cards;
+            state.contentLayout.addView(cards, 0, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            if ("app_look".equals(scrollToKey)) {
+                targetRow = cards;
+            }
             editorInserted = true;
         }
         int childInsertIndex = editorInserted ? 1 : 0;
@@ -2646,6 +2759,9 @@ public final class BinocularsMods {
         }
         if (state.themeEditor != null) {
             state.themeEditor.refresh();
+        }
+        if (state.appLook != null) {
+            state.appLook.refresh();
         }
     }
 
