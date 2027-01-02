@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-31T10:01:23",
-  "description": "## [1.27.0-dev.12](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.11...v1.27.0-dev.12) (2026-12-31)\n\n### ✨ New Features\n\n* **reddit:** Live preview on every Appearance page ([#228](https://github.com/bin0culars/bin0culars-patches/issues/228)) ([eadf303](https://github.com/bin0culars/bin0culars-patches/commit/eadf303c14be38a7b1d66ef25aec75187a656f77))\n* **reddit:** Material Expressive look settings and one Appearance page ([#227](https://github.com/bin0culars/bin0culars-patches/issues/227)) ([a9388c2](https://github.com/bin0culars/bin0culars-patches/commit/a9388c2ee7c69576f31698bf7df8e16d8c519bc7))",
-  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.12/patches-1.27.0-dev.12.mpp",
+  "created_at": "2027-01-02T08:15:37",
+  "description": "## [1.27.0-dev.13](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.12...v1.27.0-dev.13) (2027-01-02)\n\n### ✨ New Features\n\n* **reddit:** App look, glass tab styles and a better color picker ([#233](https://github.com/bin0culars/bin0culars-patches/issues/233)) ([a6ebbda](https://github.com/bin0culars/bin0culars-patches/commit/a6ebbdabe00e3e39207f78c10e38d386a0f51474))",
+  "download_url": "https://github.com/bin0culars/bin0culars-patches/releases/download/v1.27.0-dev.13/patches-1.27.0-dev.13.mpp",
   "signature_download_url": "",
-  "version": "1.27.0-dev.12",
+  "version": "1.27.0-dev.13",
   "public_key": "7zOu5+RSa1gkn+eAEQhYTyfc+ounL+lp73Y0awetm30="
 }

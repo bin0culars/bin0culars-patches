@@ -1,3 +1,9 @@
+## [1.27.0-dev.13](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.12...v1.27.0-dev.13) (2027-01-02)
+
+### ✨ New Features
+
+* **reddit:** App look, glass tab styles and a better color picker ([#233](https://github.com/bin0culars/bin0culars-patches/issues/233)) ([a6ebbda](https://github.com/bin0culars/bin0culars-patches/commit/a6ebbdabe00e3e39207f78c10e38d386a0f51474))
+
 ## [1.27.0-dev.12](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.11...v1.27.0-dev.12) (2026-12-31)
 
 ### ✨ New Features
