@@ -106,6 +106,10 @@ val downloadAllPatch =
                     text = "Downloading %d items…"
                 }
                 strings.root.appendChild("string") {
+                    setAttribute("name", "bin0culars_quick_button_failed")
+                    text = "Could not run this action. Try the Share button."
+                }
+                strings.root.appendChild("string") {
                     setAttribute("name", "bin0culars_download_all_done")
                     text = "%d items saved to Pictures/Reddit"
                 }

@@ -535,12 +535,24 @@ public final class ThemePatch {
             return null;
         }
         if (background == ThemeBackground.CUSTOM && customHex != null) {
-            return Color.parseColor(customHex) | Color.BLACK;
+            return parseColorOrDefault(customHex, customColorKey);
         }
         if (background.isMaterialYou() && context == null) {
             return null;
         }
         return background.getColor(context, dark, customColorKey);
+    }
+
+    private static int parseColorOrDefault(String hex, String key) {
+        String trimmed = hex == null ? "" : hex.trim();
+        if (!trimmed.isEmpty()) {
+            try {
+                return Color.parseColor(trimmed) | Color.BLACK;
+            } catch (IllegalArgumentException ex) {
+                Log.e(TAG, "Invalid theme color: " + key, ex);
+            }
+        }
+        return Color.parseColor(defaultCustomHex(key)) | Color.BLACK;
     }
 
     static double[][] readAccentLab() {
@@ -554,7 +566,7 @@ public final class ThemePatch {
 
         if (accent.systemPalette == null) {
             int parsed = customColor != null
-                    ? Color.parseColor(customColor) | Color.BLACK
+                    ? parseColorOrDefault(customColor, KEY_ACCENT)
                     : parseCustomColor(KEY_ACCENT);
             double[] base = toLab(parsed);
             double[][] ramp = new double[CUSTOM_ACCENT_LIGHTNESS.length][];
@@ -689,22 +701,71 @@ public final class ThemePatch {
     }
 
     static ThemeColorPreset.PreviewColors getPreviewColors(ThemeColorPreset preset, boolean dark) {
+        return getPreviewColors(preset.storedValues(), dark);
+    }
+
+    static ThemeColorPreset.PreviewColors getPreviewColors(Map<String, Object> values, boolean dark) {
         Context context = BinocularsMods.getApplicationContext();
-        ThemeColorPreset.ModeColors mode = dark ? preset.dark : preset.light;
         String bgKey = dark ? KEY_DARK : KEY_LIGHT;
         String canvasKey = dark ? KEY_DARK_CANVAS : KEY_LIGHT_CANVAS;
         String boxesKey = dark ? KEY_DARK_SECONDARY : KEY_LIGHT_SECONDARY;
-        Integer bgOverride = readColor(context, mode.background, bgKey, null, dark);
-        Integer canvasOverride = readColor(context, mode.canvas, canvasKey, mode.canvasColor, dark);
-        Integer boxesOverride = readColor(context, mode.boxes, boxesKey, null, dark);
+        Integer bgOverride = readColor(context, parseBackground(values, bgKey), bgKey,
+                stringValue(values, bgKey + "_text"), dark);
+        Integer canvasOverride = readColor(context, parseBackground(values, canvasKey), canvasKey,
+                stringValue(values, canvasKey + "_text"), dark);
+        Integer boxesOverride = readColor(context, parseBackground(values, boxesKey), boxesKey,
+                stringValue(values, boxesKey + "_text"), dark);
         int background = getPreviewBackgroundColor(bgOverride, dark);
         int canvas = getPreviewCanvasColor(canvasOverride, bgOverride, dark);
         int boxes = getPreviewSecondaryColor(boxesOverride, bgOverride, dark);
         int foreground = getPreviewForeground(background);
         int outline = getPreviewOutline(background, foreground);
-        double[][] ramp = readAccentLab(preset.accent, preset.accentColor);
+        double[][] ramp = readAccentLab(parseAccent(values), stringValue(values, KEY_ACCENT + "_text"));
         int upvote = getPreviewAccent(BRAND_ORANGE[1], dark ? BRAND_DARK_L : BRAND_LIGHT_L, ramp);
-        return new ThemeColorPreset.PreviewColors(background, canvas, boxes, foreground, upvote, outline);
+        int accentContent = getPreviewAccent(foreground, dark ? PRIMARY_LIGHT_TARGET_L : PRIMARY_DARK_TARGET_L, ramp);
+        return new ThemeColorPreset.PreviewColors(background, canvas, boxes, foreground, upvote, outline, accentContent);
+    }
+
+    static ThemeColorPreset.PreviewColors getPreviewColors(boolean dark) {
+        int background = getPreviewBackgroundColor(dark);
+        int canvas = getPreviewCanvasColor(dark);
+        int boxes = getPreviewSecondaryColor(dark);
+        int foreground = getPreviewForeground(background);
+        int outline = getPreviewOutline(background, foreground);
+        double[][] ramp = readAccentLab();
+        int upvote = getPreviewAccent(BRAND_ORANGE[1], dark ? BRAND_DARK_L : BRAND_LIGHT_L, ramp);
+        int accentContent = getPreviewAccent(foreground, dark ? PRIMARY_LIGHT_TARGET_L : PRIMARY_DARK_TARGET_L, ramp);
+        return new ThemeColorPreset.PreviewColors(background, canvas, boxes, foreground, upvote, outline, accentContent);
+    }
+
+    private static String stringValue(Map<String, Object> values, String key) {
+        if (values == null) {
+            return null;
+        }
+        Object raw = values.get(key);
+        return raw instanceof String ? (String) raw : null;
+    }
+
+    private static ThemeBackground parseBackground(Map<String, Object> values, String key) {
+        String raw = stringValue(values, key);
+        if (raw != null && !raw.isEmpty()) {
+            try {
+                return ThemeBackground.valueOf(raw.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return ThemeBackground.APP_DEFAULT;
+    }
+
+    private static ThemeAccent parseAccent(Map<String, Object> values) {
+        String raw = stringValue(values, KEY_ACCENT);
+        if (raw != null && !raw.isEmpty()) {
+            try {
+                return ThemeAccent.valueOf(raw.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return ThemeAccent.APP_DEFAULT;
     }
 
     static int getPreviewForeground(int background) {
@@ -951,6 +1012,22 @@ public final class ThemePatch {
         return toComposeColor(color);
     }
 
+    static int getLoadingColor() {
+        int stock = BRAND_ORANGE[1];
+        try {
+            if (!ensureInitialized()) {
+                return stock;
+            }
+            double[][] ramp = accentLab;
+            if (ramp != null) {
+                return getAccentColor(stock, toLab(stock)[0], ramp);
+            }
+        } catch (Exception ignored) {
+            return stock;
+        }
+        return stock;
+    }
+
     public static long brandColor(long original) {
         try {
             if (!ensureInitialized()) {
@@ -1039,6 +1116,21 @@ public final class ThemePatch {
             Log.e(TAG, "getPillColor failure", ex);
         }
         return original;
+    }
+
+    static long getTonalColor(boolean dark) {
+        if (!ensureInitialized()) {
+            return toComposeColor(dark ? DARK_SECONDARY : LIGHT_SECONDARY);
+        }
+        if (accentLab == null) {
+            return toComposeColor(getSecondaryBackgroundColor(
+                    dark ? DARK_SECONDARY : LIGHT_SECONDARY, dark));
+        }
+        long accent = primaryColor(dark ? WHITE : BLACK);
+        long base = getBackgroundColor(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
+        float ratio = (dark ? PILL_ALPHA_DARK : PILL_ALPHA_LIGHT) / 255f;
+        int blended = ThemeColorMath.blendARGB(toColor(base), toColor(accent), ratio);
+        return toComposeColor(ThemeColorMath.setAlphaComponent(blended, 255));
     }
 
     public static void setLegacyThemeColors(Context context) {

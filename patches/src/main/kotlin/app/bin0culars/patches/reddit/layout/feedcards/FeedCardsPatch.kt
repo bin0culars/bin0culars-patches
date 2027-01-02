@@ -3,8 +3,8 @@ package app.bin0culars.patches.reddit.layout.feedcards
 import app.bin0culars.patches.reddit.layout.autoscroll.MainActivityResumeFingerprint
 import app.bin0culars.patches.reddit.layout.glassnav.fillBridge
 import app.bin0culars.patches.reddit.layout.glassnav.toSmali
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.FEED_LAYOUT
-import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.FEED
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsGroup.LOOK_ROUNDED_CARDS
+import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSection.APPEARANCE_POSTS
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSetting
 import app.bin0culars.patches.reddit.misc.settings.BinocularsModsSlider
 import app.bin0culars.patches.reddit.misc.settings.addBinocularsModsSetting
@@ -54,8 +54,8 @@ private fun addFeedCardsSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "feed_cards",
-            section = FEED,
-            group = FEED_LAYOUT,
+            section = APPEARANCE_POSTS,
+            group = LOOK_ROUNDED_CARDS,
             title = "Rounded post cards",
             summary = "Shows each post as a rounded card with a little space around it.",
             aiHint = "Turn feed posts into separate rounded cards instead of a flat list with divider lines",
@@ -66,8 +66,8 @@ private fun addFeedCardsSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "feed_cards_corner",
-            section = FEED,
-            group = FEED_LAYOUT,
+            section = APPEARANCE_POSTS,
+            group = LOOK_ROUNDED_CARDS,
             parentKey = "feed_cards",
             title = "Corner roundness",
             summary = "How round the card corners are. 0 gives square cards.",
@@ -79,8 +79,8 @@ private fun addFeedCardsSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "feed_cards_spacing",
-            section = FEED,
-            group = FEED_LAYOUT,
+            section = APPEARANCE_POSTS,
+            group = LOOK_ROUNDED_CARDS,
             parentKey = "feed_cards",
             title = "Card spacing",
             summary = "Space around each card.",
@@ -96,8 +96,8 @@ private fun addStackedCardsSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "feed_cards_stacked",
-            section = FEED,
-            group = FEED_LAYOUT,
+            section = APPEARANCE_POSTS,
+            group = LOOK_ROUNDED_CARDS,
             parentKey = "feed_cards",
             title = "Stacked cards",
             summary = "Each card slides a little over the one above it with a soft shadow, " +
@@ -110,8 +110,8 @@ private fun addStackedCardsSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "feed_cards_stack_count",
-            section = FEED,
-            group = FEED_LAYOUT,
+            section = APPEARANCE_POSTS,
+            group = LOOK_ROUNDED_CARDS,
             parentKey = "feed_cards_stacked",
             title = "Cards in the stack",
             summary = "How many upcoming posts pile up above the bottom bar.",
@@ -123,8 +123,8 @@ private fun addStackedCardsSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "feed_cards_stack_dim",
-            section = FEED,
-            group = FEED_LAYOUT,
+            section = APPEARANCE_POSTS,
+            group = LOOK_ROUNDED_CARDS,
             parentKey = "feed_cards_stacked",
             title = "Stack dimming",
             summary = "How much cards in the stack fade into the background. 0 turns it off.",
@@ -136,8 +136,8 @@ private fun addStackedCardsSettings() {
     addBinocularsModsSetting(
         BinocularsModsSetting(
             key = "feed_cards_stack_blur",
-            section = FEED,
-            group = FEED_LAYOUT,
+            section = APPEARANCE_POSTS,
+            group = LOOK_ROUNDED_CARDS,
             parentKey = "feed_cards_stacked",
             title = "Stack blur",
             summary = "How much cards in the stack are blurred. 0 turns it off. Needs Android 12 or newer.",

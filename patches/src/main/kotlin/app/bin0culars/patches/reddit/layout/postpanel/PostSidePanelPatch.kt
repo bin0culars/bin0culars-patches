@@ -373,5 +373,6 @@ val postSidePanelPatch = patch(
                 nop
             """,
         )
+        hookPostRefreshButton()
     }
 }

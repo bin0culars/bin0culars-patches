@@ -22,10 +22,15 @@ internal fun installCustomFeedsSectionBridges(favoritesCall: MethodReference) {
     fillNewFeedRowBridge(rowCtor)
 }
 
-internal fun fillBridge(name: String, locals: Int, smali: String) {
-    val extClass = mutableClassDefBy(EXTENSION_CLASS)
+internal fun fillBridge(
+    name: String,
+    locals: Int,
+    smali: String,
+    extensionClass: String = EXTENSION_CLASS,
+) {
+    val extClass = mutableClassDefBy(extensionClass)
     val stub = extClass.methods.firstOrNull { it.name == name }
-        .orThrow("Could not find bridge stub $name in $EXTENSION_CLASS")
+        .orThrow("Could not find bridge stub $name in $extensionClass")
     val paramRegisters = stub.parameterTypes.sumOf {
         val type = it.toString()
         if (type == "J" || type == "D") 2 else 1

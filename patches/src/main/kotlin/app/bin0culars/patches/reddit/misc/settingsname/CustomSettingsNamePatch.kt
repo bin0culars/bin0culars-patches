@@ -35,7 +35,7 @@ private fun isTextViewSetTextResId(instruction: Instruction): Boolean {
 val customSettingsNamePatch =
     patch(
         name = "Custom settings name",
-        description = "Adds an option to rename the bin0culars mods entry in the sidebar, Reddit Settings and its pages. Settings → bin0culars mods → Appearance.",
+        description = "Adds an option to rename the bin0culars mods entry in the sidebar, Reddit Settings and its pages. Settings → bin0culars mods → About.",
         default = true,
     ) {
         compatibleWith(COMPATIBILITY_REDDIT)

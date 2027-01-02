@@ -1,3 +1,86 @@
+## [1.27.0-dev.13](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.12...v1.27.0-dev.13) (2027-01-02)
+
+### ✨ New Features
+
+* **reddit:** App look, glass tab styles and a better color picker ([#233](https://github.com/bin0culars/bin0culars-patches/issues/233)) ([a6ebbda](https://github.com/bin0culars/bin0culars-patches/commit/a6ebbdabe00e3e39207f78c10e38d386a0f51474))
+
+## [1.27.0-dev.12](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.11...v1.27.0-dev.12) (2026-12-31)
+
+### ✨ New Features
+
+* **reddit:** Live preview on every Appearance page ([#228](https://github.com/bin0culars/bin0culars-patches/issues/228)) ([eadf303](https://github.com/bin0culars/bin0culars-patches/commit/eadf303c14be38a7b1d66ef25aec75187a656f77))
+* **reddit:** Material Expressive look settings and one Appearance page ([#227](https://github.com/bin0culars/bin0culars-patches/issues/227)) ([a9388c2](https://github.com/bin0culars/bin0culars-patches/commit/a9388c2ee7c69576f31698bf7df8e16d8c519bc7))
+
+## [1.27.0-dev.11](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.10...v1.27.0-dev.11) (2026-12-31)
+
+### ✨ New Features
+
+* **gboard:** Undo changes in bin0culars mods ([#226](https://github.com/bin0culars/bin0culars-patches/issues/226)) ([1fa84f2](https://github.com/bin0culars/bin0culars-patches/commit/1fa84f259d2a39ba4d59153067e63e27d8a03076))
+
+## [1.27.0-dev.10](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.9...v1.27.0-dev.10) (2026-12-31)
+
+### ✨ New Features
+
+* **reddit:** Undo and discard changes in bin0culars mods ([#225](https://github.com/bin0culars/bin0culars-patches/issues/225)) ([df29bbf](https://github.com/bin0culars/bin0culars-patches/commit/df29bbfd5c8faaad2e732fafa09de774ceda14a3))
+
+## [1.27.0-dev.9](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.8...v1.27.0-dev.9) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **reddit:** Post card style fails with Full width feed media ([#224](https://github.com/bin0culars/bin0culars-patches/issues/224)) ([ad2d981](https://github.com/bin0culars/bin0culars-patches/commit/ad2d9816f775c86002f179bc0e4a260a5f682b4b))
+
+## [1.27.0-dev.8](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.7...v1.27.0-dev.8) (2026-12-28)
+
+### ✨ New Features
+
+* **reddit:** Refresh button in the post bottom sheet ([#223](https://github.com/bin0culars/bin0culars-patches/issues/223)) ([acad615](https://github.com/bin0culars/bin0culars-patches/commit/acad6151b72892620b32bb17ac5763d2ea2aaafb))
+
+## [1.27.0-dev.7](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.6...v1.27.0-dev.7) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **reddit:** Run quick button actions without showing the share sheet ([#222](https://github.com/bin0culars/bin0culars-patches/issues/222)) ([2e45665](https://github.com/bin0culars/bin0culars-patches/commit/2e456659eebb46ca09b677ef9276282a90e83c1e))
+
+## [1.27.0-dev.6](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.5...v1.27.0-dev.6) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **reddit:** Post card style on posts that show their text ([#221](https://github.com/bin0culars/bin0culars-patches/issues/221)) ([5cbef4b](https://github.com/bin0culars/bin0culars-patches/commit/5cbef4bd16ff6f031c88bcbb50a5e1befe6c6220))
+
+## [1.27.0-dev.5](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.4...v1.27.0-dev.5) (2026-12-28)
+
+### ✨ New Features
+
+* **reddit:** Post card styles with glass buttons ([#220](https://github.com/bin0culars/bin0culars-patches/issues/220)) ([29683c2](https://github.com/bin0culars/bin0culars-patches/commit/29683c2889b6115c2eacf54175387dcf35948fdb))
+
+## [1.27.0-dev.4](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.3...v1.27.0-dev.4) (2026-12-28)
+
+### ✨ New Features
+
+* **reddit:** Hide ads ([#219](https://github.com/bin0culars/bin0culars-patches/issues/219)) ([be5f27d](https://github.com/bin0culars/bin0culars-patches/commit/be5f27d8f6c07b9b0da463931387318b003c8de8))
+
+## [1.27.0-dev.3](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.2...v1.27.0-dev.3) (2026-12-28)
+
+### ✨ New Features
+
+* **reddit:** Feed follows swiped posts ([#218](https://github.com/bin0culars/bin0culars-patches/issues/218)) ([b734450](https://github.com/bin0culars/bin0culars-patches/commit/b7344506b5996a179fec86cb191048c6b9c2e3e6))
+
+## [1.27.0-dev.2](https://github.com/bin0culars/bin0culars-patches/compare/v1.27.0-dev.1...v1.27.0-dev.2) (2026-12-27)
+
+### ✨ New Features
+
+* **reddit:** Auto captions for videos, made on the phone ([#216](https://github.com/bin0culars/bin0culars-patches/issues/216)) ([2ff7ef9](https://github.com/bin0culars/bin0culars-patches/commit/2ff7ef938faf06df7017453d3c5270283518e9a4))
+
+### 🐛 Bug Fixes
+
+* **reddit:** support 2026.52.0 ([#217](https://github.com/bin0culars/bin0culars-patches/issues/217)) ([93876de](https://github.com/bin0culars/bin0culars-patches/commit/93876dea13111c413603c9c535db2316e51a21a6))
+
+## [1.27.0-dev.1](https://github.com/bin0culars/bin0culars-patches/compare/v1.26.0...v1.27.0-dev.1) (2026-12-20)
+
+### ✨ New Features
+
+* **reddit:** Navigation icon size slider ([#213](https://github.com/bin0culars/bin0culars-patches/issues/213)) ([44fdfb0](https://github.com/bin0culars/bin0culars-patches/commit/44fdfb0ff24853fa9f8a3341f302d05ca041653c))
+
 ## [1.26.0](https://github.com/bin0culars/bin0culars-patches/compare/v1.25.0...v1.26.0) (2026-12-19)
 
 ### ✨ New Features

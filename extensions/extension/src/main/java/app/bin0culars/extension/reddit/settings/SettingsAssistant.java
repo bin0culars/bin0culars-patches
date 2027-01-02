@@ -35,11 +35,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import app.bin0culars.extension.reddit.MlKitInit;
 import app.bin0culars.extension.reddit.settings.BinocularsMods.DialogState;
 import app.bin0culars.extension.reddit.settings.BinocularsMods.SettingEntry;
 import com.google.common.util.concurrent.ListenableFuture;
-import com.google.mlkit.common.internal.CommonComponentRegistrar;
-import com.google.mlkit.common.sdkinternal.MlKitContext;
 import com.google.mlkit.genai.common.DownloadCallback;
 import com.google.mlkit.genai.common.FeatureStatus;
 import com.google.mlkit.genai.common.GenAiException;
@@ -805,9 +804,7 @@ final class SettingsAssistant {
 
     private static void ensureModel(Context context) {
         if (!mlKitInitialized) {
-            MlKitContext.initializeIfNeeded(
-                    context.getApplicationContext(),
-                    Collections.singletonList(new CommonComponentRegistrar()));
+            MlKitInit.ensure(context);
             mlKitInitialized = true;
         }
         if (modelFutures == null) {
@@ -1306,8 +1303,7 @@ final class SettingsAssistant {
         if (!aiHint.isEmpty()) {
             parts.add(aiHint);
         }
-        String sectionTitle = BinocularsMods.getString(context, "bin0culars_section_" + entry.sectionId);
-        String pagePath = !sectionTitle.isEmpty() ? sectionTitle : entry.sectionId;
+        String pagePath = BinocularsMods.getSectionPath(context, entry.sectionId, " \u203A ");
         if (entry.groupId != null) {
             String groupTitle = BinocularsMods.getString(context, "bin0culars_group_" + entry.groupId);
             if (!groupTitle.isEmpty()) {
@@ -2194,7 +2190,7 @@ final class SettingsAssistant {
         boolean queryHasAppWord = hasAppWord(query);
         List<SettingEntry> entries = BinocularsMods.getEntries();
         List<KeywordCandidate> candidates = new ArrayList<>();
-        for (String sectionId : BinocularsMods.getOrderedSections(context, entries)) {
+        for (String sectionId : BinocularsMods.getAllOrderedSections(context, entries)) {
             for (SettingEntry entry : entries) {
                 if (!sectionId.equals(entry.sectionId)) {
                     continue;
@@ -2223,8 +2219,8 @@ final class SettingsAssistant {
                     }
                     int delta = 0;
                     boolean isLookSection = concept.matchTerms == LOOK_APPEARANCE_GROUP
-                            && ("appearance".equalsIgnoreCase(entry.sectionId)
-                                    || "navigation".equalsIgnoreCase(entry.sectionId));
+                            && "appearance".equalsIgnoreCase(
+                                    BinocularsMods.getSectionRoot(context, entry.sectionId));
                     boolean matchedTitle = matchesAnyTerm(title, concept.matchTerms);
                     if (matchedTitle) {
                         delta = 3;
@@ -2488,9 +2484,9 @@ final class SettingsAssistant {
 
     private static String buildBreadcrumbText(Context context, SettingEntry entry) {
         StringBuilder sb = new StringBuilder();
-        String sectionTitle = BinocularsMods.getString(context, "bin0culars_section_" + entry.sectionId);
-        if (!sectionTitle.isEmpty()) {
-            sb.append(sectionTitle);
+        String sectionPath = BinocularsMods.getSectionPath(context, entry.sectionId, "\n");
+        if (!sectionPath.isEmpty()) {
+            sb.append(sectionPath);
         }
         if (entry.groupId != null) {
             String groupTitle = BinocularsMods.getString(context, "bin0culars_group_" + entry.groupId);

@@ -3,6 +3,7 @@ package app.bin0culars.patches.reddit.layout.navbareditor
 import app.morphe.patcher.Match
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
@@ -12,7 +13,9 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.Field
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
@@ -37,12 +40,23 @@ internal data class AvatarTargets(
     val constructorReturnVoidIndices: List<Pair<MutableMethod, Int>>,
 )
 
-private fun literalBefore(method: MutableMethod, index: Int): Int? =
-    index.takeIf { it > 0 }
-        ?.let { method.instructions.elementAtOrNull(it - 1) }
-        ?.takeIf { it.opcode in CONST_OPCODES }
-        ?.let { it as? NarrowLiteralInstruction }
-        ?.narrowLiteral
+private fun literalBefore(method: MutableMethod, index: Int, register: Int): Int? {
+    val instructions = method.instructions
+    for (i in index - 1 downTo 0) {
+        val instruction = instructions[i]
+        if (instruction.opcode.setsRegister() &&
+            instruction is OneRegisterInstruction &&
+            instruction.registerA == register
+        ) {
+            return if (instruction.opcode in CONST_OPCODES) {
+                (instruction as? NarrowLiteralInstruction)?.narrowLiteral
+            } else {
+                null
+            }
+        }
+    }
+    return null
+}
 
 private fun findConstructorReturnVoidIndices(
     avatarFactoryClass: MutableClass,
@@ -67,8 +81,16 @@ internal fun resolveAvatarTargets(tabModelType: String, avatarIconMatch: Match):
     val sessionModeField = avatarIconMatch.instructionMatches[1].fieldReference
     val iconConstructorMatch = avatarIconMatch.instructionMatches[3]
     val rememberMatch = avatarIconMatch.instructionMatches[4]
-    val iconCase = literalBefore(avatarIconMatch.method, iconConstructorMatch.index)
-    val rememberKey = literalBefore(avatarIconMatch.method, rememberMatch.index)
+    val iconCase = literalBefore(
+        avatarIconMatch.method,
+        iconConstructorMatch.index,
+        avatarIconMatch.method.getInstruction<FiveRegisterInstruction>(iconConstructorMatch.index).registerF,
+    )
+    val rememberKey = literalBefore(
+        avatarIconMatch.method,
+        rememberMatch.index,
+        avatarIconMatch.method.getInstruction<FiveRegisterInstruction>(rememberMatch.index).registerC,
+    )
     val avatarFactoryClass = mutableClassDefBy(sessionModeField.definingClass)
     val constructorReturnVoidIndices = findConstructorReturnVoidIndices(avatarFactoryClass)
 

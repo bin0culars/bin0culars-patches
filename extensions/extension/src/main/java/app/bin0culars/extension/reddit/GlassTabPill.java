@@ -1,5 +1,6 @@
 package app.bin0culars.extension.reddit;
 
+import android.graphics.RectF;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -158,6 +159,30 @@ final class GlassTabPill {
                 || name.startsWith("kotlin.");
     }
 
+    private static float pillLeft() {
+        return PILL_INSET_X_DP * GlassNavPatch.getDensity();
+    }
+
+    private static float pillHeight(float capsuleHeight) {
+        return capsuleHeight - (2f * PILL_INSET_Y_DP * GlassNavPatch.getDensity());
+    }
+
+    static boolean pillBounds(float w, float h, RectF out) {
+        float capsuleHeight = lastCapsuleHeightPx;
+        if (w <= 0f || h <= 0f || capsuleHeight <= 0f) {
+            return false;
+        }
+        float left = pillLeft();
+        float width = w - (2f * left);
+        float height = Math.min(h, pillHeight(capsuleHeight));
+        if (width <= 0f || height <= 0f) {
+            return false;
+        }
+        float top = (h - height) / 2f;
+        out.set(left, top, left + width, top + height);
+        return true;
+    }
+
     private static void drawTabPill(Object scope) {
         long size = GlassNavPatch.drawScopeSize(scope);
         float w = Float.intBitsToFloat((int) (size >>> 32));
@@ -167,15 +192,16 @@ final class GlassTabPill {
         if (w <= 0f || h <= 0f || tabsHeight <= 0f || capsuleHeight <= 0f) {
             return;
         }
-        float density = GlassNavPatch.getDensity();
-        float pillHeight = capsuleHeight - (2f * PILL_INSET_Y_DP * density);
-        float pillLeft = PILL_INSET_X_DP * density;
+        float pillHeight = pillHeight(capsuleHeight);
+        float pillLeft = pillLeft();
         float pillWidth = w - (2f * pillLeft);
         if (pillWidth <= 0f || pillHeight <= 0f) {
             return;
         }
         float pillTop = (h - (tabsHeight / 2f)) - (pillHeight / 2f);
         float radius = Math.min(pillWidth, pillHeight) / 2f;
-        GlassPill.drawPill(scope, pillLeft, pillTop, pillWidth, pillHeight, radius);
+        long selected = TabStylePatch.isFilled() ? TabStylePatch.selectedColor() : 0L;
+        long color = selected != 0L ? selected : GlassPill.neutralColor();
+        GlassPill.drawPill(scope, pillLeft, pillTop, pillWidth, pillHeight, radius, color);
     }
 }

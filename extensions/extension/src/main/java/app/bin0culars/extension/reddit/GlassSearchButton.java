@@ -258,13 +258,14 @@ public final class GlassSearchButton extends View {
 
         GlassShine.drawFinish(canvas, left, top, diameter, diameter, radius);
 
+        float iconScale = density * NavigationIconSizePatch.scale();
         iconPaint.setColor(isDark ? Color.WHITE : Color.BLACK);
-        iconPaint.setStrokeWidth(2.0f * density);
-        float lensRadius = 7.0f * density;
-        float lensCx = cx - 2.0f * density;
-        float lensCy = cy - 2.0f * density;
+        iconPaint.setStrokeWidth(2.0f * iconScale);
+        float lensRadius = 7.0f * iconScale;
+        float lensCx = cx - 2.0f * iconScale;
+        float lensCy = cy - 2.0f * iconScale;
         canvas.drawCircle(lensCx, lensCy, lensRadius, iconPaint);
         float offset = lensRadius * 0.70710678f;
-        canvas.drawLine(lensCx + offset, lensCy + offset, cx + 9.0f * density, cy + 9.0f * density, iconPaint);
+        canvas.drawLine(lensCx + offset, lensCy + offset, cx + 9.0f * iconScale, cy + 9.0f * iconScale, iconPaint);
     }
 }

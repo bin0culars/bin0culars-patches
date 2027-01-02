@@ -1,5 +1,7 @@
 package app.bin0culars.extension.reddit;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -27,12 +29,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public final class NavigationBarPreview extends View {
+public final class NavigationBarPreview extends View implements LivePreview {
 
     private static final float VIEW_CORNER_DP = 16f;
-    private static final float PHONE_VIRTUAL_HEIGHT_DP = 140f;
+    static final float PHONE_VIRTUAL_HEIGHT_DP = 140f;
     private static final float PHONE_BOTTOM_MARGIN_DP = 12f;
-    private static final float TABLET_MEASURED_HEIGHT_DP = 220f;
+    static final float TABLET_MEASURED_HEIGHT_DP = 220f;
     private static final float TABLET_DEFAULT_RAIL_WIDTH_DP = 96f;
     private static final float TABLET_RAIL_GAP_DP = 12f;
     private static final float TABLET_TAB_HEIGHT_DP = 64f;
@@ -47,6 +49,13 @@ public final class NavigationBarPreview extends View {
     private static final float LIGHT_PILL_ALPHA = 0.07f;
     private static final float DARK_PILL_ALPHA = 0.14f;
     private static final long PILL_ANIM_DURATION_MS = 320L;
+    private static final long DEMO_ANIM_DURATION_MS = 1600L;
+    private static final int DEMO_NONE = 0;
+    private static final int DEMO_AUTO_HIDE = 1;
+    private static final int DEMO_SWIPE = 2;
+    private static final float DEMO_SCROLL_DP = 46f;
+    private static final float DEMO_SWIPE_DP = 36f;
+    private static final float DEMO_FINGER_RADIUS_DP = 10f;
     private static final PathInterpolator PILL_INTERPOLATOR =
             new PathInterpolator(0.2f, 0f, 0f, 1f);
 
@@ -85,6 +94,8 @@ public final class NavigationBarPreview extends View {
     private final Paint capsulePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dividerPaint = new Paint();
     private final Paint pillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fingerFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fingerStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fallbackIconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint searchIconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint labelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -119,6 +130,7 @@ public final class NavigationBarPreview extends View {
     private boolean searchInBar;
     private boolean hasSearchButton;
     private float labelTextSizePx;
+    private float iconScale = 1f;
     private int pageColor;
     private int selectedColor;
     private int unselectedColor;
@@ -135,6 +147,17 @@ public final class NavigationBarPreview extends View {
     private float fromPillRight;
     private float drawnPillLeft;
     private float drawnPillRight;
+
+    private ValueAnimator demoAnimator;
+    private int demoMode = DEMO_NONE;
+    private boolean demoHideBar;
+    private int pendingDemoMode = DEMO_NONE;
+    private boolean pendingDemoHideBar;
+    private float feedScrollPx;
+    private float barSlidePx;
+    private float fingerAlpha;
+    private float fingerX;
+    private float fingerY;
 
     private BlurState blurState;
     private boolean sourceDirty = true;
@@ -161,6 +184,8 @@ public final class NavigationBarPreview extends View {
         capsulePaint.setStyle(Paint.Style.FILL);
         dividerPaint.setStyle(Paint.Style.FILL);
         pillPaint.setStyle(Paint.Style.FILL);
+        fingerFillPaint.setStyle(Paint.Style.FILL);
+        fingerStrokePaint.setStyle(Paint.Style.STROKE);
 
         fallbackIconPaint.setStyle(Paint.Style.STROKE);
         fallbackIconPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -177,12 +202,22 @@ public final class NavigationBarPreview extends View {
         return BinocularsMods.hasSetting("glass_navigation")
                 || BinocularsMods.hasSetting("nav_bar_tabs")
                 || BinocularsMods.hasSetting("navigation_label_size")
+                || BinocularsMods.hasSetting("navigation_icon_size")
                 || BinocularsMods.hasSetting("high_contrast_navigation_buttons");
     }
 
     void setTabs(List<String> names) {
         customTabs = names != null ? new ArrayList<>(names) : null;
         refresh();
+    }
+
+    @Override
+    public void onSettingChanged(String key) {
+        if ("disable_bottom_bar_auto_hide".equals(key)) {
+            startDemo(DEMO_AUTO_HIDE, !BinocularsMods.isEnabled("disable_bottom_bar_auto_hide"));
+        } else if ("swipe_bottom_bar".equals(key)) {
+            startDemo(DEMO_SWIPE, BinocularsMods.isEnabled("swipe_bottom_bar"));
+        }
     }
 
     public void refresh() {
@@ -220,6 +255,12 @@ public final class NavigationBarPreview extends View {
                 TypedValue.COMPLEX_UNIT_SP,
                 BASE_LABEL_SP * sizePct / 100f,
                 getResources().getDisplayMetrics());
+
+        int iconSizePct = BinocularsMods.getInt("navigation_icon_size");
+        if (iconSizePct <= 0) {
+            iconSizePct = 100;
+        }
+        iconScale = iconSizePct / 100f;
 
         pageColor = dynamicColor(themeDark ? 0xFF0E1113 : 0xFFFFFFFF);
         pagePaint.setColor(pageColor);
@@ -598,7 +639,7 @@ public final class NavigationBarPreview extends View {
             labelPaint.setTypeface(item.labelTypeface);
             float maxW = item.rect.width() - LABEL_HORIZONTAL_PAD_DP * density;
             if (sel && inlineLabel) {
-                maxW -= (ICON_SIZE_DP + LABEL_INLINE_GAP_DP) * density;
+                maxW -= (ICON_SIZE_DP * iconScale + LABEL_INLINE_GAP_DP) * density;
             }
             maxW = Math.max(0f, maxW);
             item.ellipsizedLabel = maxW > 0f
@@ -611,7 +652,7 @@ public final class NavigationBarPreview extends View {
     private void updateFakeFeed() {
         float pad = 10f * density;
         float gap = 8f * density;
-        float extendBottom = virtualHeight + 16f * density;
+        float extendBottom = virtualHeight + 64f * density;
         if (isTablet) {
             float midY = virtualHeight / 2f;
             card1Rect.set(pad, pad, virtualWidth - pad, midY - gap / 2f);
@@ -646,13 +687,13 @@ public final class NavigationBarPreview extends View {
         int secondary = lightPrimary ? 0xB30F172A : 0xEBFFFFFF;
         float r = 16f * density;
         float cx = card.left + 30f * density;
-        float cy = isTablet ? card.centerY() : (card.bottom - 58f * density);
+        float cy = isTablet ? card.centerY() : (virtualHeight - 42f * density);
         decorRects[offset].set(cx - r, cy - r, cx + r, cy + r);
         decorColors[offset] = primary;
 
         float lineStart = cx + r + 10f * density;
         float lineEnd = Math.min(card.right - 14f * density, lineStart + 110f * density);
-        float yBase = isTablet ? (cy - 22f * density) : (card.bottom - 72f * density);
+        float yBase = isTablet ? (cy - 22f * density) : (virtualHeight - 56f * density);
         float lineH = 8f * density;
 
         decorRects[offset + 1].set(lineStart, yBase, lineEnd, yBase + lineH);
@@ -687,11 +728,16 @@ public final class NavigationBarPreview extends View {
 
             drawPageAndFeed(canvas);
 
+            boolean doBlur = glassOn && GlassBlur.blurActive() && canvas.isHardwareAccelerated();
+            if (doBlur) {
+                ensureBlurSource();
+            }
+
+            canvas.save();
+            if (barSlidePx != 0f) {
+                canvas.translate(0f, barSlidePx);
+            }
             if (glassOn) {
-                boolean doBlur = GlassBlur.blurActive() && canvas.isHardwareAccelerated();
-                if (doBlur) {
-                    ensureBlurSource();
-                }
                 drawGlassShape(canvas, capsuleRect, capsuleRadius, true, doBlur);
                 if (!searchButtonRect.isEmpty()) {
                     drawGlassShape(
@@ -711,6 +757,11 @@ public final class NavigationBarPreview extends View {
             if (glassOn && !searchButtonRect.isEmpty()) {
                 drawSearchMagnifier(canvas);
             }
+            canvas.restore();
+
+            if (fingerAlpha > 0.01f) {
+                drawFingerDot(canvas);
+            }
         } finally {
             canvas.restore();
         }
@@ -718,6 +769,10 @@ public final class NavigationBarPreview extends View {
 
     private void drawPageAndFeed(Canvas canvas) {
         canvas.drawRect(0f, 0f, virtualWidth, virtualHeight, pagePaint);
+        canvas.save();
+        if (feedScrollPx != 0f) {
+            canvas.translate(0f, feedScrollPx);
+        }
         float cardRadius = 14f * density;
         canvas.drawRoundRect(card1Rect, cardRadius, cardRadius, card1Paint);
         canvas.drawRoundRect(card2Rect, cardRadius, cardRadius, card2Paint);
@@ -734,6 +789,18 @@ public final class NavigationBarPreview extends View {
                 canvas.drawRoundRect(r, lineRadius, lineRadius, decorPaint);
             }
         }
+        canvas.restore();
+    }
+
+    private void drawFingerDot(Canvas canvas) {
+        float r = DEMO_FINGER_RADIUS_DP * density;
+        int fillA = Math.round(165f * fingerAlpha);
+        int strokeA = Math.round(230f * fingerAlpha);
+        fingerFillPaint.setColor((fillA << 24) | 0xFFFFFF);
+        fingerStrokePaint.setColor((strokeA << 24) | (themeDark ? 0x202124 : 0x3C4043));
+        fingerStrokePaint.setStrokeWidth(2f * density);
+        canvas.drawCircle(fingerX, fingerY, r, fingerFillPaint);
+        canvas.drawCircle(fingerX, fingerY, r, fingerStrokePaint);
     }
 
     private void drawGlassShape(
@@ -865,7 +932,7 @@ public final class NavigationBarPreview extends View {
     }
 
     private void drawTabs(Canvas canvas) {
-        float iconSize = ICON_SIZE_DP * density;
+        float iconSize = ICON_SIZE_DP * iconScale * density;
         float halfIcon = iconSize / 2f;
         boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
 
@@ -936,18 +1003,19 @@ public final class NavigationBarPreview extends View {
     private void drawSearchMagnifier(Canvas canvas) {
         float cx = searchButtonRect.centerX();
         float cy = searchButtonRect.centerY();
+        float glyphScale = density * iconScale;
         searchIconPaint.setColor(glassDark ? Color.WHITE : Color.BLACK);
-        searchIconPaint.setStrokeWidth(2.0f * density);
-        float lensRadius = 7.0f * density;
-        float lensCx = cx - 2.0f * density;
-        float lensCy = cy - 2.0f * density;
+        searchIconPaint.setStrokeWidth(2.0f * glyphScale);
+        float lensRadius = 7.0f * glyphScale;
+        float lensCx = cx - 2.0f * glyphScale;
+        float lensCy = cy - 2.0f * glyphScale;
         canvas.drawCircle(lensCx, lensCy, lensRadius, searchIconPaint);
         float offset = lensRadius * 0.70710678f;
         canvas.drawLine(
                 lensCx + offset,
                 lensCy + offset,
-                cx + 9.0f * density,
-                cy + 9.0f * density,
+                cx + 9.0f * glyphScale,
+                cy + 9.0f * glyphScale,
                 searchIconPaint);
     }
 
@@ -1044,13 +1112,117 @@ public final class NavigationBarPreview extends View {
         }
     }
 
-    private static boolean animatorsEnabled() {
+    private void startDemo(int mode, boolean hideBar) {
+        if (isTablet || !animatorsEnabled()) {
+            return;
+        }
+        if (!isAttachedToWindow()) {
+            pendingDemoMode = mode;
+            pendingDemoHideBar = hideBar;
+            return;
+        }
+        pendingDemoMode = DEMO_NONE;
+        demoMode = mode;
+        demoHideBar = hideBar;
+        if (demoAnimator == null) {
+            demoAnimator = ValueAnimator.ofFloat(0f, 1f);
+            demoAnimator.setDuration(DEMO_ANIM_DURATION_MS);
+            demoAnimator.addUpdateListener(a -> updateDemoFrame(a.getAnimatedFraction()));
+            demoAnimator.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    resetDemoState();
+                    invalidate();
+                }
+
+                @Override
+                public void onAnimationCancel(Animator animation) {
+                    resetDemoState();
+                }
+            });
+        }
+        demoAnimator.cancel();
+        demoMode = mode;
+        demoHideBar = hideBar;
+        demoAnimator.start();
+    }
+
+    private void updateDemoFrame(float f) {
+        float travel = Math.max(40f * density, virtualHeight - capsuleRect.top + 8f * density);
+        if (demoMode == DEMO_AUTO_HIDE) {
+            float phase = demoEnvelope(f, 0f, 0.38f, 0.62f, 1f);
+            feedScrollPx = -DEMO_SCROLL_DP * density * phase;
+            barSlidePx = demoHideBar ? travel * phase : 0f;
+            fingerAlpha = 0f;
+            sourceDirty = true;
+        } else if (demoMode == DEMO_SWIPE) {
+            float swipePhase = demoEnvelope(f, 0.12f, 0.38f, 0.62f, 0.88f);
+            feedScrollPx = 0f;
+            barSlidePx = demoHideBar ? travel * swipePhase : 0f;
+            if (f < 0.12f) {
+                fingerAlpha = f / 0.12f;
+            } else if (f > 0.88f) {
+                fingerAlpha = (1f - f) / 0.12f;
+            } else {
+                fingerAlpha = 1f;
+            }
+            fingerX = capsuleRect.centerX();
+            float baseY = capsuleRect.centerY();
+            fingerY = Math.min(
+                    virtualHeight - (DEMO_FINGER_RADIUS_DP + 2f) * density,
+                    baseY + DEMO_SWIPE_DP * density * swipePhase);
+        }
+        invalidate();
+    }
+
+    private static float demoEnvelope(float f, float riseStart, float riseEnd, float fallStart, float fallEnd) {
+        if (f <= riseStart || f >= fallEnd) {
+            return 0f;
+        }
+        if (f < riseEnd) {
+            return PILL_INTERPOLATOR.getInterpolation((f - riseStart) / (riseEnd - riseStart));
+        }
+        if (f <= fallStart) {
+            return 1f;
+        }
+        return 1f - PILL_INTERPOLATOR.getInterpolation((f - fallStart) / (fallEnd - fallStart));
+    }
+
+    private void resetDemoState() {
+        demoMode = DEMO_NONE;
+        feedScrollPx = 0f;
+        barSlidePx = 0f;
+        fingerAlpha = 0f;
+        sourceDirty = true;
+    }
+
+    private void cancelDemoAnimator() {
+        if (demoAnimator != null) {
+            demoAnimator.cancel();
+        }
+        resetDemoState();
+    }
+
+    static boolean animatorsEnabled() {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (pendingDemoMode != DEMO_NONE) {
+            int mode = pendingDemoMode;
+            boolean hide = pendingDemoHideBar;
+            pendingDemoMode = DEMO_NONE;
+            startDemo(mode, hide);
+        }
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
+        pendingDemoMode = DEMO_NONE;
         cancelPillAnimator();
+        cancelDemoAnimator();
         super.onDetachedFromWindow();
     }
 }

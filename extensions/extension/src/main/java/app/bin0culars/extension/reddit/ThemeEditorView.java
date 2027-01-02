@@ -291,6 +291,12 @@ public final class ThemeEditorView extends LinearLayout {
         }
     }
 
+    public void revealPreview() {
+        if (preview != null) {
+            preview.reveal();
+        }
+    }
+
     @Override
     protected void onDetachedFromWindow() {
         showStock = false;
@@ -1059,9 +1065,13 @@ public final class ThemeEditorView extends LinearLayout {
     }
 
     private void saveRole(Role role, ThemeBackground value) {
-        boolean changed = false;
         String previewKey = role.settingKey(darkMode);
-        if (ThemePatch.getBackgroundSetting(previewKey) != value) {
+        ThemeBackground current = ThemePatch.getBackgroundSetting(previewKey);
+        boolean enteringCustom = value == ThemeBackground.CUSTOM && current != ThemeBackground.CUSTOM;
+        int startColor = enteringCustom ? getSelectedRoleRawColor(getContext()) : 0;
+
+        boolean changed = false;
+        if (current != value) {
             BinocularsMods.putStoredString(previewKey, value.name().toLowerCase(Locale.ROOT));
             changed = true;
         }
@@ -1074,11 +1084,13 @@ public final class ThemeEditorView extends LinearLayout {
                 BinocularsMods.putStoredString(otherKey, otherValue.name().toLowerCase(Locale.ROOT));
                 changed = true;
             }
-            if (value == ThemeBackground.CUSTOM) {
-                int currentColor = ThemeBackground.CUSTOM.getColor(getContext(), darkMode, previewKey);
-                if (saveCustomColors(role, currentColor)) {
-                    changed = true;
-                }
+        }
+        if (value == ThemeBackground.CUSTOM && (enteringCustom || linked)) {
+            int color = enteringCustom
+                    ? startColor
+                    : ThemeBackground.CUSTOM.getColor(getContext(), darkMode, previewKey);
+            if (saveCustomColors(role, color)) {
+                changed = true;
             }
         }
         if (changed) {
@@ -1086,11 +1098,22 @@ public final class ThemeEditorView extends LinearLayout {
         }
     }
 
-    private static void saveAccent(ThemeAccent value) {
-        if (ThemePatch.getAccent() != value) {
-            BinocularsMods.putStoredString(ThemePatch.KEY_ACCENT, value.name().toLowerCase(Locale.ROOT));
-            BinocularsMods.notifyChanged(ThemePatch.KEY_ACCENT);
+    private void saveAccent(ThemeAccent value) {
+        ThemeAccent current = ThemePatch.getAccent();
+        if (current == value) {
+            return;
         }
+        int startColor = 0;
+        if (value == ThemeAccent.CUSTOM) {
+            startColor = (current == ThemeAccent.APP_DEFAULT && preview != null)
+                    ? preview.getPartColor(Part.ACCENT)
+                    : current.getColor(getContext());
+        }
+        BinocularsMods.putStoredString(ThemePatch.KEY_ACCENT, value.name().toLowerCase(Locale.ROOT));
+        if (value == ThemeAccent.CUSTOM) {
+            saveCustomColors(Role.ACCENT, startColor);
+        }
+        BinocularsMods.notifyChanged(ThemePatch.KEY_ACCENT);
     }
 
     private void saveCustom(Role role, int color) {
@@ -1255,6 +1278,7 @@ public final class ThemeEditorView extends LinearLayout {
                             BinocularsMods.putStoredString(KEY_INDENT_PALETTE, INDENT_VALUES[which - 1]);
                             BinocularsMods.setEnabled(KEY_INDENT_COLORS, true);
                         }
+                        BinocularsMods.notifyChanged(KEY_INDENT_COLORS);
                         refresh();
                     } catch (Exception ex) {
                         Log.e(TAG, "indent selection failure", ex);

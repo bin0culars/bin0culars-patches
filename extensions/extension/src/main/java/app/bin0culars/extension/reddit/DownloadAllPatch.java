@@ -361,7 +361,7 @@ public final class DownloadAllPatch {
         }
     }
 
-    private static void showToastDirect(Context context, String message) {
+    static void showToastDirect(Context context, String message) {
         if (context == null || message == null || message.isEmpty()) {
             return;
         }
